@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { measureJacketBytes } from "../src/static-bundle/build.js";
+import { measureJacketBytes, STATIC_BUNDLE_HEADERS } from "../src/static-bundle/build.js";
 
 const withJackets = async (files: Record<string, number>, run: (directory: string) => Promise<void>) => {
 	const directory = await mkdtemp(path.join(tmpdir(), "chunithmd-sizes-"));
@@ -35,4 +35,10 @@ test("a catalog without jackets still yields a measurable total", async () => {
 	await withJackets({}, async (directory) => {
 		assert.equal(await measureJacketBytes(directory, []), 0);
 	});
+});
+
+test("publishes cache headers for immutable assets and short-lived metadata", () => {
+	assert.match(STATIC_BUNDLE_HEADERS, /\/jackets\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
+	assert.match(STATIC_BUNDLE_HEADERS, /\/bundles\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
+	assert.match(STATIC_BUNDLE_HEADERS, /\/manifest\.json\n  Cache-Control: public, max-age=60, must-revalidate/);
 });

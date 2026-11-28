@@ -16,6 +16,18 @@ export const DEFAULT_STATIC_BASE_URL = "https://chunithmd-assets.rhythmeta.org";
 
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
+export const STATIC_BUNDLE_HEADERS = `/*
+  Access-Control-Allow-Origin: *
+/manifest.json
+  Cache-Control: public, max-age=60, must-revalidate
+/community-index.json
+  Cache-Control: public, max-age=300
+/bundles/*
+  Cache-Control: public, max-age=31536000, immutable
+/jackets/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+
 export const fetchJson = async (url: string, timeoutMs = 60_000): Promise<{ value: unknown; bytes: Uint8Array; hash: string }> => {
 	const response = await fetch(url, { headers: { accept: "application/json", "user-agent": "chunithmd-static-bundle-builder/1" }, signal: AbortSignal.timeout(timeoutMs) });
 	if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
@@ -162,7 +174,7 @@ export const buildStaticBundle = async (options: BuildOptions) => {
   songs: Object.fromEntries(payload.catalog.songs.map(song => [song.songId, payload.aliases[song.songId] ?? []])),
   catalog: payload.catalog.songs.map(song => ({songIdentifier: song.songId, title: song.title, artist: song.artist, coverUrl: `${staticBaseUrl}/jackets/${encodeURIComponent(song.imageName)}`})),
  }));
- await writeFile(path.join(options.outputDirectory, "_headers"), "/*\n  Access-Control-Allow-Origin: *\n/community-index.json\n  Cache-Control: public, max-age=300\n");
+ await writeFile(path.join(options.outputDirectory, "_headers"), STATIC_BUNDLE_HEADERS);
 
 	if (options.downloadImages !== false) {
 		let cursor = 0;
