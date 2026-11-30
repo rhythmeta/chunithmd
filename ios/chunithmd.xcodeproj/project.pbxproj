@@ -6,6 +6,10 @@
 	objectVersion = 90;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		C0DE0000000000000000A003 /* WebP in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE0000000000000000A002 /* WebP */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		A10000000000000000000009 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -38,6 +42,7 @@
 		000000000000000130000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				C0DE0000000000000000A003 /* WebP in Frameworks */,
 			);
 		};
 		A10000000000000000000006 /* Frameworks */ = {
@@ -85,6 +90,9 @@
 				000000000000000000000010 /* chunithmd */,
 			);
 			name = chunithmd;
+			packageProductDependencies = (
+				C0DE0000000000000000A002 /* WebP */,
+			);
 			productName = MyApp;
 			productReference = 000000000000000000000120 /* chunithmd.app */;
 			productType = "com.apple.product-type.application";
@@ -137,6 +145,9 @@
 			);
 			mainGroup = 000000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C0DE0000000000000000A001 /* XCRemoteSwiftPackageReference "Swift-WebP" */,
+			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
 			projectDirPath = "";
@@ -501,6 +512,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C0DE0000000000000000A001 /* XCRemoteSwiftPackageReference "Swift-WebP" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ainame/Swift-WebP";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.7.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C0DE0000000000000000A002 /* WebP */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0DE0000000000000000A001 /* XCRemoteSwiftPackageReference "Swift-WebP" */;
+			productName = WebP;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 000000000000000000000000 /* Project object */;
 }

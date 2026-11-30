@@ -5260,5 +5260,83 @@
     "zh-Hant": "剩餘 OP",
     "en": "Remaining OP",
     "ja": "残り OP"
+  },
+  "RANK 分布": {
+    "en": "Rank distribution",
+    "ja": "RANK 分布",
+    "zh-Hans": "RANK 分布",
+    "zh-Hant": "RANK 分布"
+  },
+  "候选状态更新失败：{0}": {
+    "en": "Failed to update candidate status: {0}",
+    "ja": "候補の状態を更新できませんでした：{0}",
+    "zh-Hans": "候选状态更新失败：{0}",
+    "zh-Hant": "候選狀態更新失敗：{0}"
+  },
+  "定数 分布": {
+    "en": "Constant distribution",
+    "ja": "譜面定数 分布",
+    "zh-Hans": "定数 分布",
+    "zh-Hant": "定數 分布"
+  },
+  "直接拒绝这个别名？": {
+    "en": "Reject this alias outright?",
+    "ja": "この別名を直接拒否しますか？",
+    "zh-Hans": "直接拒绝这个别名？",
+    "zh-Hant": "直接拒絕這個別名？"
+  },
+  "直接通过这个别名？": {
+    "en": "Approve this alias outright?",
+    "ja": "この別名を直接承認しますか？",
+    "zh-Hans": "直接通过这个别名？",
+    "zh-Hant": "直接通過這個別名？"
+  },
+  "筛选成绩": {
+    "en": "Filters",
+    "ja": "絞り込み",
+    "zh-Hans": "筛选成绩",
+    "zh-Hant": "篩選成績"
+  },
+  "设为拒绝": {
+    "en": "Mark as rejected",
+    "ja": "拒否に設定",
+    "zh-Hans": "设为拒绝",
+    "zh-Hant": "設為拒絕"
+  },
+  "设为通过": {
+    "en": "Mark as approved",
+    "ja": "通過に設定",
+    "zh-Hans": "设为通过",
+    "zh-Hant": "設為通過"
+  },
+  "导入成绩或手动记录后再导出 Best 50": {
+    "en": "Import or record scores before exporting Best 50",
+    "ja": "スコアをインポートするか手動で記録してから Best 50 を出力してください",
+    "zh-Hans": "导入成绩或手动记录后再导出 Best 50",
+    "zh-Hant": "匯入成績或手動記錄後再匯出 Best 50"
+  },
+  "暂无可用的成绩": {
+    "en": "No scores available",
+    "ja": "スコアがありません",
+    "zh-Hans": "暂无可用的成绩",
+    "zh-Hant": "暫無可用的成績"
+  },
+  "保存到相册": {
+    "en": "Save to gallery",
+    "ja": "アルバムに保存",
+    "zh-Hans": "保存到相册",
+    "zh-Hant": "儲存到相簿"
+  },
+  "已保存到相册": {
+    "en": "Saved to gallery",
+    "ja": "アルバムに保存しました",
+    "zh-Hans": "已保存到相册",
+    "zh-Hant": "已儲存到相簿"
+  },
+  "保存失败": {
+    "en": "Couldn't save the image",
+    "ja": "画像を保存できませんでした",
+    "zh-Hans": "保存失败",
+    "zh-Hant": "儲存失敗"
   }
 }

@@ -1,5 +1,6 @@
 import Shared
 import SwiftUI
+import UIKit
 
 struct BestTableView: View {
     @Environment(CatalogStore.self) private var catalog
@@ -15,6 +16,8 @@ struct BestTableView: View {
     @State private var newCount = 20
     @State private var showSettings = false
     @State private var sharing = false
+    @State private var shareURL: URL?
+    @State private var showsShareSheet = false
 
     private var filteredEntries: [BestTableEntry] {
         BestTableCalculatorKt.filterBestTableEntries(
@@ -139,6 +142,11 @@ struct BestTableView: View {
                 onReset: resetSettings
             )
         }
+        .sheet(isPresented: $showsShareSheet, onDismiss: cleanShareFile) {
+            if let shareURL {
+                BestTablePosterShareSheet(url: shareURL)
+            }
+        }
     }
 
     private func reload() {
@@ -198,25 +206,46 @@ struct BestTableView: View {
         sharing = true
         Task {
             do {
-                let file = try await BestTableImageExporter.render(
+                let request = BestTablePosterRequest(
                     catalog: catalog,
                     userName: personal.snapshot.activeProfile?.name ?? "",
                     rating: summary.displayedRating,
                     bestEntries: selectedBestEntries,
                     newEntries: selectedNewEntries,
-                    bestAverage: summary.best30Average,
-                    newAverage: summary.new20Average,
                     bestCount: bestCount,
                     newCount: newCount,
-                    version: response?.effectiveVersion.map { CatalogVersionFormatter.shared.badge(version: $0) } ?? tr("自动"),
+                    version: response?.effectiveVersion.map {
+                        CatalogVersionFormatter.shared.badge(version: $0)
+                    } ?? tr("自动"),
+                    serverLabel: AppTheme.serverName(personal.snapshot.activeProfile?.server ?? "jp"),
+                    date: .now,
+                    avatar: profileAvatar,
+                    filterDifficulties: filters.difficulties.sorted(),
                     colorScheme: colorScheme
                 )
-                if !ActivityShare.present(items: [file]) { personal.error = tr("无法打开分享面板") }
+                let file = try await BestTableImageExporter.render(request)
+                cleanShareFile()
+                shareURL = file
+                showsShareSheet = true
             } catch {
                 personal.error = tr("无法生成图片")
             }
             sharing = false
         }
+    }
+
+    /// The active profile's stored picture, decoded for the poster header.
+    private var profileAvatar: CGImage? {
+        let bytes = personal.snapshot.activeProfile?.avatar ?? []
+        guard !bytes.isEmpty,
+              let image = UIImage(data: Data(bytes.map { UInt8(bitPattern: $0) })) else { return nil }
+        return image.cgImage
+    }
+
+    /// A share extension may still read the file while the sheet is up, so it only goes away after.
+    private func cleanShareFile() {
+        if let shareURL { WebPImageEncoder.cleanupShareFile(shareURL) }
+        shareURL = nil
     }
 }
 

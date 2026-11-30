@@ -15,6 +15,7 @@ const buildOptions = {
 	...(process.env.CHUNITHMD_OTOGE_REVISION ? { otogeRevision: process.env.CHUNITHMD_OTOGE_REVISION } : {}),
 	...(process.env.CHUNITHMD_IMAGE_BASE_URL ? { imageBaseUrl: process.env.CHUNITHMD_IMAGE_BASE_URL } : {}),
 	...(process.env.CHUNITHMD_STATIC_BASE_URL ? { staticBaseUrl: process.env.CHUNITHMD_STATIC_BASE_URL } : {}),
+	...(process.env.STATIC_BUNDLE_IMAGE_CACHE ? { imageCacheDirectory: process.env.STATIC_BUNDLE_IMAGE_CACHE } : {}),
 };
 
 const result = await buildStaticBundle(buildOptions);

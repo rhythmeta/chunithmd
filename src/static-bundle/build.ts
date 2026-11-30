@@ -67,6 +67,16 @@ const downloadImage = async (url: string, timeoutMs = 60_000): Promise<Uint8Arra
 	return bytes;
 };
 
+const readCachedImage = async (cachePath: string): Promise<Uint8Array | null> => {
+	try {
+		const metadata = await stat(cachePath);
+		if (!metadata.isFile() || metadata.size <= 0) return null;
+		return new Uint8Array(await readFile(cachePath));
+	} catch {
+		return null;
+	}
+};
+
 /**
  * Sums the on-disk size of every jacket that the published tree stores. Returns `null` as soon as
  * one file is missing, so callers omit `sizes` rather than publish a total that understates what a
@@ -109,6 +119,7 @@ export type BuildOptions = {
 	staticBaseUrl?: string;
 	createdAt?: string;
 	downloadImages?: boolean;
+	imageCacheDirectory?: string;
 };
 
 export const buildStaticBundle = async (options: BuildOptions) => {
@@ -168,6 +179,7 @@ export const buildStaticBundle = async (options: BuildOptions) => {
 	await rm(options.outputDirectory, { recursive: true, force: true });
 	await mkdir(path.join(options.outputDirectory, "bundles"), { recursive: true });
 	await mkdir(path.join(options.outputDirectory, "jackets"), { recursive: true });
+	if (options.imageCacheDirectory) await mkdir(options.imageCacheDirectory, { recursive: true });
 	await writeFile(path.join(options.outputDirectory, bundlePath.slice(1)), bundleBytes);
  await writeFile(path.join(options.outputDirectory, "community-index.json"), JSON.stringify({
   schemaVersion: 1, game: "chunithmd",
@@ -178,15 +190,27 @@ export const buildStaticBundle = async (options: BuildOptions) => {
 
 	if (options.downloadImages !== false) {
 		let cursor = 0;
+		let cachedImageCount = 0;
+		let downloadedImageCount = 0;
 		const worker = async () => {
 			while (cursor < imageNames.length) {
 				const imageName = imageNames[cursor++];
 				if (!imageName) continue;
-				const bytes = await downloadImage(`${imageBaseUrl}${encodeURIComponent(imageName)}`);
+				const cachePath = options.imageCacheDirectory ? path.join(options.imageCacheDirectory, imageName) : null;
+				const cached = cachePath ? await readCachedImage(cachePath) : null;
+				const bytes = cached ?? await downloadImage(`${imageBaseUrl}${encodeURIComponent(imageName)}`);
+				if (cached) cachedImageCount += 1;
+				else {
+					downloadedImageCount += 1;
+					if (cachePath) await writeFile(cachePath, bytes);
+				}
 				await writeFile(path.join(options.outputDirectory, "jackets", imageName), bytes);
 			}
 		};
 		await Promise.all(Array.from({ length: Math.min(12, imageNames.length) }, worker));
+		if (options.imageCacheDirectory) {
+			console.log(`[static-bundle] jackets cached=${cachedImageCount} downloaded=${downloadedImageCount}`);
+		}
 	}
 
 	// The manifest is written last so it can carry the measured sizes. `wrangler deploy` only runs

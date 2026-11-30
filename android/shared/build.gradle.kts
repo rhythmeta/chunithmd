@@ -13,6 +13,9 @@ kotlin {
     }
     iosArm64()
     iosSimulatorArm64()
+    // Intel simulator slice: Xcode requests it for Release-configuration simulator builds
+    // (ONLY_ACTIVE_ARCH = NO) and for "generic/platform=iOS Simulator" destinations.
+    iosX64()
 
     targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
         binaries.framework {

@@ -44,7 +44,6 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -121,6 +120,8 @@ import org.rhythmeta.chunithmd.shared.ScoreQueryFilterSettings
 import org.rhythmeta.chunithmd.shared.ScoreQuerySortMode
 import org.rhythmeta.chunithmd.shared.ScoreRecord
 import org.rhythmeta.chunithmd.shared.latestPlayableVersion
+import org.rhythmeta.chunithmd.ui.best.BestTableExportAction
+import org.rhythmeta.chunithmd.ui.best.BestTableExportMenu
 import org.rhythmeta.chunithmd.ui.best.BestTableHomeCard
 import org.rhythmeta.chunithmd.ui.best.BestTableScreen
 import org.rhythmeta.chunithmd.ui.catalog.CatalogFilterDialog
@@ -564,7 +565,7 @@ private fun CatalogApp(
     var sortOpen by remember { mutableStateOf(false) }
     var catalogGridMode by rememberSaveable { mutableStateOf(false) }
     var profileCreateRequested by remember { mutableStateOf(false) }
-    var bestTableShareRequested by remember { mutableStateOf(false) }
+    var bestTableExportAction by remember { mutableStateOf<BestTableExportAction?>(null) }
     var bestTableSettingsRequested by remember { mutableStateOf(false) }
     var bestTableSelectedPage by rememberSaveable { mutableIntStateOf(0) }
     var communityAliasSelectedPage by rememberSaveable { mutableIntStateOf(0) }
@@ -1077,9 +1078,10 @@ private fun CatalogApp(
                     MiuixIconButton(onClick = { bestTableSettingsRequested = true }) {
                         MiuixIcon(Icons.Rounded.FilterList, contentDescription = tr("筛选"))
                     }
-                    MiuixIconButton(onClick = { bestTableShareRequested = true }) {
-                        MiuixIcon(Icons.Rounded.IosShare, contentDescription = tr("分享 Best Table"))
-                    }
+                    BestTableExportMenu(
+                        exporting = bestTableExportAction != null,
+                        onActionSelected = { bestTableExportAction = it },
+                    )
                 }
                 if (page == 8) {
                     MiuixIconButton(onClick = { randomSongFilterRequested = true }) {
@@ -1644,8 +1646,9 @@ private fun CatalogApp(
                     onOpenSong = { songId -> pushRoute(AppRoute.SongDetail(songId)) },
                     preferencesRepository = bestTablePreferencesRepository,
                     profileName = activeProfile?.name,
-                    shareRequested = bestTableShareRequested,
-                    onShareRequestHandled = { bestTableShareRequested = false },
+                    profileAvatarPath = activeProfile?.avatarPath,
+                    exportAction = bestTableExportAction,
+                    onExportRequestHandled = { bestTableExportAction = null },
                     settingsRequested = bestTableSettingsRequested,
                     onSettingsRequestHandled = { bestTableSettingsRequested = false },
                 )
@@ -1954,7 +1957,7 @@ private fun CatalogApp(
     org.rhythmeta.chunithmd.ui.update.AppUpdateHost(
         viewModel = appUpdateViewModel,
         blocked = navBackStack.size > 1 || selectedTab !in listOf(0, 3) || filterOpen || sortOpen ||
-            profileCreateRequested || bestTableShareRequested || bestTableSettingsRequested || randomSongFilterRequested ||
+            profileCreateRequested || bestTableExportAction != null || bestTableSettingsRequested || randomSongFilterRequested ||
             scoreQueryFilterOpen || constantTableFilterOpen || quickEditProfile != null,
     )
 

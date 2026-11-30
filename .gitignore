@@ -64,3 +64,4 @@ __pycache__/
 *.py[cod]
 
 .workbuddy-ai
+web-preview/

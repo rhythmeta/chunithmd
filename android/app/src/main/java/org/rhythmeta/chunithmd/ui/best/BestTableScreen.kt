@@ -3,7 +3,6 @@ package org.rhythmeta.chunithmd.ui.best
 
 import org.rhythmeta.chunithmd.shared.localization.tr
 
-import android.content.Intent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -20,6 +19,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,7 +56,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.core.content.FileProvider
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -68,7 +67,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rhythmeta.chunithmd.shared.calculateSingleRating
 import kotlin.math.roundToInt
+import java.time.LocalDate
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -102,6 +103,9 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.SnackbarDuration
+import top.yukonga.miuix.kmp.basic.SnackbarHost
+import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
@@ -123,8 +127,9 @@ fun BestTableScreen(
     onOpenSong: (String) -> Unit,
     preferencesRepository: BestTablePreferencesRepository,
     profileName: String? = null,
-    shareRequested: Boolean = false,
-    onShareRequestHandled: () -> Unit = {},
+    profileAvatarPath: String? = null,
+    exportAction: BestTableExportAction? = null,
+    onExportRequestHandled: () -> Unit = {},
     settingsRequested: Boolean = false,
     onSettingsRequestHandled: () -> Unit = {},
 ) {
@@ -142,6 +147,7 @@ fun BestTableScreen(
     }
 
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
     val darkTheme = SongVisualUtils.isDarkTheme(MiuixTheme.colorScheme.background)
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
@@ -253,8 +259,8 @@ fun BestTableScreen(
     val newEntries = summary.new20.mapNotNull { entriesById[it.chartId] }
     val listState = rememberLazyListState()
 
-    LaunchedEffect(shareRequested, summary, effectiveVersion, bestCount, newCount) {
-        if (!shareRequested) return@LaunchedEffect
+    LaunchedEffect(exportAction) {
+        val action = exportAction ?: return@LaunchedEffect
         val shareEntries = { source: List<BestTableEntry> ->
             source.map { entry ->
                 BestTableShareEntry(
@@ -265,6 +271,7 @@ fun BestTableScreen(
                     rank = entry.rank,
                     rating = entry.rating,
                     level = formatLevel(entry.constant),
+                    constant = entry.constant,
                     jacketPath = localJacketPath(entry.imageName),
                     clear = entry.clear,
                     fullCombo = entry.fullCombo,
@@ -272,66 +279,93 @@ fun BestTableScreen(
                 )
             }
         }
-        val file = BestTableImageExporter.renderToCache(
-            context = context,
-            bestEntries = shareEntries(bestEntries),
-            newEntries = shareEntries(newEntries),
-            rating = summary.displayedRating,
-            bestAverage = summary.best30Average,
-            newAverage = summary.new20Average,
-            bestCount = bestCount,
-            newCount = newCount,
-            version = effectiveVersion?.let(CatalogVersionFormatter::badge) ?: tr("自动"),
-            userName = profileName,
-            darkTheme = darkTheme,
-        )
-        val uri = file?.let { runCatching { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) }.getOrNull() }
-        if (uri != null) {
-            context.startActivity(
-                Intent.createChooser(
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = "image/png"
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    },
-                    tr("分享 Best 50"),
-                ),
+        val message = try {
+            val file = BestTableImageExporter.renderToCache(
+                context = context,
+                bestEntries = shareEntries(bestEntries),
+                newEntries = shareEntries(newEntries),
+                rating = summary.displayedRating,
+                bestCount = bestCount,
+                newCount = newCount,
+                filterDifficulties = difficultyFilter.toList(),
+                version = effectiveVersion?.let(CatalogVersionFormatter::badge) ?: tr("自动"),
+                serverLabel = when (activeServer) {
+                    ProfileServer.Jp -> tr("日服")
+                    ProfileServer.Intl -> tr("国际服")
+                    ProfileServer.Cn -> tr("国服")
+                },
+                userName = profileName,
+                avatarPath = profileAvatarPath,
+                darkTheme = darkTheme,
+                date = LocalDate.now(),
             )
+            if (file == null) {
+                tr("无法生成图片")
+            } else {
+                when (action) {
+                    BestTableExportAction.SaveToGallery -> try {
+                        BestTableImageShare.saveToGallery(context, file)
+                        tr("已保存到相册")
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        tr("保存失败")
+                    }
+                    BestTableExportAction.Share -> {
+                        context.startActivity(BestTableImageShare.chooserIntent(context, file))
+                        null
+                    }
+                }
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            tr("无法生成图片")
+        } finally {
+            onExportRequestHandled()
         }
-        onShareRequestHandled()
+        if (message != null) {
+            scope.launch { snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short) }
+        }
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .nestedScroll(topBarScrollConnection)
-            .then(switcherScrollConnection?.let(Modifier::nestedScroll) ?: Modifier),
-        state = listState,
-        contentPadding = PaddingValues(start = 16.dp, top = contentTopPadding + 12.dp, end = 16.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            BestRatingSummary(summary = summary, bestEntries = bestEntries, newEntries = newEntries)
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .nestedScroll(topBarScrollConnection)
+                .then(switcherScrollConnection?.let(Modifier::nestedScroll) ?: Modifier),
+            state = listState,
+            contentPadding = PaddingValues(start = 16.dp, top = contentTopPadding + 12.dp, end = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                BestRatingSummary(summary = summary, bestEntries = bestEntries, newEntries = newEntries)
+            }
+            if (selectedPage == 0) {
+                bestTableSection(
+                    sectionKey = "new",
+                    title = "N$newCount",
+                    entries = newEntries,
+                    jacketBaseUrl = jacketBaseUrl,
+                    localJacketPath = localJacketPath,
+                    onOpenSong = onOpenSong,
+                )
+            } else {
+                bestTableSection(
+                    sectionKey = "best",
+                    title = "B$bestCount",
+                    entries = bestEntries,
+                    jacketBaseUrl = jacketBaseUrl,
+                    localJacketPath = localJacketPath,
+                    onOpenSong = onOpenSong,
+                )
+            }
         }
-        if (selectedPage == 0) {
-            bestTableSection(
-                sectionKey = "new",
-                title = "N$newCount",
-                entries = newEntries,
-                jacketBaseUrl = jacketBaseUrl,
-                localJacketPath = localJacketPath,
-                onOpenSong = onOpenSong,
-            )
-        } else {
-            bestTableSection(
-                sectionKey = "best",
-                title = "B$bestCount",
-                entries = bestEntries,
-                jacketBaseUrl = jacketBaseUrl,
-                localJacketPath = localJacketPath,
-                onOpenSong = onOpenSong,
-            )
-        }
+        SnackbarHost(
+            state = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp),
+        )
     }
 
     if (showSettings) {

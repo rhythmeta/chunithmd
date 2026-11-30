@@ -26,6 +26,7 @@ data class BestTableShareEntry(
     val rank: String,
     val rating: Double,
     val level: String,
+    val constant: Double,
     val jacketPath: String?,
     val clear: String?,
     val fullCombo: String?,

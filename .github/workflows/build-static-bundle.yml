@@ -25,10 +25,32 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Resolve primary catalog cache key
+        id: primary-catalog
+        env:
+          CHUNITHMD_PRIMARY_URL: https://dp4p6x0xfi5o9.cloudfront.net/chunithm/data.json
+        run: |
+          curl --fail --silent --show-error --location --retry 3 "$CHUNITHMD_PRIMARY_URL" -o primary-catalog.json
+          echo "hash=$(sha256sum primary-catalog.json | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - name: Restore jacket image cache
+        id: jacket-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/chunithmd-jackets
+          key: chunithmd-static-jackets-v1-${{ steps.primary-catalog.outputs.hash }}
+          restore-keys: |
+            chunithmd-static-jackets-v1-
       - name: Build and validate
         env:
           CHUNITHMD_STATIC_BASE_URL: https://chunithmd-assets.rhythmeta.org
+          STATIC_BUNDLE_IMAGE_CACHE: .cache/chunithmd-jackets
         run: pnpm run build:static-bundle
+      - name: Save jacket image cache
+        if: steps.jacket-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/chunithmd-jackets
+          key: chunithmd-static-jackets-v1-${{ steps.primary-catalog.outputs.hash }}
       - name: Upload build report
         uses: actions/upload-artifact@v4
         with:

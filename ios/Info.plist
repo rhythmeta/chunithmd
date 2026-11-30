@@ -9,6 +9,10 @@
 		<string>zh-Hant</string>
 		<string>ja</string>
 	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Sora.ttf</string>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
