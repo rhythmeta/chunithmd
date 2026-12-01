@@ -150,6 +150,7 @@ import org.rhythmeta.chunithmd.ui.components.AppPageScaffold
 import org.rhythmeta.chunithmd.ui.components.LiquidGlassTab
 import org.rhythmeta.chunithmd.ui.components.LiquidGlassTabBar
 import org.rhythmeta.chunithmd.ui.constanttable.ConstantTableHomeCard
+import org.rhythmeta.chunithmd.ui.constanttable.ConstantTablePreferencesRepository
 import org.rhythmeta.chunithmd.ui.constanttable.ConstantTableScreen
 import org.rhythmeta.chunithmd.ui.constanttable.ConstantTableToolbarActions
 import org.rhythmeta.chunithmd.ui.plate.PlateProgressHomeCard
@@ -645,6 +646,12 @@ private fun CatalogApp(
     val navigationCornerRadius = rememberNavSystemCornerRadius()
     var navigationOrigin by remember { mutableStateOf(Offset.Zero) }
     val scope = rememberCoroutineScope()
+    val constantTablePreferencesRepository = remember(communityContext) {
+        ConstantTablePreferencesRepository(communityContext)
+    }
+    LaunchedEffect(constantTablePreferencesRepository) {
+        constantTablePreferencesRepository.filters.collect { constantTableFilterSettings = it }
+    }
     val latestOtogameCatalog by rememberUpdatedState(bundle)
     val otogameClient = (communityContext as ChunithmdApplication).otogameClient
     val otogameController = remember(otogameClient, scoreRepository, scope) {
@@ -1255,7 +1262,7 @@ private fun CatalogApp(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 16.dp),
+                                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp),
                             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
                         ) {
                             RandomSongHomeCard(
@@ -1740,7 +1747,10 @@ private fun CatalogApp(
                     filterSettings = constantTableFilterSettings,
                     filterOpen = constantTableFilterOpen,
                     exportRequested = constantTableExportRequested,
-                    onFilterSettingsChange = { constantTableFilterSettings = it },
+                    onFilterSettingsChange = { settings ->
+                        constantTableFilterSettings = settings
+                        scope.launch { constantTablePreferencesRepository.setFilters(settings) }
+                    },
                     onFilterDismiss = { constantTableFilterOpen = false },
                     onExportRequestHandled = { constantTableExportRequested = false },
                     onOpenSong = { songId -> pushRoute(AppRoute.SongDetail(songId)) },

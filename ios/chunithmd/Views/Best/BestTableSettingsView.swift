@@ -90,7 +90,7 @@ struct BestTableSettingsView: View {
                         Image(systemName: "arrow.counterclockwise")
                     }
                     .accessibilityLabel(tr("重置"))
-                    .tint(.black)
+                    .tint(.primary)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -100,7 +100,7 @@ struct BestTableSettingsView: View {
                             .fontWeight(.semibold)
                     }
                     .accessibilityLabel(tr("完成"))
-                    .tint(.black)
+                    .tint(.primary)
                 }
             }
         }

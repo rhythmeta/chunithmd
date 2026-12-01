@@ -19,12 +19,13 @@ import kotlinx.coroutines.withContext
 
 internal object BestTableImageShare {
     /** Copies the original WebP into the gallery, rolling back an incomplete save on failure or cancellation. */
-    suspend fun saveToGallery(context: Context, image: File): Uri = withContext(Dispatchers.IO) {
+    suspend fun saveToGallery(context: Context, image: File, prefix: String = "best50"): Uri = withContext(Dispatchers.IO) {
         currentCoroutineContext().ensureActive()
         if (!image.isFile || image.length() == 0L) throw IOException("Best image is missing or empty")
+        val safePrefix = prefix.filter { it.isLetterOrDigit() || it == '-' }.ifBlank { "image" }
         val resolver = context.contentResolver
         val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, "chunithmd-best50-${System.currentTimeMillis()}.webp")
+            put(MediaStore.Images.Media.DISPLAY_NAME, "chunithmd-$safePrefix-${System.currentTimeMillis()}.webp")
             put(MediaStore.Images.Media.MIME_TYPE, "image/webp")
             put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/chunithmd")
             put(MediaStore.Images.Media.IS_PENDING, 1)
@@ -63,14 +64,14 @@ internal object BestTableImageShare {
         }
     }
 
-    fun chooserIntent(context: Context, image: File): Intent {
+    fun chooserIntent(context: Context, image: File, label: String = "chunithmd Best 50"): Intent {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", image)
         val share = Intent(Intent.ACTION_SEND).apply {
             type = "image/webp"
             putExtra(Intent.EXTRA_STREAM, uri)
             // The Sharesheet needs a granted ClipData URI to load its image preview;
             // EXTRA_STREAM continues to deliver the original WebP to the chosen app.
-            clipData = ClipData.newUri(context.contentResolver, "chunithmd Best 50", uri)
+            clipData = ClipData.newUri(context.contentResolver, label, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         // createChooser propagates the target's ClipData and URI grant to the chooser.

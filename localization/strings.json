@@ -5338,5 +5338,113 @@
     "ja": "画像を保存できませんでした",
     "zh-Hans": "保存失败",
     "zh-Hant": "儲存失敗"
+  },
+  "谱面总数": {
+    "en": "Total charts",
+    "ja": "総譜面数",
+    "zh-Hans": "谱面总数",
+    "zh-Hant": "譜面總數"
+  },
+  "定数组": {
+    "en": "Constant groups",
+    "ja": "定数グループ",
+    "zh-Hans": "定数组",
+    "zh-Hant": "定數組"
+  },
+  "收录歌曲": {
+    "en": "Songs",
+    "ja": "収録楽曲",
+    "zh-Hans": "收录歌曲",
+    "zh-Hant": "收錄歌曲"
+  },
+  "生成日期": {
+    "en": "Generated",
+    "ja": "生成日",
+    "zh-Hans": "生成日期",
+    "zh-Hant": "生成日期"
+  },
+  "已游玩 {0} / {1}": {
+    "en": "Played {0} / {1}",
+    "ja": "プレイ済み {0} / {1}",
+    "zh-Hans": "已游玩 {0} / {1}",
+    "zh-Hant": "已遊玩 {0} / {1}"
+  },
+  "FC / AJ 分布": {
+    "en": "FC / AJ distribution",
+    "ja": "FC / AJ 分布",
+    "zh-Hans": "FC / AJ 分布",
+    "zh-Hant": "FC / AJ 分布"
+  },
+  "FULL CHAIN 分布": {
+    "en": "Full chain distribution",
+    "ja": "FULL CHAIN 分布",
+    "zh-Hans": "FULL CHAIN 分布",
+    "zh-Hant": "FULL CHAIN 分布"
+  },
+  "筛选谱面": {
+    "en": "Filtered charts",
+    "ja": "絞り込み譜面",
+    "zh-Hans": "筛选谱面",
+    "zh-Hant": "篩選譜面"
+  },
+  "此筛选组合下暂无谱面": {
+    "en": "No charts match this filter.",
+    "ja": "この絞り込みに一致する譜面はありません。",
+    "zh-Hans": "此筛选组合下暂无谱面",
+    "zh-Hant": "此篩選組合下暫無譜面"
+  },
+  "难度分布": {
+    "en": "Difficulty distribution",
+    "ja": "難易度分布",
+    "zh-Hans": "难度分布",
+    "zh-Hant": "難易度分布"
+  },
+  "当前定数范围没有谱面": {
+    "en": "No charts in this constant range",
+    "ja": "この定数範囲に譜面はありません",
+    "zh-Hans": "当前定数范围没有谱面",
+    "zh-Hant": "目前定數範圍沒有譜面"
+  },
+  "请先更新歌曲目录，或调整定数范围与筛选条件。": {
+    "en": "Update the song catalog, or adjust the constant range and filters.",
+    "ja": "歌曲データを更新するか、定数範囲と絞り込みを調整してください。",
+    "zh-Hans": "请先更新歌曲目录，或调整定数范围与筛选条件。",
+    "zh-Hant": "請先更新歌曲目錄，或調整定數範圍與篩選條件。"
+  },
+  "WE 定数表": {
+    "en": "WE chart constants",
+    "ja": "WE 譜面定数表",
+    "zh-Hans": "WE 定数表",
+    "zh-Hant": "WE 定數表"
+  },
+  "星级组": {
+    "en": "Star groups",
+    "ja": "スターグループ",
+    "zh-Hans": "星级组",
+    "zh-Hant": "星級組"
+  },
+  "星级分布": {
+    "en": "Star distribution",
+    "ja": "スター分布",
+    "zh-Hans": "星级分布",
+    "zh-Hant": "星級分布"
+  },
+  "{0} 张 WE 谱面 · {1} 个星级组{2}": {
+    "en": "{0} WE charts · {1} star groups{2}",
+    "ja": "WE 譜面 {0} 件 · スターグループ {1}{2}",
+    "zh-Hans": "{0} 张 WE 谱面 · {1} 个星级组{2}",
+    "zh-Hant": "{0} 張 WE 譜面 · {1} 個星級組{2}"
+  },
+  "请先更新歌曲目录，或调整 WE 类型与筛选条件。": {
+    "en": "Update the song catalog, or adjust the WE type and filters.",
+    "ja": "歌曲データを更新するか、WE タイプと絞り込みを調整してください。",
+    "zh-Hans": "请先更新歌曲目录，或调整 WE 类型与筛选条件。",
+    "zh-Hant": "請先更新歌曲目錄，或調整 WE 類型與篩選條件。"
+  },
+  "导出 WE 定数表图片": {
+    "en": "Export WE chart constants image",
+    "ja": "WE 譜面定数表を書き出す",
+    "zh-Hans": "导出 WE 定数表图片",
+    "zh-Hant": "匯出 WE 定數表圖片"
   }
 }

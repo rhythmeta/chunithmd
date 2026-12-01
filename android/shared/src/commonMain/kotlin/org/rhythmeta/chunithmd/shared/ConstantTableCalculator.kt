@@ -8,12 +8,19 @@ data class ConstantTableEntry(
     val difficulty: String,
     val type: String,
     val constant: Double,
+    val score: Int? = null,
     val rank: String? = null,
     val fullCombo: String? = null,
     val fullChain: String? = null,
     val category: String? = null,
     val version: String? = null,
     val isFavorite: Boolean = false,
+    /** WORLD'S END star level (1–5); null for ordinary charts. */
+    val star: Int? = null,
+    /** Whether this sheet is playable on the profile's active server. */
+    val playableInActiveServer: Boolean = true,
+    /** False only when the song is not playable on any server (a removed chart). */
+    val availableAnywhere: Boolean = true,
 )
 
 data class ConstantTableSection(
@@ -28,6 +35,8 @@ data class ConstantTableResponse(
         get() = entries.map(::constantTableBaseLevel).distinct().sortedDescending()
 
     fun sections(baseLevel: Int): List<ConstantTableSection> = constantTableSections(entries, baseLevel)
+
+    fun weSections(): List<ConstantTableSection> = weTableSections(entries)
 }
 
 /** Builds the playable regular-chart table and attaches each chart's best imported score. */
@@ -46,7 +55,7 @@ fun buildConstantTableResponse(
             return@flatMap emptySequence()
         }
         song.sheets.asSequence().mapNotNull { sheet ->
-            if (sheet.type.equals("we", ignoreCase = true) || sheet.type.contains("utage", ignoreCase = true) || !song.isSheetPlayableIn(sheet, region)) {
+            if (sheet.type.equals("we", ignoreCase = true) || sheet.type.contains("utage", ignoreCase = true)) {
                 return@mapNotNull null
             }
             val constant = if (activeServer == ProfileServer.Cn) {
@@ -66,17 +75,72 @@ fun buildConstantTableResponse(
                 difficulty = sheet.difficulty,
                 type = sheet.type,
                 constant = constant,
+                score = record?.score,
                 rank = record?.let { ChunithmScoreRules.rank(it.score) },
                 fullCombo = record?.fullCombo?.let(::displayFullCombo),
                 fullChain = record?.fullChain?.let(::displayFullChain),
                 category = song.category,
                 version = song.version,
                 isFavorite = song.songId in favoriteSongIds,
+                playableInActiveServer = song.isSheetPlayableIn(sheet, region),
+                availableAnywhere = song.isPlayableInAnyServer(),
             )
         }
     }.sortedWith(CONSTANT_TABLE_ENTRY_COMPARATOR).toList()
     return ConstantTableResponse(entries)
 }
+
+/** All WORLD'S END sheets in the bundle, grouped by star. No region filter is applied. */
+fun buildWeTableResponse(
+    bundle: CatalogBundle,
+    records: Iterable<ScoreRecord>,
+    activeServer: ProfileServer,
+    favoriteSongIds: Set<String> = emptySet(),
+): ConstantTableResponse {
+    val bestRecords = records.groupBy(ScoreRecord::sheetKey).mapValues { (_, values) ->
+        values.maxWithOrNull(compareBy<ScoreRecord> { it.score }.thenBy { it.playedAt })!!
+    }
+    val region = activeServer.wireValue
+    val entries = bundle.catalog.songs.asSequence().flatMap { song ->
+        song.sheets.asSequence().mapNotNull { sheet ->
+            if (!sheet.type.equals("we", ignoreCase = true)) return@mapNotNull null
+            val star = sheet.levelValue
+                ?.let { kotlin.math.round(it).toInt() - 100 }
+                ?.takeIf { it in 1..5 }
+                ?: sheet.level.count { it == '☆' }.takeIf { it in 1..5 }
+                ?: return@mapNotNull null
+            val marker = sheet.difficulty.trim().ifBlank { "【？】" }
+            val markerLabel = marker.trim('【', '】').trim().ifBlank { "？" }
+            val record = bestRecords[song.sheetKey(sheet)]
+            ConstantTableEntry(
+                sheetKey = song.sheetKey(sheet),
+                songId = song.songId,
+                title = song.title,
+                imageName = song.imageName,
+                difficulty = markerLabel,
+                type = "we",
+                constant = 0.0,
+                score = record?.score,
+                rank = record?.let { ChunithmScoreRules.rank(it.score) },
+                fullCombo = record?.fullCombo?.let(::displayFullCombo),
+                fullChain = record?.fullChain?.let(::displayFullChain),
+                category = song.category,
+                version = song.version,
+                isFavorite = song.songId in favoriteSongIds,
+                star = star,
+                playableInActiveServer = song.isSheetPlayableIn(sheet, region),
+                availableAnywhere = song.isPlayableInAnyServer(),
+            )
+        }
+    }.sortedWith(WE_TABLE_ENTRY_COMPARATOR).toList()
+    return ConstantTableResponse(entries)
+}
+
+fun weTableSections(entries: List<ConstantTableEntry>): List<ConstantTableSection> = entries
+    .filter { it.star != null && it.star in 1..5 }
+    .groupBy { requireNotNull(it.star) }
+    .map { (star, group) -> ConstantTableSection("★$star", group.sortedWith(WE_TABLE_ENTRY_COMPARATOR)) }
+    .sortedByDescending { it.constantLabel.drop(1).toIntOrNull() ?: 0 }
 
 fun filterConstantTableEntries(
     entries: List<ConstantTableEntry>,
@@ -84,7 +148,9 @@ fun filterConstantTableEntries(
 ): List<ConstantTableEntry> = entries.filter { entry ->
     (!filters.favoritesOnly || entry.isFavorite) &&
         (filters.categories.isEmpty() || entry.category in filters.categories) &&
-        (filters.versions.isEmpty() || entry.version in filters.versions)
+        (filters.versions.isEmpty() || entry.version in filters.versions) &&
+        (!filters.playableOnly || entry.playableInActiveServer) &&
+        (!filters.hideDeleted || entry.availableAnywhere)
 }
 
 fun constantTableSections(
@@ -103,12 +169,12 @@ fun constantTableBaseLevel(constant: Double): Int =
 
 fun constantTableBaseLevelLabel(baseLevel: Int): String = if (baseLevel == 15) "15~16" else baseLevel.toString()
 
-private fun constantTableLabel(constant: Double): String {
+internal fun constantTableLabel(constant: Double): String {
     val tenths = kotlin.math.floor(constant * 10.0).toInt()
     return "${tenths / 10}.${tenths % 10}"
 }
 
-private val CONSTANT_TABLE_ENTRY_COMPARATOR = compareBy<ConstantTableEntry>(
+internal val CONSTANT_TABLE_ENTRY_COMPARATOR = compareBy<ConstantTableEntry>(
     { it.title.lowercase() },
     { -constantTableDifficultyOrder(it.difficulty, it.type) },
     { it.type.lowercase() },
@@ -124,3 +190,9 @@ private fun constantTableDifficultyOrder(difficulty: String, type: String): Int 
     difficulty.equals("basic", ignoreCase = true) -> 1
     else -> 0
 }
+
+private val WE_TABLE_ENTRY_COMPARATOR = compareBy<ConstantTableEntry>(
+    { it.star?.let { star -> -star } ?: 0 },
+    { it.title.lowercase() },
+    { it.sheetKey },
+)

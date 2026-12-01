@@ -18,6 +18,8 @@ struct BestTablePosterPalette {
     let line: CGColor
     let accent: CGColor
     let wash: CGColor
+    /// Shared section accent (green) used by the constant-table poster.
+    let green: CGColor
     let jacketOverlay: CGColor
     let rankOnJacket: CGColor
     let rankOnJacketSoft: CGColor
@@ -58,6 +60,7 @@ struct BestTablePosterPalette {
         line = Self.color(dark ? "2c3139" : "e0e0e0")
         accent = Self.color(dark ? "b0bbc6" : "777777")
         wash = Self.color(dark ? "242931" : "e9e9e9")
+        green = Self.color(dark ? "91b39f" : "75a18e")
         jacketOverlay = dark ? Self.color("121214", alpha: 0.86) : Self.color("222222", alpha: 0.83)
         rankOnJacket = Self.color("f3ddb0")
         rankOnJacketSoft = Self.color("f3e8cf")

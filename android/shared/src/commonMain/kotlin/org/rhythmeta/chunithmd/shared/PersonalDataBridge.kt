@@ -256,6 +256,50 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
         write(state.copy(settings = state.settings.filterNot { it.key in keys } + values))
     }
 
+    @Throws(Exception::class)
+    fun constantTableSettings(): ConstantTableSettings = ConstantTableSettingsBackup.from(read().settings)
+
+    @Throws(Exception::class)
+    fun setConstantTableSettings(minConstant: Double, maxConstant: Double, includeScores: Boolean) {
+        val current = constantTableSettings()
+        writeConstantTableSettings(current.copy(
+            minConstant = minConstant,
+            maxConstant = maxConstant,
+            includeScores = includeScores,
+        ))
+    }
+
+    @Throws(Exception::class)
+    fun setConstantTableWorldsEnd(worldsEnd: Boolean) {
+        val current = constantTableSettings()
+        writeConstantTableSettings(current.copy(worldsEnd = worldsEnd))
+    }
+
+    @Throws(Exception::class)
+    fun setConstantTableFilters(
+        categories: List<String>,
+        versions: List<String>,
+        playableOnly: Boolean,
+        hideDeleted: Boolean,
+        favoritesOnly: Boolean,
+    ) {
+        val current = constantTableSettings()
+        writeConstantTableSettings(current.copy(
+            filterCategories = categories,
+            filterVersions = versions,
+            filterPlayableOnly = playableOnly,
+            filterHideDeleted = hideDeleted,
+            filterFavoritesOnly = favoritesOnly,
+        ))
+    }
+
+    private fun writeConstantTableSettings(settings: ConstantTableSettings) {
+        val values = ConstantTableSettingsBackup.settingsOf(settings)
+        val keys = values.map { it.key }.toSet()
+        val state = read()
+        write(state.copy(settings = state.settings.filterNot { it.key in keys } + values))
+    }
+
     private fun bestTablePreferences(state: BackupSnapshot): BestTablePreferences {
         fun count(key: String, fallback: Int): Int = state.settings
             .firstOrNull { it.key == "android.chunithmd.best.$key" && it.kind == "int" }
@@ -268,6 +312,9 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
 
     @Throws(Exception::class)
     fun constants(bundle: CatalogBundle): ConstantTableResponse = read().let { buildConstantTableResponse(bundle, records(it), server(it), it.favoriteSongIds.toSet()) }
+
+    @Throws(Exception::class)
+    fun weConstants(bundle: CatalogBundle): ConstantTableResponse = read().let { buildWeTableResponse(bundle, records(it), server(it), it.favoriteSongIds.toSet()) }
 
     @Throws(Exception::class)
     fun recommendations(bundle: CatalogBundle): RecommendationResponse = read().let { state ->

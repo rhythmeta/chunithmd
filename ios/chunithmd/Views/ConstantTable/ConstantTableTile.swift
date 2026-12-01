@@ -24,6 +24,16 @@ struct ConstantTableTile: View {
         JacketImage(url: catalog.jacketURL(for: entry.imageName))
             .aspectRatio(1, contentMode: .fit).clipShape(.rect(cornerRadius: 9))
             .overlay { RoundedRectangle(cornerRadius: 9).strokeBorder(difficultyStyle(entry.difficulty, type: entry.type), lineWidth: 1.5) }
+            .overlay(alignment: .topTrailing) {
+                if entry.type.lowercased() == "we" {
+                    Text(entry.difficulty)
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(Color(red: 0.902, green: 0.639, blue: 0.761))
+                        .padding(.horizontal, 4).padding(.vertical, 1)
+                        .background(Color.black.opacity(0.72), in: .rect(cornerRadius: 3))
+                        .padding(4)
+                }
+            }
             .overlay(alignment: .bottomTrailing) {
                 if includesScores { ConstantTableBadges(entry: entry).padding(2) }
             }

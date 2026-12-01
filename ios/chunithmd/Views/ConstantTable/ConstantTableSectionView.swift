@@ -11,7 +11,7 @@ struct ConstantTableSectionView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(section.constantLabel).font(.headline.weight(.black))
-                    .foregroundStyle(constantTableLevelColor(section.constantLabel, index: index))
+                    .foregroundStyle(section.constantLabel.hasPrefix("★") ? Color.primary : constantTableLevelColor(section.constantLabel, index: index))
                 Spacer()
                 Text(tr("{0} 张谱面", section.entries.count)).font(.footnote).foregroundStyle(.secondary)
             }

@@ -47,9 +47,10 @@ struct CatalogFilterSheet: View {
                         FilterChoices(options: Array(versions.reversed()), selection: $settings.versions,
                                       displayValue: { CatalogVersionFormatter.shared.badge(version: $0) })
                     }
-                }.padding(16)
+                }.padding(20)
             }
-            .background(AppTheme.page).navigationTitle(tr("筛选歌曲")).navigationBarTitleDisplayMode(.inline)
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle(tr("筛选歌曲")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(tr("重置"), systemImage: "arrow.counterclockwise", action: reset)

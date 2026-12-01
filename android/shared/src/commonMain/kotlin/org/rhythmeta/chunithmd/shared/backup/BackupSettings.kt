@@ -1,5 +1,6 @@
 package org.rhythmeta.chunithmd.shared.backup
 
+import org.rhythmeta.chunithmd.shared.ConstantTableSettingsBackup
 import org.rhythmeta.chunithmd.shared.localization.tr
 
 /** The native preference adapter must never receive a key with the wrong value type. */
@@ -21,13 +22,34 @@ object BackupSettings {
         "plate.selected_version" to "string", "plate.plate_type" to "string", "plate.difficulty" to "string",
         "plate.remaining_only" to "bool",
     )
+    private val portableKinds = mapOf(
+        ConstantTableSettingsBackup.MIN_KEY to "float",
+        ConstantTableSettingsBackup.MAX_KEY to "float",
+        ConstantTableSettingsBackup.INCLUDE_KEY to "bool",
+        ConstantTableSettingsBackup.WORLDS_END_KEY to "bool",
+        ConstantTableSettingsBackup.FILTER_CATEGORIES_KEY to "strings",
+        ConstantTableSettingsBackup.FILTER_VERSIONS_KEY to "strings",
+        ConstantTableSettingsBackup.FILTER_PLAYABLE_KEY to "bool",
+        ConstantTableSettingsBackup.FILTER_HIDE_DELETED_KEY to "bool",
+        ConstantTableSettingsBackup.FILTER_FAVORITES_KEY to "bool",
+    )
+
     fun validate(setting: BackupSetting) {
-        if (!setting.key.startsWith("android.chunithmd.")) return
-        val kind = kinds[setting.key.removePrefix("android.chunithmd.")]
-        require(kind != null && setting.kind == kind) { tr("Unsupported personal setting: {0}", setting.key) }
-        when (kind) {
-            "int" -> require(setting.integerValue in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong())
-            "float" -> require(setting.doubleValue.isFinite() && setting.doubleValue.toFloat().isFinite())
+        if (setting.key.startsWith("android.chunithmd.")) {
+            val kind = kinds[setting.key.removePrefix("android.chunithmd.")]
+            require(kind != null && setting.kind == kind) { tr("Unsupported personal setting: {0}", setting.key) }
+            when (kind) {
+                "int" -> require(setting.integerValue in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong())
+                "float" -> require(setting.doubleValue.isFinite() && setting.doubleValue.toFloat().isFinite())
+            }
+            return
+        }
+        val portableKind = portableKinds[setting.key] ?: return
+        require(setting.kind == portableKind) { tr("Unsupported personal setting: {0}", setting.key) }
+        if (portableKind == "float") {
+            require(setting.doubleValue.isFinite() && setting.doubleValue.toFloat().isFinite()) {
+                tr("Unsupported personal setting: {0}", setting.key)
+            }
         }
     }
 }

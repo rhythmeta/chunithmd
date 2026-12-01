@@ -16,9 +16,9 @@ class CommunityAliasStoreTest {
     }
     private data class Call(val path: String, val method: String, val body: JsonElement?, val authenticated: Boolean)
     private class FakeApi(user: String? = "user-a") : CommunityAliasApi {
-        val owner = MutableStateFlow(user)
-        override val accountId get() = owner.value
-        override val accountChanges = owner
+        val owner = MutableStateFlow(CommunityAccount(user))
+        override val account get() = owner.value
+        override val accountChanges: kotlinx.coroutines.flow.Flow<CommunityAccount> = owner
         val calls = mutableListOf<Call>()
         var handler: suspend (Call) -> JsonElement = { call -> when {
             call.path.contains("dailyCount") -> payload("""{"count":0}""")
@@ -83,7 +83,7 @@ class CommunityAliasStoreTest {
         store.setDraft("song", "昵称")
         store.submit("song")
         assertTrue(api.calls.isEmpty())
-        api.owner.value = "user"
+        api.owner.value = CommunityAccount("user")
         store.setDraft("song", "  ")
         store.submit("song")
         assertTrue(api.calls.isEmpty())
@@ -118,7 +118,7 @@ class CommunityAliasStoreTest {
         assertFalse(store.state.value.boardHasMore)
         assertTrue(api.calls.last().path.endsWith("offset=100"))
         assertTrue(api.calls.none { it.authenticated })
-        api.owner.value = "user"
+        api.owner.value = CommunityAccount("user")
         api.handler = { if (it.path.contains("dailyCount")) payload("""{"count":0}""") else payload("""{"rows":[]}""") }
         store.refreshSong("song & other")
         assertTrue(api.calls.any { it.path.contains("songIdentifier=song%20%26%20other") })
@@ -156,7 +156,7 @@ class CommunityAliasStoreTest {
         store.setDraft("song", "在途投稿")
         val request = launch { store.submit("song") }
         runCurrent()
-        api.owner.value = null
+        api.owner.value = CommunityAccount(null)
         runCurrent()
         assertTrue(store.state.value.personalAliases.isEmpty())
         response.complete(payload("""{"status":"created","quotaRemaining":4}"""))
