@@ -91,6 +91,7 @@ import org.rhythmeta.chunithmd.ui.catalog.WORLDS_END_GRADIENT_COLORS
 import org.rhythmeta.chunithmd.ui.catalog.difficultyColor
 import org.rhythmeta.chunithmd.ui.catalog.ultimaStripedBrush
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import org.rhythmeta.chunithmd.ui.components.squircleShape
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -288,6 +289,7 @@ fun ConstantTableScreen(
                 CircularProgressIndicator()
             }
         } else {
+            TrackTopBarContentScroll(listState)
             LazyColumn(
             modifier = Modifier.fillMaxSize().nestedScroll(topBarScrollConnection),
             state = listState,

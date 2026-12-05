@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.rhythmeta.chunithmd.shared.UserProfile
 import org.rhythmeta.chunithmd.shared.importing.OtogameImportController
 import org.rhythmeta.chunithmd.shared.localization.tr
+import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -29,8 +30,12 @@ fun OtogameImportScreen(
     val state by controller.state.collectAsStateWithLifecycle()
     DisposableEffect(controller) { onDispose { controller.cancel() } }
     val ready = state.eligible && state.profileId == profile?.id && catalogReady
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        state = rememberTopBarLazyListState(),
+        contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         item {
             Card(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(20.dp), cornerRadius = 20.dp,
                 colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer)) {

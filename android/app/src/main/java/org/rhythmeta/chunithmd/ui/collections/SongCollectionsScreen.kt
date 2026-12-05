@@ -28,6 +28,7 @@ import org.rhythmeta.chunithmd.shared.*
 import org.rhythmeta.chunithmd.ui.catalog.rememberCatalogPhotoGridState
 import org.rhythmeta.chunithmd.ui.catalog.CoverGridPage
 import org.rhythmeta.chunithmd.ui.components.SongListScrollBar
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
@@ -133,6 +134,7 @@ fun SongCollectionsScreen(
                 }
             }
             collectionId == null -> {
+                TrackTopBarContentScroll(listState)
                 LazyColumn(
                     state = listState, modifier = scrollModifier,
                     contentPadding = PaddingValues(start = 16.dp, top = contentTopPadding + 10.dp, end = 16.dp, bottom = 36.dp),
@@ -167,16 +169,19 @@ fun SongCollectionsScreen(
                 onOpen = { onOpenSong(it.entry.songId) },
                 onDelete = { card -> perform { repository.setMembership(collectionId, card.entry, false) } },
             )
-            else -> LazyColumn(
-                state = listState, modifier = scrollModifier,
-                contentPadding = PaddingValues(start = 16.dp, top = contentTopPadding + 8.dp, end = 16.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(cards, key = { it.entry.key }) { card ->
-                    CollectionChartCard(card, false, jacketBaseUrl, localJacketPath,
-                        scoresBySheetKey = scoresBySheetKey, region = activeServer.wireValue,
-                        onOpen = { onOpenSong(card.entry.songId) },
-                        onDelete = { perform { repository.setMembership(collectionId, card.entry, false) } })
+            else -> {
+                TrackTopBarContentScroll(listState)
+                LazyColumn(
+                    state = listState, modifier = scrollModifier,
+                    contentPadding = PaddingValues(start = 16.dp, top = contentTopPadding + 8.dp, end = 16.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(cards, key = { it.entry.key }) { card ->
+                        CollectionChartCard(card, false, jacketBaseUrl, localJacketPath,
+                            scoresBySheetKey = scoresBySheetKey, region = activeServer.wireValue,
+                            onOpen = { onOpenSong(card.entry.songId) },
+                            onDelete = { perform { repository.setMembership(collectionId, card.entry, false) } })
+                    }
                 }
             }
         }

@@ -63,6 +63,7 @@ import org.rhythmeta.chunithmd.shared.PlateType
 import org.rhythmeta.chunithmd.shared.ProfileServer
 import org.rhythmeta.chunithmd.shared.ScoreRecord
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import org.rhythmeta.chunithmd.ui.components.squircleShape
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -111,6 +112,7 @@ fun PlateProgressScreen(
     val sections = remember(loaded, difficulty, remainingOnly) {
         loaded?.sections(difficulty, remainingOnly).orEmpty()
     }
+    TrackTopBarContentScroll(listState)
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().nestedScroll(topBarScrollConnection),

@@ -155,6 +155,7 @@ import org.rhythmeta.chunithmd.shared.page
 import org.rhythmeta.chunithmd.shared.sheetKey
 import org.rhythmeta.chunithmd.shared.sortForHistory
 import org.rhythmeta.chunithmd.ui.components.ExpandableBottomSheet
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import org.rhythmeta.chunithmd.ui.components.dashedSquircleBorder
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
 import org.rhythmeta.chunithmd.ui.components.softDropShadow
@@ -216,6 +217,7 @@ fun SongDetailScreen(
     }
 
     val listState = rememberLazyListState()
+    TrackTopBarContentScroll(listState)
     val titleBounds = remember(song.songId) { SongDetailTitleBounds() }
     val topBarHeightPx = with(LocalDensity.current) { contentTopPadding.toPx() }
     val latestTitleHiddenChange by rememberUpdatedState(onHeaderTitleHiddenChange)

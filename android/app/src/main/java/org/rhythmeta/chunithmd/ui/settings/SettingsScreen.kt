@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.rhythmeta.chunithmd.BuildConfig
 import org.rhythmeta.chunithmd.shared.account.RhythmetaClient
+import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -65,6 +66,7 @@ fun SettingsHome(
     }
     // The top inset lives in the list padding so rows scroll behind the blurred top bar.
     LazyColumn(
+        state = rememberTopBarLazyListState(),
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = contentTopPadding, bottom = 112.dp),
     ) {

@@ -43,6 +43,7 @@ import org.rhythmeta.chunithmd.ui.theme.ColorMode
 import org.rhythmeta.chunithmd.ui.theme.ThemePaletteStyles
 import org.rhythmeta.chunithmd.ui.theme.hasFixedColorSpec
 import org.rhythmeta.chunithmd.ui.theme.supportedSpecs
+import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Slider
@@ -91,6 +92,7 @@ fun ThemeSettingsScreen(
     onPageScaleChange: (Float) -> Unit,
 ) {
     LazyColumn(
+        state = rememberTopBarLazyListState(),
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = contentTopPadding + 24.dp, start = 12.dp, end = 12.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),

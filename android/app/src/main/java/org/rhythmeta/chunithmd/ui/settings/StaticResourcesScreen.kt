@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import org.rhythmeta.chunithmd.shared.CatalogSyncStage
 import org.rhythmeta.chunithmd.shared.CatalogSyncState
 import org.rhythmeta.chunithmd.shared.StaticManifest
+import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
@@ -127,6 +128,7 @@ fun StaticResourcesScreen(
         topAppBarScrollBehavior = topAppBarScrollBehavior,
     ) {
         LazyColumn(
+            state = rememberTopBarLazyListState(),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -114,7 +115,6 @@ fun AppPageScaffold(
     largeTitle: Boolean = true,
     smallTitleVisible: Boolean? = null,
     titleBarVisible: Boolean? = null,
-    contentScrolled: Boolean? = null,
     topBarScrollBehavior: ScrollBehavior = MiuixScrollBehavior(),
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
@@ -125,11 +125,12 @@ fun AppPageScaffold(
     val blurActive = blurEnabled && topBarBackdrop != null
     val progressive = blurActive && progressiveBlurEnabled
     val scrollState = topBarScrollBehavior.state
-    val scrollStateContentScrolled by remember(scrollState) {
-        derivedStateOf { scrollState.contentOffset < -1f || scrollState.overscrollOffset < -1f }
+    val pageScroll = remember { PageContentScrollState() }
+    val contentUnderTopBar by remember(pageScroll, scrollState) {
+        derivedStateOf { pageScroll.canScrollBackward || scrollState.overscrollOffset < -1f }
     }
     val bandProgress = animateFloatAsState(
-        targetValue = if (contentScrolled ?: scrollStateContentScrolled) 1f else 0f,
+        targetValue = if (progressive && contentUnderTopBar) 1f else 0f,
         animationSpec = tween(durationMillis = TopBarBandFadeMillis, easing = LinearEasing),
         label = "top-bar-band",
     )
@@ -226,7 +227,9 @@ fun AppPageScaffold(
                 .fillMaxSize()
                 .pageBackdrop(if (blurActive) topBarBackdrop else null),
         ) {
-            content(padding, topBarScrollBehavior.nestedScrollConnection)
+            CompositionLocalProvider(LocalPageContentScrollState provides pageScroll) {
+                content(padding, topBarScrollBehavior.nestedScrollConnection)
+            }
         }
     }
 }

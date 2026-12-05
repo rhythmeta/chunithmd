@@ -61,6 +61,7 @@ import org.rhythmeta.chunithmd.shared.ScoreRecord
 import org.rhythmeta.chunithmd.ui.catalog.difficultyColor
 import org.rhythmeta.chunithmd.ui.catalog.ultimaStripedBrush
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import org.rhythmeta.chunithmd.ui.components.fadingMarquee
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -126,6 +127,7 @@ fun RecommendationScreen(
 
     val results = if (selectedPage == 0) loadedResponse.new else loadedResponse.old
 
+    TrackTopBarContentScroll(listState)
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()

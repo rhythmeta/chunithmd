@@ -87,6 +87,7 @@ import org.rhythmeta.chunithmd.shared.filterAndSortScoreQueryEntries
 import org.rhythmeta.chunithmd.ui.catalog.CatalogPhotoGridState
 import org.rhythmeta.chunithmd.ui.catalog.rememberCatalogPhotoGridState
 import org.rhythmeta.chunithmd.ui.catalog.CoverGridPage
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import org.rhythmeta.chunithmd.ui.components.ZoomableCoverImage
 import org.rhythmeta.chunithmd.ui.components.ZoomableCoverGrid
 import org.rhythmeta.chunithmd.ui.components.rememberDebouncedSearch
@@ -166,12 +167,17 @@ fun ScoreQueryScreen(
     val entries = remember(response, appliedSearch, filterSettings, sortMode, ascending) {
         filterAndSortScoreQueryEntries(response!!.entries, appliedSearch, filterSettings, sortMode, ascending)
     }
+    val scrollModifier = if (searchExpanded) {
+        Modifier
+    } else {
+        Modifier.nestedScroll(searchScrollConnection).nestedScroll(topBarScrollConnection)
+    }
     if (displayMode == org.rhythmeta.chunithmd.shared.ScoreQueryDisplayMode.Grid) {
         ScoreQueryGrid(entries, response!!.stats, gridState, listState, !searchExpanded,
-            contentTopPadding, jacketBaseUrl, localJacketPath, searchScrollConnection, topBarScrollConnection, onOpenSong)
+            contentTopPadding, jacketBaseUrl, localJacketPath, scrollModifier, onOpenSong)
     } else {
         ScoreQueryList(entries, response!!.stats, listState, !searchExpanded,
-            contentTopPadding, jacketBaseUrl, localJacketPath, searchScrollConnection, topBarScrollConnection, onOpenSong)
+            contentTopPadding, jacketBaseUrl, localJacketPath, scrollModifier, onOpenSong)
     }
     ScoreQueryFilterSheet(filterOpen, filterSettings, onFilterSettingsChange, onFilterDismiss)
 }
@@ -245,13 +251,12 @@ private fun ScoreQueryGrid(
     contentTopPadding: Dp,
     jacketBaseUrl: String,
     localJacketPath: (String) -> String?,
-    searchScrollConnection: androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
-    topBarScrollConnection: androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
+    scrollModifier: Modifier,
     onOpenSong: (String) -> Unit,
 ) {
     if (entries.isEmpty()) {
         ScoreQueryList(entries, stats, listState, showStats, contentTopPadding, jacketBaseUrl, localJacketPath,
-            searchScrollConnection, topBarScrollConnection, onOpenSong)
+            scrollModifier, onOpenSong)
         return
     }
     val badgeScale = remember(state) { {
@@ -259,9 +264,7 @@ private fun ScoreQueryGrid(
         state.geometry?.let { it.maxCellSize / it.cellSize } ?: 1f
     } }
     ZoomableCoverGrid(
-        modifier = Modifier.fillMaxSize()
-            .then(if (showStats) Modifier.nestedScroll(searchScrollConnection) else Modifier)
-            .nestedScroll(topBarScrollConnection),
+        modifier = Modifier.fillMaxSize().then(scrollModifier),
         contentTopPadding = contentTopPadding,
         contentBottomPadding = 32.dp,
         items = entries,
@@ -357,15 +360,12 @@ private fun ScoreQueryList(
     contentTopPadding: Dp,
     jacketBaseUrl: String,
     localJacketPath: (String) -> String?,
-    searchScrollConnection: androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
-    topBarScrollConnection: androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
+    scrollModifier: Modifier,
     onOpenSong: (String) -> Unit,
 ) {
+    TrackTopBarContentScroll(listState)
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(if (showStats) Modifier.nestedScroll(searchScrollConnection) else Modifier)
-            .nestedScroll(topBarScrollConnection),
+        modifier = Modifier.fillMaxSize().then(scrollModifier),
         state = listState,
         contentPadding = PaddingValues(start = 16.dp, top = contentTopPadding + 8.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

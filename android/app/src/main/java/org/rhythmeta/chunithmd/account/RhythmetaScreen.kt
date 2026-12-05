@@ -56,6 +56,7 @@ import org.rhythmeta.chunithmd.shared.account.RhythmetaClient
 import org.rhythmeta.chunithmd.shared.account.RhythmetaUser
 import org.rhythmeta.chunithmd.shared.backup.BackupCoordinator
 import org.rhythmeta.chunithmd.ui.components.openInAppBrowser
+import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -100,7 +101,11 @@ fun RhythmetaScreen(
         else snapshots = emptyList()
     }
     Box(modifier.fillMaxSize()) {
-        LazyColumn(contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(
+            state = rememberTopBarLazyListState(),
+            contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             item { AccountSummaryCard(session?.user) }
             if (session?.user == null) {
                 item { CloudSection("Rhythmeta") {

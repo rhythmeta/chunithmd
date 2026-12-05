@@ -32,6 +32,7 @@ import org.rhythmeta.chunithmd.shared.CatalogSort
 import org.rhythmeta.chunithmd.shared.CatalogSyncStage
 import org.rhythmeta.chunithmd.shared.CatalogSyncState
 import org.rhythmeta.chunithmd.shared.ScoreRecord
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
@@ -69,9 +70,11 @@ internal fun CatalogScreen(
     if (bundle == null) {
         InitialLoad(sync, error, onRetry, modifier.padding(top = contentTopPadding))
     } else {
-        val scrollModifier = modifier
-            .then(if (searchExpanded) Modifier else Modifier.nestedScroll(searchScrollConnection))
-            .nestedScroll(topBarScrollConnection)
+        val scrollModifier = if (searchExpanded) {
+            modifier
+        } else {
+            modifier.nestedScroll(searchScrollConnection).nestedScroll(topBarScrollConnection)
+        }
         if (gridMode) {
             CatalogPhotoGrid(
                 modifier = scrollModifier,
@@ -149,6 +152,7 @@ private fun SongList(
     onSongClick: (CatalogSong) -> Unit,
     onTransitionClick: ((CatalogSong, CatalogListTransitionSource) -> Unit)?,
 ) {
+    TrackTopBarContentScroll(listState)
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         state = listState,

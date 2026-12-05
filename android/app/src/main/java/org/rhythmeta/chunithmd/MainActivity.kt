@@ -128,7 +128,7 @@ import org.rhythmeta.chunithmd.ui.catalog.CatalogFilterDialog
 import org.rhythmeta.chunithmd.ui.catalog.CatalogPreferencesRepository
 import org.rhythmeta.chunithmd.ui.catalog.CatalogScreen
 import org.rhythmeta.chunithmd.ui.catalog.CatalogSearchField
-import org.rhythmeta.chunithmd.ui.components.rememberSearchScrollState
+import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import org.rhythmeta.chunithmd.ui.components.rememberDebouncedSearch
 import org.rhythmeta.chunithmd.ui.catalog.CatalogToolbarActions
 import org.rhythmeta.chunithmd.ui.catalog.FavoriteSongRepository
@@ -1026,12 +1026,10 @@ private fun CatalogApp(
             10 -> scoreQuerySearchExpanded
             else -> false
         }
-        val searchScrollState = rememberSearchScrollState(searching, if (page == 2) search else scoreQuerySearch)
         AppPageScaffold(
             title = titleOverride ?: when (page) { 20 -> tr("登录 Otogame"); 19 -> tr("Otogame 导入"); 18 -> tr("落雪导入"); 17 -> tr("水鱼导入"); 16 -> tr("社区别名"); 15 -> tr("云端账户"); 14, 13 -> tr("收藏夹"); 12 -> tr("牌子进度"); 11 -> tr("定数表"); 10 -> tr("成绩查询"); 9 -> tr("吃分推荐"); 8 -> tr("随机歌曲"); 7 -> tr("Best 表"); 6 -> tr("用户档案"); 5 -> tr("静态数据"); 4 -> tr("主题"); 3 -> tr("设置"); 0 -> tr("主页"); 1 -> tr("扫描"); else -> tr("歌曲") },
             largeTitle = page != 20,
             titleBarVisible = (!searching).takeIf { page == 2 || page == 10 },
-            contentScrolled = searchScrollState.contentScrolled.takeIf { searching },
             pageBackground = pageBackground,
             blurEnabled = enableBlur,
             progressiveBlurEnabled = LocalEnableTopBarProgressiveBlur.current,
@@ -1179,9 +1177,7 @@ private fun CatalogApp(
                     )
                 }
             },
-            content = { padding, connection ->
-                content(padding, if (searching) searchScrollState.nestedScrollConnection else connection)
-            },
+            content = content,
         )
     }
 
@@ -1240,6 +1236,7 @@ private fun CatalogApp(
             AppFrame(page, topBarScrollBehavior) { padding, topBarScrollConnection ->
             when (page) {
                 0 -> LazyColumn(
+                    state = rememberTopBarLazyListState(),
                     modifier = Modifier
                         .fillMaxSize()
                         .nestedScroll(topBarScrollConnection),

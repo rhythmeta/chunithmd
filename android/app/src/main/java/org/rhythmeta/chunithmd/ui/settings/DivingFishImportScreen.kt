@@ -21,6 +21,7 @@ import org.rhythmeta.chunithmd.score.ScoreRepository
 import org.rhythmeta.chunithmd.shared.CatalogBundle
 import org.rhythmeta.chunithmd.shared.importing.*
 import org.rhythmeta.chunithmd.shared.localization.tr
+import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -48,6 +49,7 @@ fun DivingFishImportScreen(
     DisposableEffect(controller) { onDispose { controller.cancel() } }
 
     LazyColumn(
+        state = rememberTopBarLazyListState(),
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),

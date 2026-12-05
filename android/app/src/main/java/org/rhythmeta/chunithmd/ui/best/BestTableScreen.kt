@@ -91,6 +91,7 @@ import org.rhythmeta.chunithmd.ui.catalog.difficultyColor
 import org.rhythmeta.chunithmd.ui.catalog.SongVisualUtils
 import org.rhythmeta.chunithmd.ui.components.ScoreEntryBadge
 import org.rhythmeta.chunithmd.ui.components.ScoreEntryCard
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import org.rhythmeta.chunithmd.ui.components.rankColor
 import org.rhythmeta.chunithmd.ui.components.clearStatusColor
 import org.rhythmeta.chunithmd.ui.components.comboStatusColor
@@ -329,6 +330,7 @@ fun BestTableScreen(
         }
     }
 
+    TrackTopBarContentScroll(listState)
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier

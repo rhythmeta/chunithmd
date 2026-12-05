@@ -17,6 +17,7 @@ import org.rhythmeta.chunithmd.shared.CatalogBundle
 import org.rhythmeta.chunithmd.shared.importing.*
 import org.rhythmeta.chunithmd.shared.localization.tr
 import org.rhythmeta.chunithmd.ui.components.openInAppBrowser
+import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -44,7 +45,12 @@ fun LxnsImportScreen(
     DisposableEffect(controller) { onDispose { controller.cancel() } }
     val ready = profile != null && profile?.id == state.profileId && catalog?.catalog?.songs?.isNotEmpty() == true
 
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        state = rememberTopBarLazyListState(),
+        contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         item {
             Card(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(20.dp), cornerRadius = 20.dp,
                 colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer)) {

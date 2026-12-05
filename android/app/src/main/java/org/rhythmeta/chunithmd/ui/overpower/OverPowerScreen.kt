@@ -43,6 +43,7 @@ import org.rhythmeta.chunithmd.shared.localization.tr
 import org.rhythmeta.chunithmd.ui.catalog.difficultyColor
 import org.rhythmeta.chunithmd.ui.components.ScoreEntryBadge
 import org.rhythmeta.chunithmd.ui.components.ScoreEntryCard
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import org.rhythmeta.chunithmd.ui.components.comboStatusColor
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -92,6 +93,7 @@ internal fun OverPowerScreen(
         if (scope != null && breakdown == 1) order.levels(scope) else emptyList()
     }
     val listState = key(scopeIndex, breakdown, order, recordFilter) { rememberLazyListState() }
+    TrackTopBarContentScroll(listState)
     LazyColumn(modifier.fillMaxSize(), state = listState, contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (scope == null) {
             item { ReportStatus(hasCatalog) }
@@ -149,6 +151,7 @@ internal fun OverPowerLevelScreen(
     val group = scope?.levels?.find { it.level == level }
     val charts = remember(group, order) { group?.let(order::charts).orEmpty() }
     val listState = key(order) { rememberLazyListState() }
+    TrackTopBarContentScroll(listState)
     LazyColumn(modifier.fillMaxSize(), state = listState, contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when {
             report == null -> item { ReportStatus(hasCatalog) }

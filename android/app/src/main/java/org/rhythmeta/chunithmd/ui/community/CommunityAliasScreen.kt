@@ -44,6 +44,7 @@ import org.rhythmeta.chunithmd.shared.CatalogSongFormatter
 import org.rhythmeta.chunithmd.shared.community.*
 import org.rhythmeta.chunithmd.ui.components.SongListScrollBar
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
+import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import org.rhythmeta.chunithmd.ui.components.fadingMarquee
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.basic.*
@@ -66,6 +67,7 @@ fun CommunityAliasScreen(
     val state by store.state.collectAsState()
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+    TrackTopBarContentScroll(listState)
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.boardError) {
         state.boardError?.takeIf { state.board.isNotEmpty() }?.let { message ->
