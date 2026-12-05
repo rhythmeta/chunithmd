@@ -116,6 +116,7 @@ fun AppPageScaffold(
     smallTitleVisible: Boolean? = null,
     titleBarVisible: Boolean? = null,
     topBarScrollBehavior: ScrollBehavior = MiuixScrollBehavior(),
+    modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     bottomContent: @Composable () -> Unit = {},
@@ -162,6 +163,7 @@ fun AppPageScaffold(
     val barColor = if (blurActive) Color.Transparent else pageBackground
 
     MiuixScaffold(
+        modifier = modifier,
         containerColor = pageBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {

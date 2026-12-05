@@ -73,6 +73,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -194,6 +196,7 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.NavigationBar
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
 import top.yukonga.miuix.kmp.nav.core.NavKey
@@ -553,6 +556,7 @@ private fun CatalogApp(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var animateRootTransition by remember { mutableStateOf(true) }
     val rootBackProgress = remember { Animatable(0f) }
+    var rootBackSettling by remember { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
     val debouncedSearch by rememberDebouncedSearch(search)
     val focusManager = LocalFocusManager.current
@@ -988,6 +992,7 @@ private fun CatalogApp(
                 progress.collect { event ->
                     rootBackProgress.snapTo(event.progress.coerceIn(0f, 1f))
                 }
+                rootBackSettling = true
                 rootBackProgress.animateTo(
                     targetValue = 1f,
                     animationSpec = tween(180, easing = FastOutSlowInEasing),
@@ -1004,12 +1009,20 @@ private fun CatalogApp(
                     )
                 }
                 throw cancelled
+            } finally {
+                rootBackSettling = false
             }
         }
     } else {
         BackHandler(enabled = rootBackEnabled || catalogSearchBackEnabled) {
             if (catalogSearchBackEnabled) cancelCatalogSearch() else navigateToTab(0)
         }
+    }
+
+    @Composable
+    fun Modifier.blockPoppedEntryTouches(): Modifier {
+        val entryKey = LocalNavTransitionScope.current.entryKey
+        return blockTouchesWhile { entryKey !in navBackStack }
     }
 
     @Composable
@@ -1034,6 +1047,7 @@ private fun CatalogApp(
             blurEnabled = enableBlur,
             progressiveBlurEnabled = LocalEnableTopBarProgressiveBlur.current,
             topBarScrollBehavior = topBarScrollBehavior,
+            modifier = Modifier.blockPoppedEntryTouches(),
             navigationIcon = {
                 if (page >= 4) MiuixIconButton(onClick = { navBackStack.removeLastOrNull() }) {
                     MiuixIcon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("返回"))
@@ -1395,6 +1409,7 @@ private fun CatalogApp(
                 progressiveBlurEnabled = LocalEnableTopBarProgressiveBlur.current,
                 largeTitle = false,
                 topBarScrollBehavior = MiuixScrollBehavior(),
+                modifier = Modifier.blockPoppedEntryTouches(),
                 navigationIcon = {
                     MiuixIconButton(onClick = { navBackStack.removeLastOrNull() }) {
                         MiuixIcon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("返回"))
@@ -1887,14 +1902,16 @@ private fun CatalogApp(
                 Modifier.fillMaxSize()
                     .background(MiuixTheme.colorScheme.surface),
             ) {
-                if (selectedTab != 0 && navBackStack.lastOrNull() == AppRoute.Home) {
+                // Keep Home in place if a tap opens a detail before the root return settles.
+                if (selectedTab != 0 && (navBackStack.lastOrNull() == AppRoute.Home || rootBackSettling)) {
                     RootPage(
                         0,
-                        Modifier.fillMaxSize().graphicsLayer {
-                            // Keep the home layer beside the active root page. It only
-                            // enters the viewport as the predictive-back gesture advances.
-                            translationX = -size.width * (1f - rootBackProgress.value)
-                        },
+                        Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                translationX = -size.width * (1f - rootBackProgress.value)
+                            }
+                            .blockTouchesWhile { !rootBackSettling },
                     )
                 }
                 AnimatedContent(
@@ -1923,7 +1940,14 @@ private fun CatalogApp(
                         }
                     },
                     label = "root-page-transition",
-                ) { page -> RootPage(page) }
+                ) { page ->
+                    RootPage(
+                        page,
+                        Modifier.fillMaxSize().blockTouchesWhile {
+                            page != 0 && (selectedTab == 0 || rootBackSettling || rootBackProgress.value != 0f)
+                        },
+                    )
+                }
 
                 AppNavigationBar(
                     selectedTab = selectedTab,
@@ -1931,6 +1955,7 @@ private fun CatalogApp(
                     onSelected = { index -> if (index != selectedTab) navigateToTab(index) },
                     blurEnabled = LocalEnableFloatingBottomBarBlur.current,
                     floating = LocalEnableFloatingBottomBar.current,
+                    blockTouches = { rootBackSettling || rootBackProgress.value != 0f },
                     modifier = Modifier.align(Alignment.BottomCenter)
                         .onSizeChanged { navigationBarHeightPx = it.height },
                 )
@@ -1971,14 +1996,33 @@ private fun CatalogApp(
 }
 
 @Composable
+private fun Modifier.blockTouchesWhile(shouldBlock: () -> Boolean): Modifier {
+    val shouldBlockTouch by rememberUpdatedState(shouldBlock)
+    return pointerInput(Unit) {
+        awaitPointerEventScope {
+            var blockUntilRelease = false
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (blockUntilRelease || shouldBlockTouch()) {
+                    event.changes.forEach { it.consume() }
+                    blockUntilRelease = event.changes.any { it.pressed }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun AppNavigationBar(
     selectedTab: Int,
     backdrop: com.kyant.backdrop.Backdrop,
     onSelected: (Int) -> Unit,
     blurEnabled: Boolean,
     floating: Boolean,
+    blockTouches: () -> Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val inputModifier = Modifier.blockTouchesWhile(blockTouches)
     val tabs = listOf(
         LiquidGlassTab(Icons.Rounded.Home, tr("主页")),
         LiquidGlassTab(Icons.Rounded.DocumentScanner, tr("扫描")),
@@ -1990,7 +2034,8 @@ private fun AppNavigationBar(
         // bar itself keeps its intrinsic capsule width and is centered like KernelSU.
         Box(modifier.fillMaxWidth()) {
             LiquidGlassTabBar(
-                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp)
+                    .then(inputModifier),
                 selectedIndex = selectedTab,
                 onSelected = onSelected,
                 backdrop = backdrop,
@@ -1999,7 +2044,7 @@ private fun AppNavigationBar(
             )
         }
     } else {
-        NavigationBar(modifier = modifier, color = MiuixTheme.colorScheme.surface) {
+        NavigationBar(modifier = modifier.then(inputModifier), color = MiuixTheme.colorScheme.surface) {
             tabs.forEachIndexed { index, tab ->
                 NavigationItem(tab.icon, tab.label, index == selectedTab) { onSelected(index) }
             }
