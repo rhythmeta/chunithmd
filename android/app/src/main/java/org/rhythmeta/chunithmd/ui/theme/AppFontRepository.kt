@@ -40,12 +40,14 @@ internal class AppFontRepository(private val context: Context) {
         val nunito = if (fonts.western == WesternFont.Nunito) Nunito.cachedFile() else null
         val cjk = cjkSource(fonts.cjk, locale)?.cachedFile()
         val faces = (100..900 step 100).mapNotNull { weight ->
+            // Same as maimaid: the regular (400) face renders on the 500 axis so body text is not thinner than the system font.
+            val axisWeight = if (weight == 400) 500 else weight
             val western = when (fonts.western) {
                 WesternFont.Default -> null
-                WesternFont.Sora -> buildFamily(weight) { PlatformFont.Builder(context.assets, "fonts/Sora.ttf") }
-                WesternFont.Nunito -> nunito?.let { buildFamily(weight) { PlatformFont.Builder(it) } }
+                WesternFont.Sora -> buildFamily(weight, axisWeight) { PlatformFont.Builder(context.assets, "fonts/Sora.ttf") }
+                WesternFont.Nunito -> nunito?.let { buildFamily(weight, axisWeight) { PlatformFont.Builder(it) } }
             }
-            val fallback = cjk?.let { buildFamily(weight) { PlatformFont.Builder(it) } }
+            val fallback = cjk?.let { buildFamily(weight, axisWeight) { PlatformFont.Builder(it) } }
             val base = western ?: fallback ?: return@mapNotNull null
             val builder = Typeface.CustomFallbackBuilder(base)
             if (western != null && fallback != null) builder.addCustomFallback(fallback)
@@ -98,8 +100,8 @@ internal class AppFontRepository(private val context: Context) {
         cacheRevision++
     }
 
-    private fun buildFamily(weight: Int, builder: () -> PlatformFont.Builder): PlatformFamily? = runCatching {
-        val font = builder().setWeight(weight).setFontVariationSettings("'wght' $weight").build()
+    private fun buildFamily(weight: Int, axisWeight: Int = weight, builder: () -> PlatformFont.Builder): PlatformFamily? = runCatching {
+        val font = builder().setWeight(weight).setFontVariationSettings("'wght' $axisWeight").build()
         PlatformFamily.Builder(font).build()
     }.getOrNull()
 
