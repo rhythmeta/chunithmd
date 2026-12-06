@@ -1955,11 +1955,11 @@
     "zh-Hans": "正在计算 Best 表",
     "zh-Hant": "正在計算 Best 表"
   },
-  "段位": {
+  "评级": {
+    "zh-Hans": "评级",
+    "zh-Hant": "評級",
     "en": "Rank",
-    "ja": "ランク",
-    "zh-Hans": "段位",
-    "zh-Hant": "段位"
+    "ja": "ランク"
   },
   "没有可用的定数数据": {
     "en": "No chart constants available",
@@ -5446,5 +5446,89 @@
     "ja": "WE 譜面定数表を書き出す",
     "zh-Hans": "导出 WE 定数表图片",
     "zh-Hant": "匯出 WE 定數表圖片"
+  },
+  "成绩分布": {
+    "zh-Hans": "成绩分布",
+    "zh-Hant": "成績分布",
+    "en": "Score distribution",
+    "ja": "スコア分布"
+  },
+  "当前档位附近": {
+    "zh-Hans": "当前档位附近",
+    "zh-Hant": "目前等級附近",
+    "en": "Nearby ranks",
+    "ja": "現在のランク付近"
+  },
+  "其他": {
+    "zh-Hans": "其他",
+    "zh-Hant": "其他",
+    "en": "Other",
+    "ja": "その他"
+  },
+  "拉丁字体": {
+    "zh-Hans": "拉丁字体",
+    "zh-Hant": "拉丁字型",
+    "en": "Latin font",
+    "ja": "ラテン文字フォント"
+  },
+  "CJK 字体": {
+    "zh-Hans": "CJK 字体",
+    "zh-Hant": "CJK 字型",
+    "en": "CJK font",
+    "ja": "CJK フォント"
+  },
+  "下载字体": {
+    "zh-Hans": "下载字体",
+    "zh-Hant": "下載字型",
+    "en": "Download font",
+    "ja": "フォントをダウンロード"
+  },
+  "下载失败，请检查网络后重试。": {
+    "zh-Hans": "下载失败，请检查网络后重试。",
+    "zh-Hant": "下載失敗，請檢查網路後重試。",
+    "en": "Download failed. Check the network and try again.",
+    "ja": "ダウンロードに失敗しました。通信状況を確認してください。"
+  },
+  "该字体需要下载后才能使用（中文字体较大，建议在 Wi-Fi 下进行）。": {
+    "zh-Hans": "该字体需要下载后才能使用（中文字体较大，建议在 Wi-Fi 下进行）。",
+    "zh-Hant": "此字型需要下載後才能使用（中文字型較大，建議使用 Wi-Fi）。",
+    "en": "This font is downloaded on demand (CJK fonts are large, Wi-Fi recommended).",
+    "ja": "このフォントは使用時にダウンロードします（CJK フォントは大きいため Wi-Fi を推奨）。"
+  },
+  "下载": {
+    "zh-Hans": "下载",
+    "zh-Hant": "下載",
+    "en": "Download",
+    "ja": "ダウンロード"
+  },
+  "WORLD'S END": {
+    "zh-Hans": "WORLD'S END",
+    "zh-Hant": "WORLD'S END",
+    "en": "WORLD'S END",
+    "ja": "WORLD'S END"
+  },
+  "共 {0} 条": {
+    "zh-Hans": "共 {0} 条",
+    "zh-Hant": "共 {0} 筆",
+    "en": "{0} scores",
+    "ja": "全 {0} 件"
+  },
+  "附近": {
+    "zh-Hans": "附近",
+    "zh-Hant": "附近",
+    "en": "Nearby",
+    "ja": "付近"
+  },
+  "下载中… {0}%": {
+    "zh-Hans": "下载中… {0}%",
+    "zh-Hant": "下載中… {0}%",
+    "en": "Downloading… {0}%",
+    "ja": "ダウンロード中… {0}%"
+  },
+  "正在准备下载…": {
+    "zh-Hans": "正在准备下载…",
+    "zh-Hant": "正在準備下載…",
+    "en": "Preparing download…",
+    "ja": "ダウンロードを準備中…"
   }
 }

@@ -83,7 +83,8 @@ struct ConstantTableView: View {
             }
         }
         .sheet(isPresented: $showingFilters) {
-            ConstantTableFilterView(settings: $filters, categories: catalog.categories, versions: catalog.versions)
+            CatalogFilterSheet(settings: $filters, categories: catalog.categories, versions: catalog.versions,
+                               showsDifficulty: false)
         }
         .task(id: personal.revision) { reload() }
         .onChange(of: filters) {
@@ -135,13 +136,11 @@ struct ConstantTableView: View {
                     persistSettings()
                 }
             )) {
-                Label(tr("显示成绩徽标"), systemImage: includesScores ? "person.text.rectangle.fill" : "person.text.rectangle")
+                Text(tr("显示成绩徽标"))
             }
-            .frame(minHeight: 44)
             .listRowBackground(settingsRowBackground)
             .accessibilityIdentifier("constant-table-scores")
             summaryRow
-                .frame(minHeight: 44)
                 .listRowBackground(settingsBottomBackground)
                 .listRowSeparator(.hidden, edges: .bottom)
         } header: {
@@ -149,23 +148,18 @@ struct ConstantTableView: View {
         }
     }
 
+    /// Single-line label like maimaid, so the settings rows keep one uniform height.
     private var summaryRow: some View {
         Toggle(isOn: Binding(
             get: { worldsEnd },
             set: { switchWorldsEnd($0) }
         )) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(worldsEnd ? tr("WE 定数表") : tr("普通谱面定数表"))
-                Text(worldsEnd
-                    ? tr("{0} 张 WE 谱面 · {1} 个星级组{2}", entries.count, sections.count, isFiltered ? tr(" · 已筛选") : "")
-                    : tr("{0} 张谱面 · {1} 个定数{2}", entries.count, sections.count, isFiltered ? tr(" · 已筛选") : ""))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
+            Text(worldsEnd ? tr("WE 定数表") : tr("普通谱面定数表"))
         }
-        .frame(minHeight: 44)
         .accessibilityLabel(tr("WE 定数表"))
+        .accessibilityValue(worldsEnd
+            ? tr("{0} 张 WE 谱面 · {1} 个星级组{2}", entries.count, sections.count, isFiltered ? tr(" · 已筛选") : "")
+            : tr("{0} 张谱面 · {1} 个定数{2}", entries.count, sections.count, isFiltered ? tr(" · 已筛选") : ""))
         .accessibilityIdentifier("constant-table-worlds-end")
     }
 

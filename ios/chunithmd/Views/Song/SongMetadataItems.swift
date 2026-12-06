@@ -9,7 +9,7 @@ struct SongMetadataItems: View {
     var body: some View {
         if let bpm = song.bpm {
             let value = bpm.formatted(.number.precision(.fractionLength(0...1)))
-            SongMetadataPill(icon: "metronome", value: value, label: "BPM", fillsWidth: grid)
+            SongMetadataPill(icon: "metronome", value: value, fillsWidth: grid)
                 .modifier(SongDetailCopyAction(text: value, onCopy: onCopy))
                 .accessibilityIdentifier("song-copy-bpm")
         }

@@ -13,10 +13,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowInsetsControllerCompat
+import top.yukonga.miuix.kmp.theme.defaultTextStyles
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.Colors
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -143,8 +148,17 @@ fun ChunithmdTheme(
             background = Color(0xFFF5F5F5), surface = Color(0xFFF5F5F5),
         )
     }
+    val locale = LocalConfiguration.current.locales[0]
+    val fontRepository = remember(context) { AppFontRepository(context) }
+    val fonts = AppFonts(settings.westernFont, settings.cjkFont)
+    val family by produceState<FontFamily?>(null, fonts, locale, fontRepository.cacheRevision) {
+        value = fontRepository.resolve(fonts, locale)
+    }
+    val textStyles = remember(family) {
+        family?.let { defaultTextStyles().withFontFamily(it) } ?: defaultTextStyles()
+    }
     MaterialTheme(colorScheme = materialColors, typography = Typography) {
-        MiuixTheme(controller = resolvedController) {
+        MiuixTheme(controller = resolvedController, textStyles = textStyles) {
             CompositionLocalProvider(
                 LocalEnableBlur provides (settings.enableBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU),
                 LocalEnableTopBarProgressiveBlur provides (
@@ -159,6 +173,7 @@ fun ChunithmdTheme(
                 ),
                 LocalEnablePredictiveBack provides settings.enablePredictiveBack,
                 LocalPageScale provides settings.pageScale,
+                LocalAppFontRepository provides fontRepository,
                 content = content,
             )
         }

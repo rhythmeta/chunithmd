@@ -1,6 +1,8 @@
 package org.rhythmeta.chunithmd.ui.plate
 
 import org.rhythmeta.chunithmd.ui.catalog.rememberSongCoverNavigation
+import org.rhythmeta.chunithmd.ui.components.GridScoreBadge
+import org.rhythmeta.chunithmd.ui.components.GridScoreBadgeLabel
 import org.rhythmeta.chunithmd.ui.catalog.SongCoverDecorations
 
 import org.rhythmeta.chunithmd.shared.localization.tr
@@ -47,7 +49,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -310,11 +311,11 @@ private fun PlateJacket(
                 )
             }
             chart.achievementLabel?.let { label ->
-                Text(
-                    label, color = Color.White, fontWeight = FontWeight.Bold,
-                    style = MiuixTheme.textStyles.footnote2.copy(fontSize = 9.sp),
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp)
-                        .squircleSurface(achievementColor(label).copy(alpha = 0.96f), 4.dp).padding(horizontal = 4.dp, vertical = 1.dp),
+                GridScoreBadge(
+                    labels = listOf(GridScoreBadgeLabel(label, achievementColor(label))),
+                    compact = true,
+                    cornerRadius = 9.dp,
+                    modifier = Modifier.align(Alignment.BottomEnd),
                 )
             }
         }

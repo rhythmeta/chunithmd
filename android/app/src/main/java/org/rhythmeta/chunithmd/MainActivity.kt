@@ -118,7 +118,7 @@ import org.rhythmeta.chunithmd.shared.CatalogSort
 import org.rhythmeta.chunithmd.shared.CatalogSyncStage
 import org.rhythmeta.chunithmd.shared.CatalogSyncState
 import org.rhythmeta.chunithmd.shared.ScoreQueryDisplayMode
-import org.rhythmeta.chunithmd.shared.ScoreQueryFilterSettings
+import org.rhythmeta.chunithmd.shared.ScoreQueryPreferences
 import org.rhythmeta.chunithmd.shared.ScoreQuerySortMode
 import org.rhythmeta.chunithmd.shared.ScoreRecord
 import org.rhythmeta.chunithmd.shared.latestPlayableVersion
@@ -176,6 +176,7 @@ import org.rhythmeta.chunithmd.ui.random.RandomSongSessionState
 import org.rhythmeta.chunithmd.ui.recommendation.RecommendationHomeCard
 import org.rhythmeta.chunithmd.ui.recommendation.RecommendationScreen
 import org.rhythmeta.chunithmd.ui.scorequery.ScoreQueryHomeCard
+import org.rhythmeta.chunithmd.ui.scorequery.ScoreQueryPreferencesRepository
 import org.rhythmeta.chunithmd.ui.scorequery.ScoreQueryScreen
 import org.rhythmeta.chunithmd.ui.scorequery.ScoreQueryToolbarActions
 import org.rhythmeta.chunithmd.ui.settings.SettingsHome
@@ -583,11 +584,16 @@ private fun CatalogApp(
     var scoreQuerySearch by rememberSaveable { mutableStateOf("") }
     var scoreQuerySearchFocusRequestToken by rememberSaveable { mutableIntStateOf(0) }
     var restoreScoreQuerySearchFocus by rememberSaveable { mutableStateOf(false) }
-    var scoreQueryFilterSettings by remember { mutableStateOf(ScoreQueryFilterSettings()) }
+    val scoreQueryRepository = remember(communityContext) { ScoreQueryPreferencesRepository(communityContext) }
+    val scoreQueryPreferences by produceState(ScoreQueryPreferences(), scoreQueryRepository) {
+        scoreQueryRepository.settings.collect { value = it }
+    }
+    var scoreQueryFilterDraft by remember { mutableStateOf(scoreQueryPreferences.filters) }
     var scoreQueryDisplayMode by rememberSaveable { mutableStateOf(ScoreQueryDisplayMode.List) }
     var scoreQuerySortMode by rememberSaveable { mutableStateOf(ScoreQuerySortMode.Rating) }
     var scoreQueryAscending by rememberSaveable { mutableStateOf(false) }
     var scoreQueryFilterOpen by remember { mutableStateOf(false) }
+    val scoreQueryFilterSettings = if (scoreQueryFilterOpen) scoreQueryFilterDraft else scoreQueryPreferences.filters
     var scoreQuerySearchVisible by remember { mutableStateOf(true) }
     var scoreQuerySearchExpanded by rememberSaveable { mutableStateOf(false) }
     val scoreQuerySearchInteractionSource = remember { MutableInteractionSource() }
@@ -1120,7 +1126,10 @@ private fun CatalogApp(
                         onDisplayModeChange = { scoreQueryDisplayMode = it },
                         onSortModeChange = { scoreQuerySortMode = it },
                         onAscendingChange = { scoreQueryAscending = it },
-                        onFilter = { scoreQueryFilterOpen = true },
+                        onFilter = {
+                            scoreQueryFilterDraft = scoreQueryPreferences.filters
+                            scoreQueryFilterOpen = true
+                        },
                     )
                 }
                 if (page == 11) {
@@ -1504,6 +1513,7 @@ private fun CatalogApp(
                         onEnableFloatingBottomBarBlurChange = { scope.launch { themeRepository.setFloatingBarBlur(it) } },
                         onEnablePredictiveBackChange = { scope.launch { themeRepository.setPredictiveBack(it) } },
                         onPageScaleChange = { scope.launch { themeRepository.setPageScale(it) } },
+                        onFontsChange = { western, cjk -> scope.launch { themeRepository.setFonts(western, cjk) } },
                         modifier = Modifier.nestedScroll(topBarScrollConnection),
                     )
                 }
@@ -1736,8 +1746,19 @@ private fun CatalogApp(
                     sortMode = scoreQuerySortMode,
                     ascending = scoreQueryAscending,
                     filterOpen = scoreQueryFilterOpen,
-                    onFilterSettingsChange = { scoreQueryFilterSettings = it },
-                    onFilterDismiss = { scoreQueryFilterOpen = false },
+                    onFilterSettingsChange = { scoreQueryFilterDraft = it },
+                    summaryDimension = scoreQueryPreferences.dimension,
+                    onSummaryDimensionChange = { dimension -> scope.launch { scoreQueryRepository.setDimension(dimension) } },
+                    onFilterDismiss = {
+                        val filters = scoreQueryFilterDraft
+                        scope.launch {
+                            try {
+                                if (filters != scoreQueryPreferences.filters) scoreQueryRepository.setFilters(filters)
+                            } finally {
+                                scoreQueryFilterOpen = false
+                            }
+                        }
+                    },
                     onOpenSong = { songId -> pushRoute(AppRoute.SongDetail(songId)) },
                 )
             }

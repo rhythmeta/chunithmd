@@ -1,33 +1,70 @@
+import Shared
 import SwiftUI
 
 struct ChartNotesSection: View {
     let notes: CatalogSongViewData.Sheet.Notes
 
     var body: some View {
-        let items = Array(zip(["TAP", "HOLD", "SLIDE", "AIR", "FLICK"], [notes.tap, notes.hold, notes.slide, notes.air, notes.flick]))
-        let colors: [Color] = [.red, .orange, .blue, .green, .cyan]
-        DetailDisclosure(title: tr("音符统计")) {
-            VStack(spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                    if let count = item.1 {
-                        let fraction = Double(count) / Double(max(1, notes.total ?? items.compactMap(\.1).reduce(0, +)))
-                        HStack(spacing: 8) {
-                            Text(item.0).font(.system(size: 9, weight: .black)).foregroundStyle(.secondary).frame(width: 40, alignment: .leading)
-                            GeometryReader { proxy in
-                                Capsule().fill(.primary.opacity(0.06))
-                                    .overlay(alignment: .leading) {
-                                        Capsule().fill(colors[index].opacity(0.5))
-                                            .frame(width: max(0, proxy.size.width * min(1, fraction)))
-                                    }
-                            }.frame(height: 6)
-                            Text(count.formatted()).font(.system(size: 11, weight: .semibold, design: .monospaced)).frame(width: 44, alignment: .trailing)
-                            Text(fraction, format: .percent.precision(.fractionLength(0)))
-                                .font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundStyle(.secondary).frame(width: 30, alignment: .trailing)
-                        }.padding(.horizontal, 20).padding(.vertical, 8)
-                            .background(index.isMultiple(of: 2) ? Color.primary.opacity(0.02) : .clear)
+        let counts = CatalogNoteCounts(tap: box(notes.tap), hold: box(notes.hold), slide: box(notes.slide),
+                                       air: box(notes.air), flick: box(notes.flick), total: box(notes.total))
+        let entries = counts.breakdown()
+        if !entries.isEmpty {
+            let total = notes.total.flatMap { $0 > 0 ? $0 : nil } ?? entries.reduce(0) { $0 + Int($1.count) }
+            DetailDisclosure(title: tr("音符统计"), trailingValue: total.formatted(),
+                             trailingPreview: AnyView(noteBar(entries))) {
+                ViewThatFits(in: .horizontal) {
+                    legend(entries)
+                    ScrollView(.horizontal) { legend(entries) }.scrollIndicators(.hidden)
+                }
+                .padding(.horizontal, 20)
+            }
+        }
+    }
+
+    private func legend(_ entries: [NoteCountBreakdown]) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            ForEach(entries, id: \.label) { item in
+                VStack(spacing: 2) {
+                    HStack(spacing: 4) {
+                        Circle().fill(noteColor(item.label)).frame(width: 6, height: 6)
+                            .accessibilityHidden(true)
+                        Text(item.label).font(.caption2.bold()).foregroundStyle(.secondary)
                     }
+                    Text(item.count.formatted()).font(.caption2.monospacedDigit().bold())
+                    Text(item.fraction, format: .percent.precision(.fractionLength(0...1)))
+                        .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func noteBar(_ entries: [NoteCountBreakdown]) -> some View {
+        GeometryReader { geometry in
+            HStack(spacing: 0) {
+                ForEach(entries, id: \.label) { item in
+                    noteColor(item.label).frame(width: geometry.size.width * item.fraction)
                 }
             }
         }
+        .frame(height: 8)
+        .clipShape(Capsule())
+        .accessibilityHidden(true)
+    }
+
+    private func noteColor(_ label: String) -> Color {
+        switch label {
+        case "TAP": .pink
+        case "HOLD": .orange
+        case "SLIDE": .blue
+        case "AIR": .green
+        default: .cyan
+        }
+    }
+
+    private func box(_ value: Int?) -> KotlinInt? {
+        value.flatMap(Int32.init(exactly:)).map { KotlinInt(int: $0) }
     }
 }

@@ -136,6 +136,14 @@ fun buildRatingTable(constant: Double): List<RatingTableRow> {
     }
 }
 
+fun ratingTableCurrentRow(rows: List<RatingTableRow>, score: Int): RatingTableRow? =
+    rows.firstOrNull { score >= it.score }
+
+fun ratingTableRowsNear(rows: List<RatingTableRow>, score: Int): List<RatingTableRow> {
+    val current = ratingTableCurrentRow(rows, score)?.let(rows::indexOf) ?: return rows
+    return rows.subList((current - 2).coerceAtLeast(0), (current + 3).coerceAtMost(rows.size))
+}
+
 data class NoteCountBreakdown(
     val label: String,
     val count: Int,

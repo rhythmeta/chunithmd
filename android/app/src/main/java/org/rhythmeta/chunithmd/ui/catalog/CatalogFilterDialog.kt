@@ -64,7 +64,6 @@ internal fun CatalogFilterDialog(
     onDismiss: () -> Unit,
     includeDifficultyAndType: Boolean = true,
 ) {
-    val darkTheme = MiuixTheme.colorScheme.background.luminance() < 0.5f
     ExpandableBottomSheet(
         visible = show,
         onDismissRequest = onDismiss,
@@ -123,61 +122,13 @@ internal fun CatalogFilterDialog(
                 }
             }
             if (includeDifficultyAndType) item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CatalogFilterSection(tr("难度")) {
-                        CatalogFilterChipGroup(
-                            values = DIFFICULTIES,
-                            selectedValues = settings.difficulties,
-                            colorForValue = { difficultyFilterColor(it, darkTheme) },
-                            onToggle = { value -> onSettingsChange(settings.copy(difficulties = settings.difficulties.toggled(value))) },
-                            displayValue = { it.uppercase() },
-                            rainbowValue = "world's end",
-                            stripedValue = "ultima",
-                        )
-                        CatalogFilterDivider()
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = tr("定数区间"),
-                                style = MiuixTheme.textStyles.footnote1,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            )
-                            Spacer(Modifier.weight(1f))
-                            Text(
-                                text = "${settings.minLevel} - ${settings.maxLevel}",
-                                style = MiuixTheme.textStyles.body1,
-                                color = if (settings.difficulties.isEmpty()) {
-                                    MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                } else {
-                                    MiuixTheme.colorScheme.primary
-                                },
-                            )
-                        }
-                        RangeSlider(
-                            value = settings.minLevel.toFloat()..settings.maxLevel.toFloat(),
-                            onValueChange = { range ->
-                                onSettingsChange(
-                                    settings.copy(
-                                        minLevel = range.start.toSteppedLevel(),
-                                        maxLevel = range.endInclusive.toSteppedLevel(),
-                                    ),
-                                )
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = settings.difficulties.isNotEmpty(),
-                            valueRange = 1f..15f,
-                            steps = 139,
-                        )
-                    }
-                    Text(
-                        text = tr("必须选择至少一个参考难度。系统将筛选出包含该难度、且该难度定数在下方区间内的歌曲。"),
-                        style = MiuixTheme.textStyles.footnote2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                    )
-                }
+                CatalogDifficultyFilter(
+                    difficulties = settings.difficulties,
+                    minLevel = settings.minLevel,
+                    maxLevel = settings.maxLevel,
+                    onDifficultyChange = { onSettingsChange(settings.copy(difficulties = it)) },
+                    onRangeChange = { min, max -> onSettingsChange(settings.copy(minLevel = min, maxLevel = max)) },
+                )
             }
             item {
                 CatalogFilterSection(tr("分类")) {
@@ -201,6 +152,68 @@ internal fun CatalogFilterDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun CatalogDifficultyFilter(
+    difficulties: Set<String>,
+    minLevel: Double,
+    maxLevel: Double,
+    onDifficultyChange: (Set<String>) -> Unit,
+    onRangeChange: (Double, Double) -> Unit,
+) {
+    val darkTheme = MiuixTheme.colorScheme.background.luminance() < 0.5f
+    val rangeEnabled = difficulties.any { it != "world's end" }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CatalogFilterSection(tr("难度")) {
+            CatalogFilterChipGroup(
+                values = DIFFICULTIES,
+                selectedValues = difficulties,
+                colorForValue = { difficultyFilterColor(it, darkTheme) },
+                onToggle = { value -> onDifficultyChange(difficulties.toggled(value)) },
+                displayValue = { it.uppercase() },
+                rainbowValue = "world's end",
+                stripedValue = "ultima",
+            )
+            CatalogFilterDivider()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = tr("定数区间"),
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = "${minLevel} - ${maxLevel}",
+                    style = MiuixTheme.textStyles.body1,
+                    color = if (!rangeEnabled) {
+                        MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    } else {
+                        MiuixTheme.colorScheme.primary
+                    },
+                )
+            }
+            RangeSlider(
+                value = minLevel.toFloat()..maxLevel.toFloat(),
+                onValueChange = { range ->
+                    onRangeChange(range.start.toSteppedLevel(), range.endInclusive.toSteppedLevel())
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = rangeEnabled,
+                valueRange = 1f..16f,
+                steps = 149,
+            )
+        }
+        Text(
+            text = tr("选择难度后，按该难度的定数范围筛选。"),
+            style = MiuixTheme.textStyles.footnote2,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
     }
 }
 

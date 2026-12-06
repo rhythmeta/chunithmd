@@ -21,7 +21,7 @@ struct ConstantTableSectionView: View {
                 }
             }
             .padding(10)
-            .background(Color.primary.opacity(index.isMultiple(of: 2) ? 0.045 : 0.025), in: .rect(cornerRadius: 14))
+            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
         }.accessibilityIdentifier("constant-section-" + section.constantLabel)
     }
 }

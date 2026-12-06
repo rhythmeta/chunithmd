@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
+import org.rhythmeta.chunithmd.ui.theme.AppFonts
+import org.rhythmeta.chunithmd.ui.theme.CjkFont
+import org.rhythmeta.chunithmd.ui.theme.WesternFont
 import org.rhythmeta.chunithmd.ui.theme.AppThemeSettings
 import org.rhythmeta.chunithmd.ui.theme.ColorMode
 import org.rhythmeta.chunithmd.ui.theme.ThemePaletteStyles
@@ -90,6 +93,7 @@ fun ThemeSettingsScreen(
     onEnableFloatingBottomBarBlurChange: (Boolean) -> Unit,
     onEnablePredictiveBackChange: (Boolean) -> Unit,
     onPageScaleChange: (Float) -> Unit,
+    onFontsChange: (WesternFont, CjkFont) -> Unit,
 ) {
     LazyColumn(
         state = rememberTopBarLazyListState(),
@@ -108,6 +112,11 @@ fun ThemeSettingsScreen(
                     onColorModeChange(if (settings.colorMode.isMonet) mode.toMonetMode() else mode)
                 },
             )
+        }
+        item {
+            ThemeFontPreferences(AppFonts(settings.westernFont, settings.cjkFont)) {
+                onFontsChange(it.western, it.cjk)
+            }
         }
         item {
             Card(Modifier.fillMaxWidth()) {
@@ -202,7 +211,7 @@ fun ThemeSettingsScreen(
 }
 
 @Composable
-private fun ThemeIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
+internal fun ThemeIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
     Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 6.dp), tint = MiuixTheme.colorScheme.onBackground)
 }
 

@@ -25,7 +25,7 @@ struct ChartToleranceSection: View {
                 }.padding(.horizontal, 20)
             }.scrollIndicators(.hidden)
             if let result = ScoreToleranceCalculator.shared.calculate(totalNotes: KotlinInt(int: Int32(total)), targetScore: target) {
-                HStack(spacing: 12) {
+                HStack(spacing: 8) {
                     ToleranceResultView(title: "JUSTICE", value: Int(result.justice), color: .orange)
                     ToleranceResultView(title: "ATTACK", value: Int(result.attack), color: .green)
                     ToleranceResultView(title: "MISS", value: Int(result.miss), color: .gray)

@@ -462,8 +462,11 @@ final class NavigationTests: XCTestCase {
 
         app.buttons["score-query-filter"].tap()
         XCTAssertTrue(app.navigationBars["筛选"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["谱面类型"].exists)
-        app.buttons["D"].tap()
+        XCTAssertTrue(app.staticTexts["难度与定数"].exists)
+        let lowRank = app.buttons["D"]
+        for _ in 0..<5 where !lowRank.isHittable { app.swipeUp() }
+        XCTAssertTrue(lowRank.isHittable)
+        lowRank.tap()
         capture(app, name: "score-query-filters")
         app.buttons["完成"].tap()
         XCTAssertTrue(app.staticTexts["没有符合条件的成绩"].waitForExistence(timeout: 5))
@@ -471,10 +474,12 @@ final class NavigationTests: XCTestCase {
         capture(app, name: "score-query-empty")
         app.buttons["score-query-filter"].tap()
         app.buttons["重置筛选"].tap()
-        app.buttons["MASTER"].tap()
-        app.buttons["SSS+"].tap()
-        app.buttons["AJC"].tap()
-        app.buttons["金 FC"].tap()
+        for label in ["MASTER", "SSS+", "AJC", "金 FC"] {
+            let option = app.buttons[label]
+            for _ in 0..<5 where !option.isHittable { app.swipeUp() }
+            XCTAssertTrue(option.isHittable)
+            option.tap()
+        }
         capture(app, name: "score-query-filters-selected")
         app.buttons["完成"].tap()
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))

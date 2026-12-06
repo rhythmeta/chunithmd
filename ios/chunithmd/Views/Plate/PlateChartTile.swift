@@ -29,12 +29,10 @@ struct PlateChartTile: View {
                         Image(systemName: "circle.dashed").font(.title3).foregroundStyle(.white.opacity(0.85)).shadow(radius: 4)
                     }
                 }
-                .overlay(alignment: .bottomTrailing) {
+                .overlay {
                     if let label = entry.achievementLabel {
-                        Text(label).font(.system(size: 8, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                            .padding(.horizontal, 4).padding(.vertical, 2.5)
-                            .background((label == "S" || label == "S+" || label == "SS" || label == "SS+" ? argbColor(0xFFFF8F00) : argbColor(0xFFE2B93B)).opacity(0.95), in: .capsule)
-                            .shadow(color: .black.opacity(0.25), radius: 2, y: 1).padding(4)
+                        GridScoreBadge(labels: [.init(id: 0, text: label, tint: plateAchievementColor(label))],
+                                       compact: true, cornerRadius: 12)
                     }
                 }
                 .overlay {

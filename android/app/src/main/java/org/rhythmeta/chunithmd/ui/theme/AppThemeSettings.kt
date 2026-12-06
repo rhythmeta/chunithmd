@@ -94,6 +94,8 @@ data class AppThemeSettings(
     val enableFloatingBottomBarBlur: Boolean = true,
     val enablePredictiveBack: Boolean = true,
     val pageScale: Float = 1f,
+    val westernFont: WesternFont = WesternFont.Default,
+    val cjkFont: CjkFont = CjkFont.Default,
     val showScannerBoundingBoxes: Boolean = false,
 )
 

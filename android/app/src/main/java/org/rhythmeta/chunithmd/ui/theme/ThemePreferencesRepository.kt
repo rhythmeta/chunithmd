@@ -34,6 +34,8 @@ class ThemePreferencesRepository(private val context: Context) {
             enableFloatingBottomBarBlur = values[FloatingBarBlurKey] ?: true,
             enablePredictiveBack = values[PredictiveBackKey] ?: true,
             pageScale = ((values[PageScaleKey] ?: 100) / 100f).coerceIn(0.8f, 1.1f),
+            westernFont = WesternFont.fromValue(values[WesternFontKey]),
+            cjkFont = CjkFont.fromValue(values[CjkFontKey]),
             showScannerBoundingBoxes = values[ScannerBoundingBoxesKey] ?: false,
         )
     }
@@ -56,6 +58,13 @@ class ThemePreferencesRepository(private val context: Context) {
     suspend fun setPageScale(value: Float) = update { it.copy(pageScale = value.coerceIn(0.8f, 1.1f)) }
     suspend fun setShowScannerBoundingBoxes(value: Boolean) {
         context.themePreferencesDataStore.edit { it[ScannerBoundingBoxesKey] = value }
+    }
+
+    suspend fun setFonts(western: WesternFont, cjk: CjkFont) {
+        context.themePreferencesDataStore.edit {
+            it[WesternFontKey] = western.value
+            it[CjkFontKey] = cjk.value
+        }
     }
 
     private suspend fun update(transform: (AppThemeSettings) -> AppThemeSettings) {
@@ -86,6 +95,8 @@ class ThemePreferencesRepository(private val context: Context) {
         val FloatingBarBlurKey = booleanPreferencesKey("enable_floating_bottom_bar_blur")
         val PredictiveBackKey = booleanPreferencesKey("enable_predictive_back")
         val PageScaleKey = intPreferencesKey("page_scale")
+        val WesternFontKey = stringPreferencesKey("western_font")
+        val CjkFontKey = stringPreferencesKey("cjk_font")
         val ScannerBoundingBoxesKey = booleanPreferencesKey("show_scanner_bounding_boxes")
     }
 }

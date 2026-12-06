@@ -47,7 +47,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -57,7 +56,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -99,7 +97,7 @@ import org.rhythmeta.chunithmd.ui.components.chainStatusColor
 import org.rhythmeta.chunithmd.ui.components.ExpandableBottomSheet
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
 import org.rhythmeta.chunithmd.ui.components.playerRatingColors
-import org.rhythmeta.chunithmd.ui.components.ratingTierColor
+import org.rhythmeta.chunithmd.ui.components.ratingTierBrush
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -761,7 +759,6 @@ private fun BestRatingSummary(
                         style = MiuixTheme.textStyles.headline1.copy(
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif,
                             brush = Brush.horizontalGradient(playerRatingColors(summary.rating)),
                         ),
                         color = Color.Unspecified,
@@ -868,7 +865,7 @@ private fun BestScoreStatRow(
         )
         Text(
             text = average?.let { formatScore(it.toInt()) } ?: "-",
-            style = MiuixTheme.textStyles.footnote2.copy(fontFamily = FontFamily.Monospace),
+            style = MiuixTheme.textStyles.footnote2,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1.4f),
@@ -990,45 +987,6 @@ private fun formatRating(value: Double): String = String.format(Locale.ROOT, "%.
 private fun formatScore(value: Int): String = String.format(Locale.ROOT, "%,d", value)
 
 private val BestAccent = Color(0xFFFF9500)
-
-private fun ratingTierBrush(rating: Double, darkTheme: Boolean): Brush {
-    fun Color.forTheme(): Color = if (darkTheme) {
-        this
-    } else {
-        Color(red * 0.72f, green * 0.72f, blue * 0.72f, alpha)
-    }
-
-    return when {
-        rating >= 16.0 -> Brush.linearGradient(
-            colors = listOf(
-                Color(0xFFFF5E5E),
-                Color(0xFFFFBA5E),
-                Color(0xFFFFF75E),
-                Color(0xFF5EFF5E),
-                Color(0xFF5EBAFF),
-                Color(0xFFBA5EFF),
-                Color(0xFFFF5EBA),
-            ).map { it.forTheme() },
-            start = Offset.Zero,
-            end = Offset.Infinite,
-        )
-        rating >= 15.25 -> Brush.linearGradient(
-            colors = listOf(
-                Color(0xFFD3D3D3),
-                Color.White,
-                Color(0xFFD3D3D3),
-            ).map { it.forTheme() },
-            start = Offset.Zero,
-            end = Offset.Infinite,
-        )
-        rating >= 14.50 -> Brush.verticalGradient(
-            colors = listOf(Color(0xFFFFD700), Color(0xFFFFA500)).map { it.forTheme() },
-        )
-        else -> Brush.linearGradient(
-            listOf(ratingTierColor(rating).forTheme(), ratingTierColor(rating).forTheme()),
-        )
-    }
-}
 
 @Composable
 fun BestTableHomeCard(

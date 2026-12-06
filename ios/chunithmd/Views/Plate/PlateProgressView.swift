@@ -9,6 +9,7 @@ struct PlateProgressView: View {
     @State private var kind = "Spirit"
     @State private var difficulty = "master"
     @State private var remaining = false
+    @State private var showingFilters = false
 
     var body: some View {
         ScrollView {
@@ -31,12 +32,23 @@ struct PlateProgressView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Toggle(tr("只看未完成"), isOn: $remaining)
-                } label: {
-                    Label(tr("只看未完成"), systemImage: remaining ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                Button(tr("筛选"),
+                       systemImage: remaining ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle") {
+                    showingFilters = true
                 }
-                .tint(.primary).accessibilityIdentifier("plate-filter")
+                .labelStyle(.iconOnly)
+                .tint(.primary)
+                .accessibilityIdentifier("plate-filter")
+            }
+        }
+        .sheet(isPresented: $showingFilters) {
+            FilterFormSheet(title: tr("筛选")) {
+                Toggle(tr("只看未完成"), isOn: $remaining)
+                Picker(tr("展示难度"), selection: $difficulty) {
+                    Text(tr("全部难度")).tag("")
+                    ForEach(PlateProgressCalculator.shared.difficulties, id: \.self) { Text($0.uppercased()).tag($0) }
+                }
+                .pickerStyle(.inline)
             }
         }
         .task(id: "\(personal.revision):\(catalog.allSongs.count):\(version):\(kind)") {
@@ -58,11 +70,8 @@ struct PlateProgressView: View {
                 PlateMenuLabel(title: tr("版本"), selection: response.selectedGroup?.name ?? "—", systemImage: "square.stack.3d.up.fill")
             }
             .accessibilityIdentifier("plate-version")
-            Menu {
-                Picker(tr("展示难度"), selection: $difficulty) {
-                    Text(tr("全部难度")).tag("")
-                    ForEach(PlateProgressCalculator.shared.difficulties, id: \.self) { Text($0.uppercased()).tag($0) }
-                }
+            Button {
+                showingFilters = true
             } label: {
                 PlateMenuLabel(title: tr("难度"), selection: difficulty.isEmpty ? tr("全部难度") : difficulty.uppercased(), systemImage: "dial.medium.fill")
             }

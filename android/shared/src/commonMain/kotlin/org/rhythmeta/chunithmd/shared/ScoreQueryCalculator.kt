@@ -1,19 +1,29 @@
 package org.rhythmeta.chunithmd.shared
 
+import kotlinx.serialization.Serializable
+
 enum class ScoreQueryDisplayMode { Grid, List }
 
 enum class ScoreQuerySortMode { Rating, Score, Level }
 
+@Serializable
 data class ScoreQueryFilterSettings(
     val difficulties: Set<String> = emptySet(),
     val ranks: Set<String> = emptySet(),
     val fullCombos: Set<String> = emptySet(),
     val fullChains: Set<String> = emptySet(),
     val clears: Set<String> = emptySet(),
+    val categories: Set<String> = emptySet(),
+    val versions: Set<String> = emptySet(),
+    val types: Set<String> = emptySet(),
+    val minLevel: Double = 1.0,
+    val maxLevel: Double = 16.0,
 ) {
+    val hasLevelRange: Boolean get() = minLevel > 1.0 || maxLevel < 16.0
+
     val isEmpty: Boolean
         get() = difficulties.isEmpty() && ranks.isEmpty() && fullCombos.isEmpty() &&
-            fullChains.isEmpty() && clears.isEmpty()
+            fullChains.isEmpty() && clears.isEmpty() && categories.isEmpty() && versions.isEmpty() && types.isEmpty()
 }
 
 data class ScoreQueryEntry(
@@ -32,7 +42,11 @@ data class ScoreQueryEntry(
     val clear: String?,
     val fullCombo: String?,
     val fullChain: String?,
-)
+    val category: String = "",
+    val version: String? = null,
+) {
+    val hasRating: Boolean get() = normalizeScoreQueryChartType(type) != "we"
+}
 
 data class ScoreQueryStats(
     val chartCount: Int = 0,
@@ -73,7 +87,8 @@ fun buildScoreQueryResponse(
             } else {
                 sheet.internalLevelValue ?: sheet.levelValue
             } ?: return@mapNotNull null
-            val rating = calculateSingleRating(constant, record.score)
+            val rating = if (normalizeScoreQueryChartType(sheet.type) == "we") 0.0
+                else calculateSingleRating(constant, record.score)
             ScoreQueryEntry(
                 sheetKey = song.sheetKey(sheet),
                 songId = song.songId,
@@ -90,6 +105,8 @@ fun buildScoreQueryResponse(
                 clear = record.clear,
                 fullCombo = canonicalFullCombo(record.fullCombo),
                 fullChain = canonicalFullChain(record.fullChain),
+                category = song.category,
+                version = song.version,
             )
         }
     }.sortedWith(compareByDescending<ScoreQueryEntry> { it.rating }.thenBy { it.title }.thenBy { it.sheetKey })
@@ -105,10 +122,17 @@ fun filterAndSortScoreQueryEntries(
 ): List<ScoreQueryEntry> {
     val query = normalizeScoreQuerySearch(searchText)
     val filtered = entries.filter { entry ->
+        val type = normalizeScoreQueryChartType(entry.type)
+        val difficulty = if (type == "we") "world's end" else entry.difficulty.lowercase()
         (query.isEmpty() || sequenceOf(entry.title, entry.artist, entry.songId)
             .plus(entry.aliases.asSequence())
             .any { normalizeScoreQuerySearch(it).contains(query) }) &&
-            (settings.difficulties.isEmpty() || entry.difficulty.lowercase() in settings.difficulties) &&
+            (settings.difficulties.isEmpty() || (difficulty in settings.difficulties &&
+                (!settings.hasLevelRange || type == "we" ||
+                    entry.level in settings.minLevel..settings.maxLevel))) &&
+            (settings.categories.isEmpty() || entry.category in settings.categories) &&
+            (settings.versions.isEmpty() || entry.version in settings.versions) &&
+            (settings.types.isEmpty() || type in settings.types) &&
             (settings.ranks.isEmpty() || entry.rank in settings.ranks) &&
             (settings.fullCombos.isEmpty() || displayFullCombo(entry.fullCombo) in settings.fullCombos) &&
             (settings.fullChains.isEmpty() || displayFullChain(entry.fullChain) in settings.fullChains) &&
@@ -121,6 +145,11 @@ fun filterAndSortScoreQueryEntries(
     }
     val directed = if (ascending) primary else primary.reversed()
     return filtered.sortedWith(directed.thenBy { it.title }.thenBy { it.sheetKey })
+}
+
+fun normalizeScoreQueryChartType(type: String): String = when (val normalized = type.trim().lowercase()) {
+    "standard" -> "std"
+    else -> normalized
 }
 
 fun displayFullCombo(value: String?): String? = when (normalizeStatus(value)) {

@@ -1,16 +1,16 @@
 package org.rhythmeta.chunithmd.ui.recommendation
 
-import org.rhythmeta.chunithmd.ui.catalog.rememberSongCoverNavigation
-import org.rhythmeta.chunithmd.ui.catalog.SongCardTransitionContent
 
 import org.rhythmeta.chunithmd.shared.localization.tr
+import org.rhythmeta.chunithmd.ui.components.ScoreEntryCard
+import org.rhythmeta.chunithmd.ui.components.ScoreEntryRankBadge
+import org.rhythmeta.chunithmd.ui.components.ratingTierBrush
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,30 +22,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
-import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -59,16 +51,13 @@ import org.rhythmeta.chunithmd.shared.RecommendationResponse
 import org.rhythmeta.chunithmd.shared.RecommendationResult
 import org.rhythmeta.chunithmd.shared.ScoreRecord
 import org.rhythmeta.chunithmd.ui.catalog.difficultyColor
-import org.rhythmeta.chunithmd.ui.catalog.ultimaStripedBrush
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
 import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
-import org.rhythmeta.chunithmd.ui.components.fadingMarquee
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
@@ -169,100 +158,23 @@ private fun RecommendationRow(
     localJacketPath: (String) -> String?,
     onClick: () -> Unit,
 ) {
-    val coverNavigation = rememberSongCoverNavigation(result.song.songId, onClick, 10.dp, key = result, cardColor = MiuixTheme.colorScheme.surfaceContainer, cardCornerRadius = 16.dp)
-    val accent = difficultyColor(result.sheet.difficulty)
-    val isUltima = result.sheet.difficulty.equals("ultima", ignoreCase = true)
-    val imageModel = remember(result.song.imageName, jacketBaseUrl) {
-        localJacketPath(result.song.imageName)?.let(::File)
-            ?: jacketBaseUrl.trimEnd('/').takeIf { it.isNotBlank() }?.let { "$it/${result.song.imageName.trimStart('/')}" }
-    }
-    Card(
-        modifier = Modifier.fillMaxWidth().then(coverNavigation.cardModifier),
-        cornerRadius = 16.dp,
-        insideMargin = PaddingValues(start = 8.dp),
-        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-        onClick = coverNavigation::open,
+    ScoreEntryCard(
+        songId = result.song.songId,
+        chartKey = result.chartId,
+        title = CatalogSongFormatter.displayTitle(result.song),
+        imageName = result.song.imageName,
+        difficulty = result.sheet.difficulty,
+        rank = result.currentScore?.let(ChunithmScoreRules::rank),
+        score = result.currentScore,
+        value = "+${formatGain(result.potentialGain)}",
+        caption = tr("定数 {0}", formatLevel(result.constant)),
+        valueBrush = ratingTierBrush(result.potentialRating, MiuixTheme.colorScheme.background.luminance() < 0.5f),
+        jacketBaseUrl = jacketBaseUrl,
+        localJacketPath = localJacketPath,
+        onClick = onClick,
+        missingScoreLabel = tr("未游玩"),
     ) {
-        SongCardTransitionContent(coverNavigation) { showCover ->
-            Row(
-                modifier = Modifier.fillMaxWidth().height(84.dp).padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier.height(52.dp).width(4.dp).then(
-                        if (isUltima) Modifier.clip(RoundedCornerShape(2.dp)).background(ultimaStripedBrush())
-                        else Modifier.squircleSurface(accent, 2.dp, SquircleExtension)
-                    ),
-                )
-                Spacer(Modifier.width(10.dp))
-                Box(
-                    Modifier.size(56.dp).then(if (showCover) coverNavigation.modifier else Modifier).squircleSurface(
-                        color = if (showCover) MiuixTheme.colorScheme.onSurface.copy(alpha = 0.05f) else Color.Transparent,
-                        cornerRadius = 10.dp,
-                        extension = SquircleExtension,
-                    ),
-                ) {
-                    if (showCover) {
-                        if (imageModel == null) {
-                            Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = accent, modifier = Modifier.align(Alignment.Center))
-                        } else {
-                            AsyncImage(imageModel, placeholder = coverNavigation.source.painter, error = coverNavigation.source.painter, onSuccess = { coverNavigation.onPainter(it.painter) }, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
-                        }
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    val currentRank = result.currentScore?.let(ChunithmScoreRules::rank)
-                    Text(
-                        CatalogSongFormatter.displayTitle(result.song),
-                        style = MiuixTheme.textStyles.body1,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                        modifier = Modifier.fillMaxWidth().fadingMarquee(),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (currentRank == null) {
-                            Text(tr("未游玩"), style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                        } else {
-                            Text(
-                                currentRank,
-                                style = MiuixTheme.textStyles.footnote1,
-                                fontWeight = FontWeight.Black,
-                                color = rankColor(currentRank),
-                            )
-                            Text(
-                                formatScore(result.currentScore!!),
-                                style = MiuixTheme.textStyles.footnote2.copy(fontFamily = FontFamily.Monospace),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            )
-                        }
-                    }
-                    Text(
-                        formatLevel(result.constant),
-                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
-                        color = accent,
-                        modifier = Modifier
-                            .squircleSurface(accent.copy(alpha = 0.13f), 4.dp, SquircleExtension)
-                            .padding(horizontal = 5.dp, vertical = 2.dp),
-                    )
-                }
-                Column(modifier = Modifier.padding(end = 14.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "+${formatGain(result.potentialGain)}",
-                        style = MiuixTheme.textStyles.title3,
-                        fontWeight = FontWeight.Black,
-                        color = RecommendationAccent,
-                    )
-                    Text(
-                        tr("目标 {0}", result.targetRank),
-                        style = MiuixTheme.textStyles.footnote2.copy(fontFamily = FontFamily.Monospace),
-                        fontWeight = FontWeight.Bold,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    )
-                }
-            }
-        }
+        ScoreEntryRankBadge(result.targetRank, tr("目标 {0}", result.targetRank))
     }
 }
 
@@ -309,7 +221,6 @@ fun RecommendationHomeCard(
     }
 }
 
-private fun formatScore(value: Int): String = String.format(Locale.ROOT, "%,d", value)
 private fun formatLevel(value: Double): String = String.format(Locale.ROOT, "%.1f", value)
 private fun formatGain(value: Double): String = if (value < 0.01) {
     String.format(Locale.ROOT, "%.5f", value).trimEnd('0')

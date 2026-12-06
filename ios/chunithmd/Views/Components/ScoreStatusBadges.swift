@@ -6,6 +6,7 @@ struct ScoreStatusBadges: View {
     let combo: String?
     let chain: String?
     let tint: AnyShapeStyle
+    var rank: String? = nil
     var showClear = true
     var font: Font = .caption.bold()
 
@@ -21,6 +22,7 @@ struct ScoreStatusBadges: View {
 
     private func badges(comboName: String?, chainName: String?) -> some View {
         HStack(spacing: 4) {
+            if let rank { ScoreTintBadge(text: rank, tint: AnyShapeStyle(scoreRankColor(rank)), font: font) }
             if showClear || (comboName == nil && chainName == nil), let name = ClearType.companion.displayName(value: clear) {
                 ScoreTintBadge(text: tr(name), tint: tint, font: font)
             }

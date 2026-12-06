@@ -23,8 +23,26 @@ struct ConstantTableTile: View {
     private var jacket: some View {
         JacketImage(url: catalog.jacketURL(for: entry.imageName))
             .aspectRatio(1, contentMode: .fit).clipShape(.rect(cornerRadius: 9))
+            .overlay {
+                if includesScores, let rank = entry.rank {
+                    GridScoreBadge(labels: [.init(id: 0, text: rank, tint: scoreRankColor(rank))],
+                                   compact: true, cornerRadius: 9)
+                }
+            }
+            .overlay {
+                if includesScores, let combo = entry.fullCombo {
+                    GridScoreBadge(labels: [.init(id: 1, text: tr(combo), tint: scoreQueryComboColor(combo))],
+                                   compact: true, cornerRadius: 9, corner: .bottomLeading)
+                }
+            }
+            .overlay {
+                if includesScores, let chain = entry.fullChain {
+                    GridScoreBadge(labels: [.init(id: 2, text: tr(chain), tint: scoreQueryChainColor(chain))],
+                                   compact: true, cornerRadius: 9, corner: .topTrailing)
+                }
+            }
             .overlay { RoundedRectangle(cornerRadius: 9).strokeBorder(difficultyStyle(entry.difficulty, type: entry.type), lineWidth: 1.5) }
-            .overlay(alignment: .topTrailing) {
+            .overlay(alignment: .topLeading) {
                 if entry.type.lowercased() == "we" {
                     Text(entry.difficulty)
                         .font(.system(size: 9, weight: .bold))
@@ -33,9 +51,6 @@ struct ConstantTableTile: View {
                         .background(Color.black.opacity(0.72), in: .rect(cornerRadius: 3))
                         .padding(4)
                 }
-            }
-            .overlay(alignment: .bottomTrailing) {
-                if includesScores { ConstantTableBadges(entry: entry).padding(2) }
             }
     }
 

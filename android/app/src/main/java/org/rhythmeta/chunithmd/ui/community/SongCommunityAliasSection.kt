@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.rhythmeta.chunithmd.shared.community.*
@@ -120,7 +121,8 @@ fun SongCommunityAliasSection(
                     useLabelAsPlaceholder = true,
                     singleLine = true,
                     enabled = !songState.submitting,
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    insideMargin = DpSize(width = 16.dp, height = 12.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                     cornerRadius = 12.dp,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { submit() }),

@@ -78,7 +78,6 @@ struct BestTableSummaryView: View {
             Text(label).frame(width: 48, alignment: .leading)
             Spacer()
             Text(averageScore(entries)?.formatted() ?? "-")
-                .font(.caption.monospacedDigit())
         }
         .font(.caption).foregroundStyle(.secondary)
         .padding(.horizontal, 8).padding(.vertical, 5)

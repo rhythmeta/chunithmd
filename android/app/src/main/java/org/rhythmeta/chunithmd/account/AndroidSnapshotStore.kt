@@ -20,6 +20,8 @@ import org.rhythmeta.chunithmd.ui.best.bestTablePreferencesDataStore
 import org.rhythmeta.chunithmd.ui.constanttable.ConstantTablePreferencesRepository
 import org.rhythmeta.chunithmd.ui.plate.plateProgressDataStore
 import org.rhythmeta.chunithmd.shared.ConstantTableSettingsBackup
+import org.rhythmeta.chunithmd.shared.ScoreQuerySettingsBackup
+import org.rhythmeta.chunithmd.ui.scorequery.ScoreQueryPreferencesRepository
 import org.rhythmeta.chunithmd.shared.backup.*
 
 class AndroidSnapshotStore(
@@ -35,6 +37,7 @@ class AndroidSnapshotStore(
     private val retained = AtomicFile(File(directory, "retained.pb.gz"))
     private val stores = mapOf("theme" to context.themePreferencesDataStore, "catalog" to context.catalogPreferencesDataStore,
         "best" to context.bestTablePreferencesDataStore, "plate" to context.plateProgressDataStore)
+    private val scoreQueryPreferences = ScoreQueryPreferencesRepository(context)
     private val constantTablePreferences = ConstantTablePreferencesRepository(context)
     private val prefix = "android.chunithmd."
 
@@ -58,7 +61,8 @@ class AndroidSnapshotStore(
             } }, favoriteSongIds=favorites.favoriteSongIds.first().sorted(),
             settings=stores.flatMap { (name, store) -> store.data.first().asMap().map { (key,value) -> setting("$prefix$name.${key.name}", value) } } +
                 constantTableSettings +
-                retainedSnapshot?.settings.orEmpty().filterNot { it.key.startsWith(prefix) || it.key in ConstantTableSettingsBackup.keys })
+                ScoreQuerySettingsBackup.settingsOf(scoreQueryPreferences.settings.first()) +
+                retainedSnapshot?.settings.orEmpty().filterNot { it.key.startsWith(prefix) || it.key in ConstantTableSettingsBackup.keys || it.key in ScoreQuerySettingsBackup.keys })
             .withScoresForExistingProfiles()
             .also(BackupCodec::validate)
     }
@@ -83,6 +87,7 @@ class AndroidSnapshotStore(
                 snapshot.settings.filter { it.key.startsWith(namespace) }.forEach { set(values, it.key.removePrefix(namespace), it) }
             }
         }
+        scoreQueryPreferences.replace(ScoreQuerySettingsBackup.from(snapshot.settings))
         constantTablePreferences.replace(ConstantTableSettingsBackup.from(snapshot.settings))
         atomicWrite(retained, BackupCodec.encode(snapshot))
     }

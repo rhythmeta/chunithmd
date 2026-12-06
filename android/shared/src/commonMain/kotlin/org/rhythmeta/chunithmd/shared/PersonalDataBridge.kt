@@ -257,6 +257,22 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
     }
 
     @Throws(Exception::class)
+    fun scoreQueryPreferences(): ScoreQueryPreferences = ScoreQuerySettingsBackup.from(read().settings)
+
+    @Throws(Exception::class)
+    fun setScoreQueryFilters(filters: ScoreQueryFilterSettings) =
+        writeScoreQuerySetting(ScoreQuerySettingsBackup.filterSetting(filters))
+
+    @Throws(Exception::class)
+    fun setScoreQueryDimension(dimension: ScoreQueryDimension) =
+        writeScoreQuerySetting(ScoreQuerySettingsBackup.dimensionSetting(dimension))
+
+    private fun writeScoreQuerySetting(setting: BackupSetting) {
+        val state = read()
+        write(state.copy(settings = state.settings.filterNot { it.key == setting.key } + setting))
+    }
+
+    @Throws(Exception::class)
     fun constantTableSettings(): ConstantTableSettings = ConstantTableSettingsBackup.from(read().settings)
 
     @Throws(Exception::class)

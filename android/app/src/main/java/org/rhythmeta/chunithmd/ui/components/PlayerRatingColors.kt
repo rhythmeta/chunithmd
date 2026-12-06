@@ -1,5 +1,7 @@
 package org.rhythmeta.chunithmd.ui.components
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -32,4 +34,43 @@ internal fun playerRatingColors(rating: Double): List<Color> = when {
     rating >= 15.25 -> listOf(Color.LightGray, Color.White, Color.LightGray)
     rating >= 14.5 -> listOf(Color(0xFFFFD700), Color(0xFFFFA500))
     else -> listOf(ratingTierColor(rating), ratingTierColor(rating))
+}
+
+internal fun ratingTierBrush(rating: Double, darkTheme: Boolean): Brush {
+    fun Color.forTheme(): Color = if (darkTheme) {
+        this
+    } else {
+        Color(red * 0.72f, green * 0.72f, blue * 0.72f, alpha)
+    }
+
+    return when {
+        rating >= 16.0 -> Brush.linearGradient(
+            colors = listOf(
+                Color(0xFFFF5E5E),
+                Color(0xFFFFBA5E),
+                Color(0xFFFFF75E),
+                Color(0xFF5EFF5E),
+                Color(0xFF5EBAFF),
+                Color(0xFFBA5EFF),
+                Color(0xFFFF5EBA),
+            ).map { it.forTheme() },
+            start = Offset.Zero,
+            end = Offset.Infinite,
+        )
+        rating >= 15.25 -> Brush.linearGradient(
+            colors = listOf(
+                Color(0xFFD3D3D3),
+                Color.White,
+                Color(0xFFD3D3D3),
+            ).map { it.forTheme() },
+            start = Offset.Zero,
+            end = Offset.Infinite,
+        )
+        rating >= 14.50 -> Brush.verticalGradient(
+            colors = listOf(Color(0xFFFFD700), Color(0xFFFFA500)).map { it.forTheme() },
+        )
+        else -> Brush.linearGradient(
+            listOf(ratingTierColor(rating).forTheme(), ratingTierColor(rating).forTheme()),
+        )
+    }
 }

@@ -54,7 +54,7 @@ struct ChartCard: View {
                 VStack(spacing: 16) {
                     Rectangle().fill(color.opacity(0.12)).frame(height: 1).padding(.horizontal, 16)
                     BestChartSummaryView(song: song, sheet: sheet)
-                    ChartDetailSection(sheet: sheet, rating: best?.rating)
+                    ChartDetailSection(sheet: sheet, rating: best?.rating, bestScore: best?.score)
                     if !personal.history(songID: song.id, sheetID: sheet.id).isEmpty {
                         ScoreHistorySection(song: song, sheet: sheet)
                     }

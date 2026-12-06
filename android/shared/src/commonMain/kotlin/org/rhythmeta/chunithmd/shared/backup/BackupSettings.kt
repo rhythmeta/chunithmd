@@ -1,6 +1,7 @@
 package org.rhythmeta.chunithmd.shared.backup
 
 import org.rhythmeta.chunithmd.shared.ConstantTableSettingsBackup
+import org.rhythmeta.chunithmd.shared.ScoreQuerySettingsBackup
 import org.rhythmeta.chunithmd.shared.localization.tr
 
 /** The native preference adapter must never receive a key with the wrong value type. */
@@ -11,6 +12,8 @@ object BackupSettings {
         "theme.enable_blur" to "bool", "theme.enable_floating_bottom_bar" to "bool",
         "theme.enable_floating_bottom_bar_blur" to "bool", "theme.enable_predictive_back" to "bool",
         "theme.show_scanner_bounding_boxes" to "bool",
+        "theme.enable_top_bar_progressive_blur" to "bool",
+        "theme.western_font" to "string", "theme.cjk_font" to "string",
         "catalog.sort" to "string", "catalog.ascending" to "bool",
         "catalog.categories" to "strings", "catalog.versions" to "strings",
         "catalog.difficulties" to "strings", "catalog.types" to "strings",
@@ -23,6 +26,8 @@ object BackupSettings {
         "plate.remaining_only" to "bool",
     )
     private val portableKinds = mapOf(
+        ScoreQuerySettingsBackup.FILTERS to "string",
+        ScoreQuerySettingsBackup.DIMENSION to "string",
         ConstantTableSettingsBackup.MIN_KEY to "float",
         ConstantTableSettingsBackup.MAX_KEY to "float",
         ConstantTableSettingsBackup.INCLUDE_KEY to "bool",

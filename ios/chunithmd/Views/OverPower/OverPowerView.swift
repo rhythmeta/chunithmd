@@ -7,6 +7,7 @@ struct OverPowerView: View {
     @State private var hot = false
     @State private var byLevel = false
     @State private var recorded = true
+    @State private var showingFilters = false
     @State private var selectedLevel: String?
     @State private var songOrder = OverPowerOrder(field: .remaining, ascending: false)
     @State private var levelOrder = OverPowerOrder(field: .level, ascending: false)
@@ -28,11 +29,16 @@ struct OverPowerView: View {
                             Text(tr("按谱面等级")).tag(true)
                         }.pickerStyle(.segmented)
                         if !byLevel {
-                            Picker(selection: $recorded) {
-                                Text(tr("已记录")).tag(true)
-                                Text(tr("未记录")).tag(false)
-                            } label: { Text(tr("成绩记录")) }
-                            .tint(.secondary)
+                            Button {
+                                showingFilters = true
+                            } label: {
+                                LabeledContent(tr("成绩记录")) {
+                                    Text(recorded ? tr("已记录") : tr("未记录"))
+                                    Image(systemName: "chevron.up.chevron.down").font(.caption2)
+                                }
+                                .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
                             .accessibilityIdentifier("overpower-record-filter")
                         }
                     }
@@ -80,6 +86,15 @@ struct OverPowerView: View {
                 .accessibilityValue(hot ? tr("HOT·新曲") : tr("全曲"))
                 .accessibilityIdentifier("overpower-scope")
                 OverPowerSortMenu(order: byLevel ? $levelOrder : $songOrder, levels: byLevel)
+            }
+        }
+        .sheet(isPresented: $showingFilters) {
+            FilterFormSheet(title: tr("筛选")) {
+                Picker(tr("成绩记录"), selection: $recorded) {
+                    Text(tr("已记录")).tag(true)
+                    Text(tr("未记录")).tag(false)
+                }
+                .pickerStyle(.inline)
             }
         }
         .navigationDestination(item: $selectedLevel) { level in

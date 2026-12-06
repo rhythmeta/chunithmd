@@ -125,7 +125,7 @@ internal fun SongCoverDecorationsOverlay(state: CatalogCoverTransition, progress
         with(density) { source.layoutSize.height.toDp() }).clearAndSetSemantics {}.graphicsLayer {
         val fraction = progress()
         val target = state.detailBounds
-        val bounds = if (target != null) state.sharedCoverBounds(target, fraction)
+        val bounds = if (target != null) state.sharedCoverBounds(target, pageSize(), fraction)
             else state.fallbackCoverBounds(pageSize(), fraction)
         alpha = catalogProgressBadgeAlpha(fraction) * (if (target != null) 1f else catalogCoverAlpha(fraction))
         transformOrigin = TransformOrigin(0f, 0f)

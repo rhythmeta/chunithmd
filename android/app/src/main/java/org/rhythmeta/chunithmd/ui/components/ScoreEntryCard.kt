@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,15 +27,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.luminance
 import coil.compose.AsyncImage
 import java.io.File
 import java.util.Locale
 import org.rhythmeta.chunithmd.shared.localization.tr
+import org.rhythmeta.chunithmd.ui.catalog.WORLDS_END_GRADIENT_COLORS
 import org.rhythmeta.chunithmd.ui.catalog.SongCardTransitionContent
 import org.rhythmeta.chunithmd.ui.catalog.difficultyColor
 import org.rhythmeta.chunithmd.ui.catalog.rememberSongCoverNavigation
@@ -60,11 +65,16 @@ internal fun ScoreEntryCard(
     jacketBaseUrl: String,
     localJacketPath: (String) -> String?,
     onClick: () -> Unit,
+    missingScoreLabel: String = tr("未记录"),
     badges: @Composable () -> Unit,
 ) {
     val coverNavigation = rememberSongCoverNavigation(songId, onClick, 10.dp, key = chartKey, cardColor = MiuixTheme.colorScheme.surfaceContainer, cardCornerRadius = 16.dp)
     val accent = difficulty?.let(::difficultyColor) ?: MiuixTheme.colorScheme.onSurfaceVariantSummary
-    val isUltima = difficulty.equals("ultima", ignoreCase = true)
+    val difficultyBrush = when {
+        difficulty.equals("ultima", true) -> ultimaStripedBrush()
+        difficulty.equals("world's end", true) -> Brush.verticalGradient(WORLDS_END_GRADIENT_COLORS)
+        else -> null
+    }
     val imageModel = remember(imageName, jacketBaseUrl, localJacketPath) {
         if (imageName.isBlank()) return@remember null
         localJacketPath(imageName)?.let(::File)
@@ -78,7 +88,7 @@ internal fun ScoreEntryCard(
     ) {
         SongCardTransitionContent(coverNavigation) { showCover ->
             Row(
-                modifier = Modifier.fillMaxWidth().height(84.dp).padding(vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 84.dp).padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
@@ -86,8 +96,8 @@ internal fun ScoreEntryCard(
                         .height(52.dp)
                         .width(4.dp)
                         .then(
-                            if (isUltima) {
-                                Modifier.clip(RoundedCornerShape(2.dp)).background(ultimaStripedBrush())
+                            if (difficultyBrush != null) {
+                                Modifier.clip(RoundedCornerShape(2.dp)).background(difficultyBrush)
                             } else {
                                 Modifier.squircleSurface(
                                     color = accent,
@@ -114,21 +124,31 @@ internal fun ScoreEntryCard(
                     }
                 }
                 Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(title, style = MiuixTheme.textStyles.body1, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.fillMaxWidth().fadingMarquee())
-                    if (score != null && rank != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(rank, style = MiuixTheme.textStyles.footnote1, fontWeight = FontWeight.Black,
-                                color = rankColor(rank).takeUnless { it == Color.Unspecified } ?: MiuixTheme.colorScheme.onSurface)
-                            Text(String.format(Locale.ROOT, "%,d", score), maxLines = 1,
-                                style = MiuixTheme.textStyles.footnote1.copy(fontFamily = FontFamily.Monospace),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                        }
-                    } else {
-                        Text(tr("未记录"), style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Row(
+                        modifier = Modifier.padding(top = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = score?.let { String.format(Locale.ROOT, "%,d", it) } ?: missingScoreLabel,
+                            style = MiuixTheme.textStyles.body2,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (score != null && rank != null) ScoreEntryRankBadge(rank)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { badges() }
+                    FlowRow(
+                        modifier = Modifier.padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        content = { badges() },
+                    )
                 }
+                Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.padding(end = 14.dp), horizontalAlignment = Alignment.End) {
                     Text(value, style = MiuixTheme.textStyles.title3.copy(fontWeight = FontWeight.Black, brush = valueBrush),
                         color = Color.Unspecified, maxLines = 1)
@@ -140,15 +160,31 @@ internal fun ScoreEntryCard(
 }
 
 @Composable
-internal fun ScoreEntryBadge(text: String, color: Color) {
-    Text(
-        text,
-        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 9.sp),
-        fontWeight = FontWeight.Bold,
-        maxLines = 1,
-        color = color,
-        modifier = Modifier.squircleSurface(color.copy(alpha = 0.13f), 4.dp, SquircleExtension).padding(horizontal = 5.dp, vertical = 2.dp),
-    )
+internal fun ScoreEntryRankBadge(rank: String, label: String = rank, fontSize: TextUnit = 9.sp) {
+    val tint = rankColor(rank).takeUnless { it == Color.Unspecified } ?: MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val textColor = if (MiuixTheme.colorScheme.background.luminance() < 0.5f) tint
+        else Color(tint.red * 0.62f, tint.green * 0.62f, tint.blue * 0.62f)
+    ScoreEntryBadge(label, tint, fontSize, textColor)
+}
+
+@Composable
+internal fun ScoreEntryBadge(text: String, color: Color, fontSize: TextUnit = 9.sp, textColor: Color = color) {
+    Box(
+        modifier = Modifier
+            .heightIn(min = with(LocalDensity.current) { (fontSize.value + 7).sp.toDp() })
+            .squircleSurface(color.copy(alpha = 0.13f), 4.dp, SquircleExtension)
+            .padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MiuixTheme.textStyles.footnote2.copy(fontSize = fontSize, lineHeight = (fontSize.value + 3).sp),
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = textColor,
+        )
+    }
 }
 
 internal fun rankColor(rank: String): Color = when (rank.uppercase(Locale.ROOT)) {

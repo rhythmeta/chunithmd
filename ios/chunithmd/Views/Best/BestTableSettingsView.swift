@@ -16,96 +16,68 @@ struct BestTableSettingsView: View {
     let onCommitCapacity: () -> Void
     let onReset: () -> Void
 
-    @Environment(\.dismiss) private var dismiss
     private let clearOptions = ["catastrophy", "absolute", "brave", "hard", "clear", "failed"]
     private let comboOptions = ["alljusticecritical", "alljustice", "fullcombo"]
     private let chainOptions = ["fullchain2", "fullchain"]
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Toggle(tr("理论 B50"), isOn: $theoretical)
+        FilterFormSheet(title: tr("Best 表设置"), reset: onReset) {
+            Section {
+                Toggle(tr("理论 B50"), isOn: $theoretical)
 
-                    LabeledContent(tr("游戏版本")) {
-                        Menu {
-                            Button {
-                                selectedVersion = nil
-                            } label: {
-                                versionLabel(nil)
-                            }
-                            Divider()
-                            ForEach(versions.reversed(), id: \.self) { version in
-                                Button {
-                                    selectedVersion = version
-                                } label: {
-                                    versionLabel(version)
-                                }
-                            }
+                LabeledContent(tr("游戏版本")) {
+                    Menu {
+                        Button {
+                            selectedVersion = nil
                         } label: {
-                            HStack(spacing: 4) {
-                                Text(selectedVersionLabel)
-                                Image(systemName: "chevron.up.chevron.down").font(.caption2)
-                            }
-                            .contentShape(.rect)
+                            versionLabel(nil)
                         }
-                        .tint(.secondary)
+                        Divider()
+                        ForEach(versions.reversed(), id: \.self) { version in
+                            Button {
+                                selectedVersion = version
+                            } label: {
+                                versionLabel(version)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(selectedVersionLabel)
+                            Image(systemName: "chevron.up.chevron.down").font(.caption2)
+                        }
+                        .contentShape(.rect)
                     }
-                } header: {
-                    Text(tr("Best 表"))
-                } footer: {
-                    Text(tr("显示当前版本的理论最高 Rating"))
+                    .tint(.secondary)
                 }
-
-                if !theoretical {
-                    Section {
-                        BestTableCapacitySlider(
-                            label: tr("旧曲"),
-                            value: $bestCount,
-                            snapValue: 30,
-                            onCommit: onCommitCapacity
-                        )
-                        BestTableCapacitySlider(
-                            label: tr("新曲"),
-                            value: $newCount,
-                            snapValue: 20,
-                            onCommit: onCommitCapacity
-                        )
-                    } header: {
-                        Text(tr("容量设置"))
-                    } footer: {
-                        Text(tr("当前总计 {0} 首", bestCount + newCount))
-                    }
-
-                    filterSections
-                }
+            } header: {
+                Text(tr("Best 表"))
+            } footer: {
+                Text(tr("显示当前版本的理论最高 Rating"))
             }
-            .navigationTitle(tr("Best 表设置"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        onReset()
-                    } label: {
-                        Image(systemName: "arrow.counterclockwise")
-                    }
-                    .accessibilityLabel(tr("重置"))
-                    .tint(.primary)
+
+            if !theoretical {
+                Section {
+                    BestTableCapacitySlider(
+                        label: tr("旧曲"),
+                        value: $bestCount,
+                        snapValue: 30,
+                        onCommit: onCommitCapacity
+                    )
+                    BestTableCapacitySlider(
+                        label: tr("新曲"),
+                        value: $newCount,
+                        snapValue: 20,
+                        onCommit: onCommitCapacity
+                    )
+                } header: {
+                    Text(tr("容量设置"))
+                } footer: {
+                    Text(tr("当前总计 {0} 首", bestCount + newCount))
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "checkmark")
-                            .fontWeight(.semibold)
-                    }
-                    .accessibilityLabel(tr("完成"))
-                    .tint(.primary)
-                }
+
+                filterSections
             }
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
     }
 
     @ViewBuilder

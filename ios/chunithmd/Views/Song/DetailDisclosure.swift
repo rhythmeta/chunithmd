@@ -3,6 +3,7 @@ import SwiftUI
 struct DetailDisclosure<Content: View>: View {
     let title: String
     var trailingValue: String? = nil
+    var trailingPreview: AnyView? = nil
     @ViewBuilder let content: Content
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded = false
@@ -14,7 +15,7 @@ struct DetailDisclosure<Content: View>: View {
             } label: {
                 HStack {
                     Text(title).font(.system(size: 12, weight: .bold)).foregroundStyle(.primary)
-                    Spacer()
+                    if let trailingPreview { trailingPreview } else { Spacer() }
                     if let trailingValue {
                         Text(trailingValue).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                     }

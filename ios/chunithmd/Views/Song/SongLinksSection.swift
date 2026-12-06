@@ -10,13 +10,15 @@ struct SongLinksSection: View {
         VStack(spacing: 20) {
             HStack(spacing: 12) {
                 ForEach(["jp", "intl", "cn"], id: \.self) { region in
+                    let available = regions.contains(region)
                     VStack(spacing: 3) {
                         Text(region == "jp" ? "🇯🇵" : region == "cn" ? "🇨🇳" : "🌏").font(.system(size: 22))
-                            .opacity(regions.contains(region) ? 1 : 0.25).saturation(regions.contains(region) ? 1 : 0)
+                            .opacity(available ? 1 : 0.55)
                         Text(region == "jp" ? tr("日本") : region == "cn" ? tr("中国") : tr("国际")).font(.system(size: 9, weight: .medium))
-                            .foregroundStyle(regions.contains(region) ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary.opacity(0.4)))
+                            .foregroundStyle(available ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                     }
-                    .accessibilityLabel("\(AppTheme.serverName(region))，\(regions.contains(region) ? tr("可游玩") : tr("未收录"))")
+                    .saturation(available ? 1 : 0)
+                    .accessibilityLabel("\(AppTheme.serverName(region))，\(available ? tr("可游玩") : tr("未收录"))")
                 }
                 Spacer()
             }.padding(.horizontal, 16).padding(.vertical, 14)

@@ -9,15 +9,18 @@ struct ScoreQueryView: View {
     @AppStorage("scores.ascending") private var ascending = false
     @State private var search = ""
     @State private var filters = ScoreQueryFilters()
+    @State private var savedFilters = ScoreQueryFilters()
+    @State private var savedDimension: ScoreQueryDimension = .rank
     @State private var showingFilters = false
+    @State private var dimension: ScoreQueryDimension = .rank
     @State private var response: ScoreQueryResponse?
     @State private var entries: [ScoreQueryEntry] = []
     @State private var songs: [String: CatalogSongViewData] = [:]
 
     var body: some View {
         Group {
-            if let response {
-                ScoreQueryResultsView(entries: entries, stats: response.stats, songs: songs, grid: grid)
+            if response != nil {
+                ScoreQueryResultsView(entries: entries, songs: songs, grid: grid, dimension: $dimension)
             } else if catalog.bundle == nil {
                 CatalogLoadingView()
             } else {
@@ -49,16 +52,55 @@ struct ScoreQueryView: View {
             }
         }
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("歌曲、艺术家、别名..."))
-        .sheet(isPresented: $showingFilters) { ScoreQueryFilterView(filters: $filters) }
-        .task(id: personal.revision) { reload() }
+        .sheet(isPresented: $showingFilters, onDismiss: saveFilters) {
+            ScoreQueryFilterView(filters: $filters, categories: catalog.categories, versions: catalog.versions, types: chartTypes)
+        }
+        .task(id: personal.revision) {
+            loadPreferences()
+            reload()
+        }
         .onChange(of: catalog.aliases) { reload() }
         .task(id: search) {
             do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
             applyQuery()
         }
         .onChange(of: filters) { applyQuery() }
+        .onChange(of: dimension) { saveDimension() }
         .onChange(of: sort) { applyQuery() }
         .onChange(of: ascending) { applyQuery() }
+    }
+
+    private var chartTypes: [String] {
+        guard let bundle = catalog.bundle else { return [] }
+        return Set(CatalogQuery.shared.availableTypes(bundle: bundle).map {
+            ScoreQueryCalculatorKt.normalizeScoreQueryChartType(type: $0)
+        }).sorted()
+    }
+
+    private func loadPreferences() {
+        do {
+            let saved = try personal.bridge.scoreQueryPreferences()
+            savedFilters = ScoreQueryFilters(saved.filters)
+            savedDimension = saved.dimension
+            if !showingFilters { filters = savedFilters }
+            dimension = savedDimension
+        } catch { personal.error = error.localizedDescription }
+    }
+
+    private func saveFilters() {
+        guard savedFilters != filters else { return }
+        do {
+            try personal.bridge.setScoreQueryFilters(filters: filters.shared)
+            savedFilters = filters
+        } catch { personal.error = error.localizedDescription }
+    }
+
+    private func saveDimension() {
+        guard savedDimension != dimension else { return }
+        do {
+            try personal.bridge.setScoreQueryDimension(dimension: dimension)
+            savedDimension = dimension
+        } catch { personal.error = error.localizedDescription }
     }
 
     private func reload() {

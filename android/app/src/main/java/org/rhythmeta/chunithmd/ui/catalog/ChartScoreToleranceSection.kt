@@ -86,7 +86,7 @@ internal fun ChartScoreToleranceSection(songId: String, sheet: CatalogSheet, acc
                 )
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ToleranceResult("JUSTICE", tolerance.justice, Color(0xFFE69A24), Modifier.weight(1f))
             ToleranceResult("ATTACK", tolerance.attack, Color(0xFF34C759), Modifier.weight(1f))
             ToleranceResult("MISS", tolerance.miss, MiuixTheme.colorScheme.onSurfaceVariantSummary, Modifier.weight(1f))
@@ -106,12 +106,11 @@ private fun ToleranceResult(title: String, value: Int, color: Color, modifier: M
         modifier = modifier
             .squircleSurface(color.copy(alpha = 0.08f), 12.dp, SquircleExtension)
             .squircleBorder(1.dp, color.copy(alpha = 0.15f), 12.dp, SquircleExtension)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(title, style = MiuixTheme.textStyles.footnote2, fontWeight = FontWeight.Bold, color = color)
-        Text(value.toString(), style = MiuixTheme.textStyles.title3, fontWeight = FontWeight.Bold, color = color)
-        Text(tr("上限"), style = MiuixTheme.textStyles.footnote2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+        Text(value.toString(), style = MiuixTheme.textStyles.body1, fontWeight = FontWeight.Bold, color = color)
     }
 }

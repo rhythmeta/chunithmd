@@ -66,8 +66,7 @@ internal class CatalogCoverTransition(
     private var detailViewportTop = 0f
     var detailBounds by mutableStateOf<Rect?>(null)
         private set
-    var detailClip by mutableStateOf<Rect?>(null)
-        private set
+    private var detailCoverUnderTopBar by mutableStateOf(false)
 
     /**
      * The jacket image the detail page decodes for itself. It is far sharper than the list cell's
@@ -77,9 +76,18 @@ internal class CatalogCoverTransition(
      */
     var detailCoverPainter by mutableStateOf<Painter?>(null)
         private set
-    val hidesDetailCover: Boolean get() = detailBounds != null && navigation?.let {
-        catalogContainerProgress(it.relativeDepth) < 1f
-    } == true
+    val detailCoverAlpha: Float
+        get() {
+            val progress = navigation?.let { catalogContainerProgress(it.relativeDepth) } ?: return 1f
+            if (detailBounds == null || progress >= 1f) return 1f
+            return if (detailCoverUnderTopBar) coverRamp(progress, 0.82f, 0.90f) else 0f
+        }
+
+    val detailShadowAlpha: Float
+        get() {
+            val progress = navigation?.let { catalogContainerProgress(it.relativeDepth) } ?: return 1f
+            return if (detailBounds == null) 1f else 1f - floatingCoverAlpha(progress)
+        }
 
     fun updateDetailRoot(coordinates: LayoutCoordinates) {
         detailRoot = coordinates
@@ -101,18 +109,48 @@ internal class CatalogCoverTransition(
         val cover = detailCover?.takeIf { it.isAttached }
         if (root == null || cover == null) {
             detailBounds = null
-            detailClip = null
+            detailCoverUnderTopBar = false
             return
         }
         // Measure inside the scaled page, so its animated ancestor never feeds back into the anchor.
         val bounds = root.localBoundingBoxOf(cover, clipBounds = false)
         val visible = root.localBoundingBoxOf(cover, clipBounds = true)
-            .intersect(Rect(0f, detailViewportTop, root.size.width.toFloat(), root.size.height.toFloat()))
+            .intersect(Rect(0f, 0f, root.size.width.toFloat(), root.size.height.toFloat()))
         detailBounds = bounds.takeIf { visible.width > 0f && visible.height > 0f }
-        detailClip = visible.takeIf { detailBounds != null }
+        detailCoverUnderTopBar = detailBounds != null && bounds.top < detailViewportTop
     }
 
-    fun sharedCoverBounds(target: Rect, progress: Float): Rect = catalogSharedCoverBounds(sourceCover, target, progress)
+    fun floatingCoverAlpha(progress: Float): Float = when {
+        detailBounds == null -> catalogCoverAlpha(progress)
+        progress >= 1f -> 0f
+        detailCoverUnderTopBar -> 1f - coverRamp(progress, 0.90f, 1f)
+        else -> 1f
+    }
+
+    fun detailContentScale(pageSize: Size, bounds: Rect): Float = if (usesListMotion) {
+        1f
+    } else {
+        maxOf(bounds.width / pageSize.width.coerceAtLeast(1f), bounds.height / pageSize.height.coerceAtLeast(1f))
+    }
+
+    fun detailContentOffset(pageSize: Size, bounds: Rect, scale: Float, progress: Float): Offset =
+        if (usesListMotion) Offset(0f, listContentTranslation(progress))
+        else Offset(bounds.center.x - pageSize.width * scale / 2f, bounds.top)
+
+    fun sharedCoverBounds(target: Rect, pageSize: Size, progress: Float): Rect {
+        val flightBounds = catalogSharedCoverBounds(sourceCover, target, progress)
+        if (!detailCoverUnderTopBar || progress <= 0.65f) return flightBounds
+        val container = bounds(pageSize, progress)
+        val scale = detailContentScale(pageSize, container)
+        val offset = detailContentOffset(pageSize, container, scale, progress)
+        val attached = Rect(target.topLeft * scale + offset, target.bottomRight * scale + offset)
+        return catalogSharedCoverBounds(flightBounds, attached, coverRamp(progress, 0.65f, 0.82f))
+    }
+
+    private fun coverRamp(progress: Float, start: Float, end: Float): Float {
+        val fraction = ((progress - start) / (end - start)).coerceIn(0f, 1f)
+        return fraction * fraction * (3f - 2f * fraction)
+    }
 
     var progressBadge by mutableStateOf<CatalogProgressBadgeData?>(null)
         private set
@@ -147,7 +185,7 @@ internal class CatalogCoverTransition(
         detailRoot = null
         detailCover = null
         detailBounds = null
-        detailClip = null
+        detailCoverUnderTopBar = false
         detailCoverPainter = null
     }
 

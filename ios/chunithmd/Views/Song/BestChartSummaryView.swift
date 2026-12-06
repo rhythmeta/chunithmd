@@ -13,12 +13,10 @@ struct BestChartSummaryView: View {
             if let best = personal.best.first(where: { $0.chartId == chartID }) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tr("当前最佳")).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(Int(best.score).formatted()).font(.system(size: 19, weight: .bold, design: .rounded))
-                        Text(best.rank).font(.system(size: 19, weight: .bold, design: .rounded)).foregroundStyle(scoreRankColor(best.rank))
-                    }.lineLimit(1).minimumScaleFactor(0.75)
+                    Text(Int(best.score).formatted()).font(.system(size: 19, weight: .bold, design: .rounded))
+                        .lineLimit(1).minimumScaleFactor(0.75)
                     ScoreStatusBadges(clear: best.clear, combo: best.fullCombo, chain: best.fullChain,
-                                      tint: difficultyStyle(sheet.difficulty, type: sheet.type))
+                                      tint: difficultyStyle(sheet.difficulty, type: sheet.type), rank: best.rank)
                 }
             } else {
                 Text(tr("暂无成绩")).font(.system(size: 13)).foregroundStyle(.secondary)

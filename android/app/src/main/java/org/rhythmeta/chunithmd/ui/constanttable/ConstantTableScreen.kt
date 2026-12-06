@@ -2,6 +2,9 @@ package org.rhythmeta.chunithmd.ui.constanttable
 
 import org.rhythmeta.chunithmd.ui.catalog.rememberSongCoverNavigation
 import org.rhythmeta.chunithmd.ui.catalog.SongCoverDecorations
+import org.rhythmeta.chunithmd.ui.components.GridScoreBadge
+import org.rhythmeta.chunithmd.ui.components.GridScoreBadgeCorner
+import org.rhythmeta.chunithmd.ui.components.GridScoreBadgeLabel
 
 import org.rhythmeta.chunithmd.shared.localization.tr
 
@@ -598,21 +601,38 @@ private fun ConstantTableJacket(
                 text = entry.difficulty,
                 color = Color(0xFFE6A3C2),
                 style = MiuixTheme.textStyles.footnote2.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
-                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
+                modifier = Modifier.align(Alignment.TopStart).padding(4.dp)
                     .squircleSurface(Color(0xDD17191D), 3.dp, extension = SquircleExtension)
                     .padding(horizontal = 4.dp, vertical = 1.dp),
             )
         }
         SongCoverDecorations(coverNavigation) {
             if (includeScores) {
-                Column(
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(1.dp),
-                ) {
-                    entry.rank?.let { ConstantTableBadge(it, rankColor(it)) }
-                    entry.fullCombo?.let { ConstantTableBadge(it, comboColor(it)) }
-                    entry.fullChain?.let { ConstantTableBadge(it, chainColor(it), compact = true) }
+                entry.rank?.let {
+                    GridScoreBadge(
+                        labels = listOf(GridScoreBadgeLabel(tr(it), rankColor(it))),
+                        compact = true,
+                        cornerRadius = 9.dp,
+                        modifier = Modifier.align(Alignment.BottomEnd),
+                    )
+                }
+                entry.fullCombo?.let {
+                    GridScoreBadge(
+                        labels = listOf(GridScoreBadgeLabel(tr(it), comboColor(it))),
+                        compact = true,
+                        cornerRadius = 9.dp,
+                        corner = GridScoreBadgeCorner.BottomStart,
+                        modifier = Modifier.align(Alignment.BottomStart),
+                    )
+                }
+                entry.fullChain?.let {
+                    GridScoreBadge(
+                        labels = listOf(GridScoreBadgeLabel(tr(it), chainColor(it))),
+                        compact = true,
+                        cornerRadius = 9.dp,
+                        corner = GridScoreBadgeCorner.TopEnd,
+                        modifier = Modifier.align(Alignment.TopEnd),
+                    )
                 }
             }
         }
@@ -623,18 +643,6 @@ private fun ConstantTableJacket(
             ),
         )
     }
-}
-
-@Composable
-private fun ConstantTableBadge(text: String, color: Color, compact: Boolean = false) {
-    Text(
-        text = tr(text),
-        color = Color.White,
-        style = MiuixTheme.textStyles.footnote2.copy(fontSize = if (compact) 6.sp else 7.sp),
-        fontWeight = FontWeight.Bold,
-        maxLines = 1,
-        modifier = Modifier.squircleSurface(color, 3.dp, extension = SquircleExtension).padding(horizontal = 3.dp, vertical = 1.dp),
-    )
 }
 
 @Composable
