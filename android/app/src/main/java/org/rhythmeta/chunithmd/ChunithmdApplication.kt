@@ -38,6 +38,7 @@ class ChunithmdApplication : Application() {
             installedSha = BuildConfig.GIT_SHA,
             supportedAbis = Build.SUPPORTED_ABIS.toList(),
             sdk = Build.VERSION.SDK_INT,
+            installedIsDebug = BuildConfig.DEBUG,
         )
     }
 
