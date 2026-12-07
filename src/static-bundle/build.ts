@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { canonicalJson } from "./canonical-json.js";
 import { mergeSources, validateLxnsAliasList, validateLxnsSongList, validatePrimaryData } from "./merge.js";
 import { enrichFromOtoge, validateOtogeSongs } from "./otoge.js";
-import type { BuildManifest, JsonValue, MappingReport } from "./types.js";
+import type { BuildManifest, JsonValue } from "./types.js";
 
 export const DEFAULT_PRIMARY_URL = "https://dp4p6x0xfi5o9.cloudfront.net/chunithm/data.json";
 export const DEFAULT_LXNS_CATALOG_URL = "https://maimai.lxns.net/api/v0/chunithm/song/list?notes=true";

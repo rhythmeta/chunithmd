@@ -3,7 +3,6 @@ import SwiftUI
 
 struct CatalogView: View {
     @Environment(CatalogStore.self) private var catalog
-    @Environment(PersonalStore.self) private var personal
     @AppStorage("catalog.grid") private var grid = false
     @State private var filters = false
 

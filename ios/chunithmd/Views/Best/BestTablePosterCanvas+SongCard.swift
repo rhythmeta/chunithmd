@@ -53,7 +53,7 @@ extension BestTablePosterCanvas {
         context.addPath(CGPath(roundedRect: rect, cornerWidth: 7, cornerHeight: 7, transform: nil))
         context.clip()
         if let jacket = entry.jacket {
-            drawImageCover(jacket, in: rect)
+            context.drawImageCover(jacket, in: rect)
         } else {
             context.setFillColor(palette.wash)
             context.fill(rect)

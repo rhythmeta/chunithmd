@@ -158,8 +158,7 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
                         error = if (song == null) tr("未识别到匹配歌曲，请重新扫描。") else null)
                     return@launch
                 }
-                mutable.value = ScannerUiState(image = uri, fields = review.fields, match = match, clear = review.clear,
-                    error = if (match == null) tr("未识别到匹配谱面，请重新扫描。") else null)
+                mutable.value = ScannerUiState(image = uri, fields = review.fields, match = match, clear = review.clear)
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { ensureActive(); mutable.value = mutable.value.copy(busy = false, error = e.localizedMessage ?: tr("识别失败")) }
         }

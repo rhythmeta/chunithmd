@@ -33,14 +33,6 @@ data class ConstantTableSettings(
         hideDeleted = filterHideDeleted,
         favoritesOnly = filterFavoritesOnly,
     )
-
-    fun withFilters(filters: CatalogFilters): ConstantTableSettings = copy(
-        filterCategories = filters.categories.sorted(),
-        filterVersions = filters.versions.sorted(),
-        filterPlayableOnly = filters.playableOnly,
-        filterHideDeleted = filters.hideDeleted,
-        filterFavoritesOnly = filters.favoritesOnly,
-    )
 }
 
 /**

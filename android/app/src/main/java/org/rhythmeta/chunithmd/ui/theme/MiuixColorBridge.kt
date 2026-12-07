@@ -32,20 +32,6 @@ fun paletteColorScheme(
 )
 
 /**
- * Build the Material 3 color scheme for the 2026 CMF palette.
- *
- * CMF (Color, Material, Finish) accepts two seed colors and is defined by the 2026 specification
- * only, so the requested spec is always [ColorSpec.SpecVersion.SPEC_2026].
- */
-fun cmfColorScheme(seedColor: Color, isDark: Boolean): ColorScheme =
-    paletteColorScheme(
-        seedColor = seedColor,
-        isDark = isDark,
-        style = PaletteStyle.Cmf(),
-        spec = ColorSpec.SpecVersion.SPEC_2026,
-    )
-
-/**
  * Map a Material 3 [ColorScheme] onto the MIUIX component color roles.
  *
  * Adapted from MIUIX 0.9.4 `theme/MonetMapping.kt` (compose-miuix-ui, Apache-2.0). MIUIX keeps this

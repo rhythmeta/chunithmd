@@ -51,6 +51,7 @@ import org.rhythmeta.chunithmd.shared.constantTablePosterRankBuckets
 import org.rhythmeta.chunithmd.shared.constantTablePosterSections
 import org.rhythmeta.chunithmd.shared.constantTablePosterStarBuckets
 import org.rhythmeta.chunithmd.shared.constantTablePosterStats
+import org.rhythmeta.chunithmd.ui.components.centerCropSource
 
 /**
  * Native Canvas port of the approved constant-table preview (`web-preview/constant-table`).
@@ -626,14 +627,6 @@ internal object ConstantTableImageExporter {
                 sampleSize *= 2
             }
             return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sampleSize })
-        }
-
-        private fun centerCropSource(width: Int, height: Int): Rect = if (width > height) {
-            val offset = (width - height) / 2
-            Rect(offset, 0, offset + height, height)
-        } else {
-            val offset = (height - width) / 2
-            Rect(0, offset, width, offset + width)
         }
 
         // --- Text and shapes ----------------------------------------------------------------

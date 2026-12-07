@@ -35,8 +35,6 @@ data class ConstantTableResponse(
         get() = entries.map(::constantTableBaseLevel).distinct().sortedDescending()
 
     fun sections(baseLevel: Int): List<ConstantTableSection> = constantTableSections(entries, baseLevel)
-
-    fun weSections(): List<ConstantTableSection> = weTableSections(entries)
 }
 
 /** Builds the playable regular-chart table and attaches each chart's best imported score. */

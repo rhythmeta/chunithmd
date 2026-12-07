@@ -1,17 +1,13 @@
 import CoreGraphics
 import Foundation
-import ImageIO
 import Shared
 import SwiftUI
-import UIKit
 
 /// Renders the constant-table poster (1460 pt logical → 3840 px WebP) and hands it to the share
 /// sheet. The artwork mirrors `web-preview/constant-table` and the Android exporter.
 enum ConstantTableImageExporter {
     /// Lossy WebP quality on libwebp's 0…100 scale; matches the prototype's `toBlob(..., .92)`.
     private static let webPQuality: Float = 92
-    private static let jacketConcurrency = 6
-    private nonisolated static let jacketRemoteTimeout: TimeInterval = 8
 
     @MainActor
     static func render(
@@ -55,7 +51,7 @@ enum ConstantTableImageExporter {
             left: filterLeft,
             typography: &typography
         )
-        let jackets = await loadJackets(for: entries, catalog: catalog)
+        let jackets = await PosterJacketLoader.load(imageNames: entries.map(\.imageName), catalog: catalog)
         let document = ConstantTablePosterDocument(
             worldsEnd: worldsEnd,
             rangeLabel: rangeLabel,
@@ -84,61 +80,5 @@ enum ConstantTableImageExporter {
             quality: webPQuality,
             filenamePrefix: worldsEnd ? "we-constant-table" : "constant-table"
         )
-    }
-
-    /// Covers load in parallel; a slow network must not stall the export.
-    private static func loadJackets(
-        for entries: [ConstantTableEntry],
-        catalog: CatalogStore
-    ) async -> [String: CGImage] {
-        let targets: [(name: String, url: URL)] = Set(entries.map(\.imageName))
-            .filter { !$0.isEmpty }
-            .compactMap { name in catalog.jacketURL(for: name).map { (name, $0) } }
-        var jackets: [String: CGImage] = [:]
-        await withTaskGroup(of: (String, CGImage?).self) { group in
-            var pending = targets.makeIterator()
-            var inFlight = 0
-            while inFlight < jacketConcurrency, let target = pending.next() {
-                group.addTask { (target.name, await jacketImage(at: target.url)) }
-                inFlight += 1
-            }
-            while let (name, image) = await group.next() {
-                inFlight -= 1
-                if let image { jackets[name] = image }
-                guard !Task.isCancelled else {
-                    group.cancelAll()
-                    return
-                }
-                if let next = pending.next() {
-                    group.addTask { (next.name, await jacketImage(at: next.url)) }
-                    inFlight += 1
-                }
-            }
-        }
-        return jackets
-    }
-
-    private nonisolated static func jacketImage(at url: URL) async -> CGImage? {
-        let data: Data?
-        if url.isFileURL {
-            data = try? Data(contentsOf: url, options: .mappedIfSafe)
-        } else {
-            var request = URLRequest(url: url, timeoutInterval: jacketRemoteTimeout)
-            request.cachePolicy = .returnCacheDataElseLoad
-            data = try? await URLSession.shared.data(for: request).0
-        }
-        guard let data, let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        return jacketThumbnail(source)
-    }
-
-    /// Decode at slightly above the exported jacket size (94 pt × 2.63 ≈ 247 px).
-    private nonisolated static func jacketThumbnail(_ source: CGImageSource) -> CGImage? {
-        guard CGImageSourceGetCount(source) > 0 else { return nil }
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 256,
-            kCGImageSourceShouldCacheImmediately: true,
-        ] as CFDictionary)
     }
 }

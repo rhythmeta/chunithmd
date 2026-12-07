@@ -132,13 +132,3 @@ object ScoreScanner {
         return 1.0 - row[b.length].toDouble() / max(a.length, b.length)
     }
 }
-
-/** JSON boundary avoids exposing native OCR types to KMP/Swift UI. */
-object NativeScoreScanner {
-    @Throws(Exception::class)
-    fun reviewJson(catalog: CatalogBundle, observationsJson: String, region: String): String = CatalogJson.codec.encodeToString(
-        ScoreScanner.review(catalog, ScoreScanner.fields(CatalogJson.codec.decodeFromString<List<ScanObservation>>(observationsJson)), region))
-
-    fun matchJson(catalog: CatalogBundle, title: String, difficulty: String, level: String, region: String): String =
-        CatalogJson.codec.encodeToString(ScoreScanner.review(catalog, ScanFields(title, difficulty, level), region))
-}

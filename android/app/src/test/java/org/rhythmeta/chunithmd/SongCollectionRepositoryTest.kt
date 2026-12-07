@@ -16,7 +16,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.rhythmeta.chunithmd.collection.*
-import org.rhythmeta.chunithmd.sharing.SongCollectionShare
 
 class SongCollectionRepositoryTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
@@ -93,17 +92,6 @@ class SongCollectionRepositoryTest {
         val decoded = SongCollectionCodec.decode(SongCollectionCodec.encode(original))
         assertEquals(original.name, decoded.name)
         assertEquals(original.entries, decoded.entries)
-        val compressed = Base64.getUrlDecoder().decode(SongCollectionCodec.encode(original).removePrefix("CHMD1."))
-        val inflater = Inflater(true)
-        try {
-            val bytes = InflaterInputStream(ByteArrayInputStream(compressed), inflater).use { it.readBytes() }
-            val proto = SongCollectionShare.parseFrom(bytes)
-            assertEquals(original.name, proto.name)
-            assertEquals("song-a", proto.getEntries(0).songId)
-            assertEquals("master", proto.getEntries(0).difficulty)
-        } finally {
-            inflater.end()
-        }
     }
 
     @Test
@@ -141,12 +129,25 @@ class SongCollectionRepositoryTest {
             CollectionEntry("song-b", "std", "ultima"),
             CollectionEntry("missing-song", "we", "world's end"),
         ))
-        for (value in listOf(code, "https://dash.rhythmeta.org/collection/$code", "chunithmd://collection/$code")) {
+        val padding = "=".repeat((4 - code.removePrefix(SongCollectionLinks.Prefix).length % 4) % 4)
+        for (value in listOf(code, code + padding, "https://dash.rhythmeta.org/collection/$code", "chunithmd://collection/$code")) {
             assertEquals(expected, SongCollectionCodec.decode(value))
         }
-        val link = SongCollectionCodec.webUrl(SongCollection("id", expected.name, expected.entries))
+        val collection = SongCollection("id", expected.name, expected.entries)
+        assertArrayEquals(inflateShareCode(code), inflateShareCode(SongCollectionCodec.encode(collection)))
+        val link = SongCollectionCodec.webUrl(collection)
         assertTrue(link.startsWith("https://dash.rhythmeta.org/collection/CHMD1."))
         assertEquals(expected, SongCollectionCodec.decode(link))
+    }
+
+    private fun inflateShareCode(code: String): ByteArray {
+        val compressed = Base64.getUrlDecoder().decode(code.removePrefix(SongCollectionLinks.Prefix))
+        val inflater = Inflater(true)
+        return try {
+            InflaterInputStream(ByteArrayInputStream(compressed), inflater).use { it.readBytes() }
+        } finally {
+            inflater.end()
+        }
     }
 
     private suspend fun withRepository(block: suspend (SongCollectionRepository) -> Unit) {

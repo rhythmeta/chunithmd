@@ -76,7 +76,10 @@ class AppThemeSettingsTest {
 
     @Test
     fun cmfSchemeMapsOntoOpaqueMiuixRoles() {
-        val scheme = cmfColorScheme(Color(0xFF3F8C8E), isDark = false)
+        val seedColor = Color(0xFF3F8C8E)
+        val style = PaletteStyle.Cmf()
+        val spec = ColorSpec.SpecVersion.SPEC_2026.effectiveFor(style)
+        val scheme = paletteColorScheme(seedColor, isDark = false, style = style, spec = spec)
         val colors = scheme.toMiuixColors(isDark = false)
         assertEquals(scheme.primary, colors.primary)
         assertEquals(scheme.onSurface, colors.onSurface)
@@ -88,7 +91,8 @@ class AppThemeSettingsTest {
         assertEquals(0.3f, colors.windowDimming.alpha, 0.01f)
         assertEquals(
             0.6f,
-            cmfColorScheme(Color(0xFF3F8C8E), isDark = true).toMiuixColors(isDark = true).windowDimming.alpha,
+            paletteColorScheme(seedColor, isDark = true, style = style, spec = spec)
+                .toMiuixColors(isDark = true).windowDimming.alpha,
             0.01f,
         )
     }

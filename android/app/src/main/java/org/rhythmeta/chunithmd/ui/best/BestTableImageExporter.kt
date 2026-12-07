@@ -31,6 +31,7 @@ import org.rhythmeta.chunithmd.shared.ClearType
 import org.rhythmeta.chunithmd.shared.FullChainType
 import org.rhythmeta.chunithmd.shared.FullComboType
 import org.rhythmeta.chunithmd.ui.catalog.ULTIMA_STRIPE_STOPS
+import org.rhythmeta.chunithmd.ui.components.centerCropSource
 import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -791,14 +792,6 @@ internal object BestTableImageExporter {
         /** Repeated black/crimson bands, built like the app's repeated ULTIMA linear gradient. */
         private fun stripeShader(x: Float, y: Float, width: Float, height: Float): Shader =
             LinearGradient(x, y + height, x + max(width, height), y, ULTIMA_COLORS, ULTIMA_POSITIONS, Shader.TileMode.CLAMP)
-
-        private fun centerCropSource(width: Int, height: Int): Rect = if (width > height) {
-            val offset = (width - height) / 2
-            Rect(offset, 0, offset + height, height)
-        } else {
-            val offset = (height - width) / 2
-            Rect(0, offset, width, offset + width)
-        }
 
         // --- Palette and formatting -----------------------------------------------------------
 

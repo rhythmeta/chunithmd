@@ -54,16 +54,4 @@ enum HomeDestination: String, CaseIterable, Identifiable {
         case .collections: [.orange, .green]
         }
     }
-    var color: Color {
-        switch self {
-        case .best, .recommendation: .orange
-        case .random: .purple
-        case .scores: .indigo
-        case .constants: .pink
-        case .overPower: .orange
-        case .plate: .green
-        case .community: .teal
-        case .collections: .orange
-        }
-    }
 }

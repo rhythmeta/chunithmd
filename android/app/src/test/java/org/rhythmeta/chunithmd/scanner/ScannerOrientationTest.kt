@@ -2,17 +2,10 @@ package org.rhythmeta.chunithmd.scanner
 
 import android.view.Surface
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import org.rhythmeta.chunithmd.shared.scanner.ScanBox
 
 class ScannerOrientationTest {
-    @Test fun bothLandscapeDirectionsKeepFramesUpright() {
-        assertEquals(Surface.ROTATION_270, landscapeTargetRotation(90))
-        assertEquals(Surface.ROTATION_90, landscapeTargetRotation(270))
-        for (angle in listOf(-1, 0, 44, 135, 180, 224, 315, 359)) assertNull(landscapeTargetRotation(angle))
-    }
-
     @Test fun portraitUsesPortraitFramesAndDiagonalHoldsDoNotSwitchModels() {
         assertEquals(Surface.ROTATION_0, scannerTargetRotation(0, Surface.ROTATION_90))
         assertEquals(Surface.ROTATION_180, scannerTargetRotation(180, Surface.ROTATION_0))

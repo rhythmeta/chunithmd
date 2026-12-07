@@ -63,7 +63,7 @@ extension BestTablePosterCanvas {
         context.saveGState()
         context.addPath(CGPath(roundedRect: rect, cornerWidth: 20, cornerHeight: 20, transform: nil))
         context.clip()
-        drawImageCover(avatar, in: rect)
+        context.drawImageCover(avatar, in: rect)
         context.restoreGState()
     }
 

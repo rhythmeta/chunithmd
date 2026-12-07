@@ -3,13 +3,6 @@ package org.rhythmeta.chunithmd.scanner
 import android.view.Surface
 import org.rhythmeta.chunithmd.shared.scanner.ScanBox
 
-/** OrientationEventListener's clockwise degrees use the opposite convention from Surface rotation. */
-internal fun landscapeTargetRotation(orientation: Int): Int? = when (orientation) {
-    in 45..134 -> Surface.ROTATION_270
-    in 225..314 -> Surface.ROTATION_90
-    else -> null
-}
-
 /** Keep the last orientation near diagonals or while lying flat, matching the iOS gravity dead band. */
 internal fun scannerTargetRotation(orientation: Int, previous: Int): Int = when (orientation) {
     in 0..29, in 330..359 -> Surface.ROTATION_0

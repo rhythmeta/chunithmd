@@ -1,5 +1,4 @@
 import CoreGraphics
-import ImageIO
 import Shared
 import SwiftUI
 import UIKit
@@ -33,15 +32,12 @@ enum BestTableImageExporter {
     /// Lossy WebP quality of the exported poster on libwebp's 0…100 scale, matching the Android
     /// exporter's `WEBP_LOSSY` quality 90 (maimaid uses the same 90).
     private static let webPQuality: Float = 90
-    /// Covers that are still downloading share the export budget; a slow one must not stall it.
-    private nonisolated static let jacketConcurrency = 6
-    private nonisolated static let jacketRemoteTimeout: TimeInterval = 8
 
     @MainActor
     static func render(_ request: BestTablePosterRequest) async throws -> URL {
         let jacketEntries = request.newEntries + request.bestEntries
         let started = Date()
-        let jackets = await loadJackets(for: jacketEntries, catalog: request.catalog)
+        let jackets = await PosterJacketLoader.load(imageNames: jacketEntries.map(\.imageName), catalog: request.catalog)
         let jacketsLoaded = Date()
         // The summary lists the active difficulty filters in poster order; a difficulty the poster
         // cannot name (WORLD'S END never reaches the Best 50) is dropped.
@@ -69,7 +65,6 @@ enum BestTableImageExporter {
                 selectedDifficulties.contains($0.rawValue)
             }
         )
-        let canvasStarted = Date()
         guard let image = BestTablePosterCanvas.render(
             document: document,
             palette: BestTablePosterPalette(dark: request.colorScheme == .dark)
@@ -141,66 +136,5 @@ enum BestTableImageExporter {
             badges.append(BestTablePosterDocument.Badge(text: tr(name), foreground: color, background: nil))
         }
         return badges
-    }
-
-    /// Covers load in parallel and never block the export on a slow network.
-    ///
-    /// `CatalogStore.jacketURL` falls back to the asset host for jackets that are not cached yet, so a
-    /// sequential loop could spend one network round trip per cover before drawing anything. The URLs are
-    /// resolved on the main actor, then data/decode run concurrently with a short per-request timeout;
-    /// covers that do not arrive in time fall back to the placeholder in the canvas.
-    private static func loadJackets(
-        for entries: [BestTableEntry], catalog: CatalogStore
-    ) async -> [String: CGImage] {
-        let targets: [(name: String, url: URL)] = Set(entries.map(\.imageName))
-            .filter { !$0.isEmpty }
-            .compactMap { name in catalog.jacketURL(for: name).map { (name, $0) } }
-        var jackets: [String: CGImage] = [:]
-        await withTaskGroup(of: (String, CGImage?).self) { group in
-            var pending = targets.makeIterator()
-            var inFlight = 0
-            while inFlight < jacketConcurrency, let target = pending.next() {
-                group.addTask { (target.name, await jacketImage(at: target.url)) }
-                inFlight += 1
-            }
-            while let (name, image) = await group.next() {
-                inFlight -= 1
-                if let image { jackets[name] = image }
-                guard !Task.isCancelled else {
-                    group.cancelAll()
-                    return
-                }
-                if let next = pending.next() {
-                    group.addTask { (next.name, await jacketImage(at: next.url)) }
-                    inFlight += 1
-                }
-            }
-        }
-        return jackets
-    }
-
-    /// Reads one cover — local file or short-timeout HTTP — and decodes a thumbnail off the main actor.
-    private nonisolated static func jacketImage(at url: URL) async -> CGImage? {
-        let data: Data?
-        if url.isFileURL {
-            data = try? Data(contentsOf: url, options: .mappedIfSafe)
-        } else {
-            var request = URLRequest(url: url, timeoutInterval: jacketRemoteTimeout)
-            request.cachePolicy = .returnCacheDataElseLoad
-            data = try? await URLSession.shared.data(for: request).0
-        }
-        guard let data, let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        return jacketThumbnail(source)
-    }
-
-    /// Decode once at slightly above the exported jacket size (80 pt × 2.63 ≈ 210 px).
-    private nonisolated static func jacketThumbnail(_ source: CGImageSource) -> CGImage? {
-        guard CGImageSourceGetCount(source) > 0 else { return nil }
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 256,
-            kCGImageSourceShouldCacheImmediately: true,
-        ] as CFDictionary)
     }
 }

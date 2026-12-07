@@ -6,8 +6,6 @@ import org.rhythmeta.chunithmd.shared.localization.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,11 +52,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -106,7 +101,6 @@ import top.yukonga.miuix.kmp.basic.SnackbarDuration
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.squircle.squircleBorder
@@ -894,69 +888,6 @@ private fun RatingShareBar(newRating: Double, oldRating: Double) {
             }
         }
     }
-}
-
-@Composable
-private fun BestCapacityCard(
-    bestText: String,
-    newText: String,
-    onBestChange: (String) -> Unit,
-    onNewChange: (String) -> Unit,
-    onCommit: () -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 16.dp,
-        insideMargin = PaddingValues(14.dp),
-        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            CapacityTextField(tr("Best 数量"), bestText, onBestChange, onCommit)
-            CapacityTextField(tr("New 数量"), newText, onNewChange, onCommit)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 2.dp, end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    tr("当前总计"),
-                    style = MiuixTheme.textStyles.body1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    ((bestText.toIntOrNull() ?: 0) + (newText.toIntOrNull() ?: 0)).toString(),
-                    style = MiuixTheme.textStyles.headline1,
-                    fontWeight = FontWeight.Black,
-                    color = BestAccent,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CapacityTextField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    onCommit: () -> Unit,
-) {
-    var wasFocused by remember { mutableStateOf(false) }
-    TextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = label,
-        useLabelAsPlaceholder = false,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { onCommit() }),
-        modifier = Modifier.fillMaxWidth().onFocusChanged { focusState ->
-            if (wasFocused && !focusState.isFocused) onCommit()
-            wasFocused = focusState.isFocused
-        },
-    )
 }
 
 @Composable

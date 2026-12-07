@@ -32,7 +32,6 @@ val LocalEnableTopBarProgressiveBlur = staticCompositionLocalOf { true }
 val LocalEnableFloatingBottomBar = staticCompositionLocalOf { true }
 val LocalEnableFloatingBottomBarBlur = staticCompositionLocalOf { true }
 val LocalEnablePredictiveBack = staticCompositionLocalOf { true }
-val LocalPageScale = staticCompositionLocalOf { 1f }
 
 /** Light and dark MIUIX color roles generated for one seed color. */
 private class MiuixColorPair(val light: Colors, val dark: Colors)
@@ -172,7 +171,6 @@ fun ChunithmdTheme(
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 ),
                 LocalEnablePredictiveBack provides settings.enablePredictiveBack,
-                LocalPageScale provides settings.pageScale,
                 LocalAppFontRepository provides fontRepository,
                 content = content,
             )

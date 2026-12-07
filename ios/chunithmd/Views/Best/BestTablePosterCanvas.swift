@@ -135,7 +135,7 @@ struct BestTablePosterCanvas {
 
     private func drawStripeLine(_ line: CTLine, width: CGFloat) {
         let end = CGPoint(x: max(width, 1), y: 0)
-        guard let shading = stripeGradient(from: .zero, to: end) else { return }
+        guard let shading = stripeGradient() else { return }
         context.setTextDrawingMode(.clip)
         CTLineDraw(line, context)
         context.drawLinearGradient(
@@ -177,7 +177,7 @@ struct BestTablePosterCanvas {
     func fillStripeRoundedRect(_ rect: CGRect, radius: CGFloat) {
         let start = CGPoint(x: rect.minX, y: rect.maxY)
         let end = CGPoint(x: rect.minX + max(rect.width, rect.height), y: rect.minY)
-        guard let gradient = stripeGradient(from: start, to: end) else { return }
+        guard let gradient = stripeGradient() else { return }
         context.saveGState()
         context.addPath(roundedPath(rect, radius: radius))
         context.clip()
@@ -188,23 +188,6 @@ struct BestTablePosterCanvas {
     }
 
     func alpha(_ color: CGColor, _ value: CGFloat) -> CGColor { color.copy(alpha: value) ?? color }
-
-    // MARK: - Images
-
-    /// Draws an image upright, filling `rect` completely and cropping the overflow (cover fit).
-    func drawImageCover(_ image: CGImage, in rect: CGRect) {
-        let scale = max(rect.width / CGFloat(image.width), rect.height / CGFloat(image.height))
-        context.saveGState()
-        context.translateBy(x: rect.midX, y: rect.midY)
-        context.scaleBy(x: scale, y: -scale)
-        context.draw(image, in: CGRect(
-            x: -CGFloat(image.width) / 2,
-            y: -CGFloat(image.height) / 2,
-            width: CGFloat(image.width),
-            height: CGFloat(image.height)
-        ))
-        context.restoreGState()
-    }
 
     // MARK: - Formatting
 
@@ -234,7 +217,7 @@ struct BestTablePosterCanvas {
         CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
     }
 
-    private func stripeGradient(from start: CGPoint, to end: CGPoint) -> CGGradient? {
+    private func stripeGradient() -> CGGradient? {
         CGGradient(
             colorsSpace: BestTablePosterPalette.colorSpace,
             colors: BestTablePosterPalette.ultimaStops.map(\.color) as CFArray,

@@ -21,7 +21,7 @@ internal actual fun deflateCollection(bytes: ByteArray, compress: Boolean): Byte
                     if (compress) deflate(stream.ptr, Z_FINISH) else inflate(stream.ptr, Z_NO_FLUSH)
                 }
                 output.write(chunk, 0, chunk.size - stream.avail_out.toInt())
-                require(output.size <= 1_000_000)
+                require(output.size <= CollectionMaxRawSize)
                 if (status == Z_STREAM_END) { require(stream.avail_in == 0u); break }
                 require(status == Z_OK && (stream.avail_in > 0u || stream.avail_out == 0u)) { "Invalid collection data." }
             }

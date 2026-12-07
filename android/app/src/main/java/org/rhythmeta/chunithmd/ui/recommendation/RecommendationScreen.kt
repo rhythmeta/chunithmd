@@ -238,5 +238,3 @@ private fun rankColor(rank: String): Color = when (rank.uppercase(Locale.ROOT)) 
     "A" -> Color(0xFF80E680)
     else -> MiuixTheme.colorScheme.onSurface
 }
-
-private val RecommendationAccent = Color(0xFFFF9500)

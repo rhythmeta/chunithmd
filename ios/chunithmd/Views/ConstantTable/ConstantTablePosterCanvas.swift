@@ -351,7 +351,7 @@ struct ConstantTablePosterCanvas {
         context.setFillColor(palette.wash)
         context.fill(cover)
         if let jacket = jackets[entry.imageName] {
-            drawImageCover(jacket, in: cover)
+            context.drawImageCover(jacket, in: cover)
         } else {
             text("♪", x: x + ConstantTablePosterLayout.jacketSize / 2, baseline: y + 58,
                  size: 25, color: palette.subtle, alignment: .center)
@@ -544,7 +544,7 @@ struct ConstantTablePosterCanvas {
         )
     }
 
-    // MARK: - Shapes and images
+    // MARK: - Shapes
 
     func fillRoundedRect(_ rect: CGRect, color: CGColor, radius: CGFloat = 0) {
         context.setFillColor(color)
@@ -574,20 +574,6 @@ struct ConstantTablePosterCanvas {
 
     func alpha(_ color: CGColor, _ value: CGFloat) -> CGColor {
         color.copy(alpha: value) ?? color
-    }
-
-    func drawImageCover(_ image: CGImage, in rect: CGRect) {
-        let scale = max(rect.width / CGFloat(image.width), rect.height / CGFloat(image.height))
-        context.saveGState()
-        context.translateBy(x: rect.midX, y: rect.midY)
-        context.scaleBy(x: scale, y: -scale)
-        context.draw(image, in: CGRect(
-            x: -CGFloat(image.width) / 2,
-            y: -CGFloat(image.height) / 2,
-            width: CGFloat(image.width),
-            height: CGFloat(image.height)
-        ))
-        context.restoreGState()
     }
 
     // MARK: - Formatting
