@@ -1,6 +1,6 @@
 import Foundation
 
-struct PersonalSnapshot: Decodable {
+nonisolated struct PersonalSnapshot: Decodable {
     struct Profile: Decodable, Identifiable {
         let id: String
         let name: String

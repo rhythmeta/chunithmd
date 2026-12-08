@@ -20,13 +20,12 @@ struct ProfilesView: View {
             } else {
                 ForEach(personal.snapshot.profiles) { profile in
                     Button {
-                        if !profile.active {
-                            personal.perform(catalog: catalog) { try personal.bridge.activateProfile(id: profile.id) }
-                        }
+                        activate(profile)
                     } label: {
                         ProfileRow(profile: profile, version: serverVersions[profile.server])
                     }
                     .buttonStyle(.plain)
+                    .disabled(personal.isSwitchingProfile)
                     .accessibilityIdentifier("profile-row-" + profile.id)
                     .accessibilityValue(profile.active ? tr("当前档案") : "")
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -73,4 +72,13 @@ struct ProfilesView: View {
             serverVersions = versions
         }
     }
+
+    private func activate(_ profile: PersonalSnapshot.Profile) {
+        guard !profile.active, !personal.isSwitchingProfile else { return }
+        Task {
+            do { try await personal.activateProfile(id: profile.id, catalog: catalog) }
+            catch { personal.error = error.localizedDescription }
+        }
+    }
+
 }

@@ -125,9 +125,47 @@ class PersonalDataBridgeTest {
         assertEquals(0, bridge.scoreQuery(bundle, emptyMap()).stats.chartCount)
     }
 
+    @Test fun preparedProfileSwitchUsesOneReadAndMatchesReloadAfterActivation() {
+        val files = Files()
+        val bridge = PersonalDataBridge(files)
+        bridge.snapshotJson()
+        val first = files.snapshot().profiles.single().id
+        val target = bridge.saveProfile(null, "Other", "jp", "")
+        bridge.activateProfile(target)
+        bridge.saveScore("song", "std", "master", 1_009_000, "clear", "alljustice", "")
+        bridge.activateProfile(first)
+        val bundle = CatalogBundle(1, Catalog(songs = listOf(CatalogSong(
+            "song", "Song", sheets = listOf(CatalogSheet(
+                "std", "master", internalLevelValue = 13.0, regions = mapOf("jp" to true),
+            )),
+        ))))
+        val readsBefore = files.personalReads
+        val stored = files.data.getValue("personal.pb.gz").copyOf()
+
+        val prepared = bridge.prepareProfileSwitch(target, bundle)
+
+        assertEquals(1, files.personalReads - readsBefore)
+        assertContentEquals(stored, files.data.getValue("personal.pb.gz"))
+        assertEquals(target, BackupCodec.decode(prepared.encodedSnapshot).profiles.single { it.active }.id)
+        assertEquals(target, prepared.playRecords.single().profileId)
+        assertTrue(prepared.rating > 0.0)
+
+        files.write("personal.pb.gz", prepared.encodedSnapshot)
+        assertEquals(bridge.snapshotJson(), prepared.snapshotJson)
+        assertEquals(bridge.playHistory(), prepared.playRecords)
+        assertEquals(bridge.chartProgress(), prepared.chartProgress)
+        assertEquals(bridge.bestEntries(bundle), prepared.best)
+        assertEquals(bridge.rating(bundle).displayedRating, prepared.rating)
+    }
+
     private class Files : SnapshotFiles {
         val data = mutableMapOf<String, ByteArray>()
-        override fun read(name: String) = SnapshotFile(data[name])
+        var personalReads = 0
+            private set
+        override fun read(name: String): SnapshotFile {
+            if (name == "personal.pb.gz") personalReads++
+            return SnapshotFile(data[name])
+        }
         override fun write(name: String, bytes: ByteArray) { data[name] = bytes }
         override fun delete(name: String) { data.remove(name) }
         fun snapshot() = BackupCodec.decode(data.getValue("personal.pb.gz"))

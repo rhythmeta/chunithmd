@@ -313,33 +313,7 @@ internal fun ProfileEditorSheet(
 }
 
 @Composable
-internal fun CurrentProfileCard(profile: UserProfile?, rating: Double, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(16.dp), onClick = onClick, showIndication = true, cornerRadius = 18.dp, insideMargin = PaddingValues(14.dp), colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(64.dp)) {
-                AvatarImage(profile?.avatarPath, 58.dp)
-                ProfileRatingBadge(rating, Modifier.align(Alignment.BottomEnd))
-            }
-            Column(Modifier.padding(start = 14.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(profile?.name ?: tr("我的档案"), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    profile?.let { ServerBadge(it.server) }
-                }
-                Text(
-                    profile?.title?.takeIf(String::isNotBlank) ?: tr("点击编辑"),
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Icon(Icons.Rounded.ChevronRight, tr("打开档案"), tint = MiuixTheme.colorScheme.onSurfaceVariantActions)
-        }
-    }
-}
-
-@Composable
-private fun AvatarImage(path: String?, size: androidx.compose.ui.unit.Dp) {
+internal fun AvatarImage(path: String?, size: androidx.compose.ui.unit.Dp) {
     Box(Modifier.size(size).clip(CircleShape), contentAlignment = Alignment.Center) {
         Icon(Icons.Rounded.Person, null, Modifier.size(size * .55f), tint = MiuixTheme.colorScheme.onSurfaceVariantActions)
         path?.let { if (File(it).isFile) AsyncImage(File(it), null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop) }
@@ -347,7 +321,7 @@ private fun AvatarImage(path: String?, size: androidx.compose.ui.unit.Dp) {
 }
 
 @Composable
-private fun ServerBadge(server: ProfileServer, modifier: Modifier = Modifier) {
+internal fun ServerBadge(server: ProfileServer, modifier: Modifier = Modifier) {
     val color = serverColor(server)
     Text(
         text = serverLabel(server),

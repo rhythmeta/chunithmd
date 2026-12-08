@@ -1,6 +1,6 @@
 import Foundation
 
-struct CatalogSongViewData: Decodable, Identifiable, Hashable {
+nonisolated struct CatalogSongViewData: Decodable, Identifiable, Hashable, Sendable {
     struct Sheet: Decodable, Hashable, Identifiable {
         let type: String
         let difficulty: String

@@ -12,6 +12,7 @@ final class PersonalStore {
     private(set) var overPower: OverPowerReport?
     private(set) var rating = 0.0
     private(set) var revision = 0
+    private(set) var isSwitchingProfile = false
     var error: String?
 
     func reload(catalog: CatalogStore) {
@@ -31,6 +32,40 @@ final class PersonalStore {
             catalog.favorites = snapshot.favoriteSongIds
             revision += 1
         } catch { self.error = error.localizedDescription }
+    }
+
+    func activateProfile(id: String, catalog: CatalogStore) async throws {
+        guard !isSwitchingProfile else { throw CocoaError(.fileWriteUnknown) }
+        isSwitchingProfile = true
+        defer { isSwitchingProfile = false }
+
+        for _ in 0..<3 {
+            try Task.checkCancellation()
+            let catalogJSON = catalog.bundleJson
+            let query = catalog.profileQuery
+            let prepared = try await PersonalProfileSwitch.prepare(id: id, catalogJSON: catalogJSON, query: query)
+            defer { try? FileManager.default.removeItem(at: prepared.stagedSnapshot.deletingLastPathComponent()) }
+            try Task.checkCancellation()
+            guard catalog.bundleJson == catalogJSON, catalog.profileQuery == query else { continue }
+
+            let files = RhythmetaSnapshotFiles()
+            guard try files.commitProfileSwitch(prepared.stagedSnapshot, replacing: prepared.generation) else { continue }
+            snapshot = prepared.snapshot
+            playRecords = prepared.playRecords
+            chartProgress = prepared.chartProgress
+            best = prepared.best
+            rating = prepared.rating
+            overPower = nil
+            catalog.applyProfileContext(
+                server: snapshot.activeProfile?.server ?? "jp",
+                favorites: snapshot.favoriteSongIds,
+                update: prepared.catalogUpdate
+            )
+            revision += 1
+            return
+        }
+
+        throw CocoaError(.fileWriteUnknown)
     }
 
     func reloadOverPower(bundle: CatalogBundle?) async {

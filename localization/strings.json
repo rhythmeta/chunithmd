@@ -641,6 +641,24 @@
     "zh-Hans": "关于",
     "zh-Hant": "關於"
   },
+  "切换档案": {
+    "en": "Switch Profile",
+    "ja": "プロフィールを切り替え",
+    "zh-Hans": "切换档案",
+    "zh-Hant": "切換檔案"
+  },
+  "收起档案列表": {
+    "en": "Close profile switcher",
+    "ja": "プロフィール一覧を閉じる",
+    "zh-Hans": "收起档案列表",
+    "zh-Hant": "收起檔案列表"
+  },
+  "无法切换档案": {
+    "en": "Couldn’t switch profiles",
+    "ja": "プロフィールを切り替えられませんでした",
+    "zh-Hans": "无法切换档案",
+    "zh-Hant": "無法切換檔案"
+  },
   "最高定数": {
     "en": "Highest constant",
     "ja": "最高定数",

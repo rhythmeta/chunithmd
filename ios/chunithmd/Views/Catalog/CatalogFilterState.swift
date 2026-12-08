@@ -1,7 +1,7 @@
 import Foundation
 
 /// Native form values; filtering remains in the shared catalog query.
-struct CatalogFilterState: Equatable, Encodable {
+nonisolated struct CatalogFilterState: Equatable, Encodable, Sendable {
     var categories = Set<String>()
     var versions = Set<String>()
     var difficulties = Set<String>()

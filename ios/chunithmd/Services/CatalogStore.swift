@@ -75,9 +75,19 @@ final class CatalogStore {
     var selectedCategories: Set<String> { get { filters.categories } set { filters.categories = newValue } }
     var selectedVersions: Set<String> { get { filters.versions } set { filters.versions = newValue } }
     var selectedDifficulties: Set<String> { get { filters.difficulties } set { filters.difficulties = newValue } }
-    var server = "jp" { didSet { if oldValue != server { updateAllSongs(); updateResults() } } }
+    @ObservationIgnored private var applyingProfileContext = false
+    var server = "jp" {
+        didSet {
+            if !applyingProfileContext, oldValue != server {
+                updateAllSongs()
+                updateResults()
+            }
+        }
+    }
     var aliases: [String: [String]] = [:] { didSet { updateResults() } }
-    var favorites: [String] = [] { didSet { updateResults() } }
+    var favorites: [String] = [] {
+        didSet { if !applyingProfileContext, oldValue != favorites { updateResults() } }
+    }
     var favoritesOnly: Bool { get { filters.favoritesOnly } set { filters.favoritesOnly = newValue } }
     var hideDeleted: Bool { get { filters.hideDeleted } set { filters.hideDeleted = newValue } }
     var minLevel: Double { get { filters.minLevel } set { filters.minLevel = newValue } }
@@ -252,28 +262,34 @@ final class CatalogStore {
         updateResults()
     }
 
+    var profileQuery: CatalogProfileQuery {
+        CatalogProfileQuery(
+            search: search, sort: sort, ascending: ascending, filters: filters,
+            server: server, favorites: favorites, aliases: aliases
+        )
+    }
+
+    func applyProfileContext(server: String, favorites: [String], update: CatalogProfileQuery.Update) {
+        applyingProfileContext = true
+        defer { applyingProfileContext = false }
+        if self.server != server { self.server = server }
+        if self.favorites != favorites { self.favorites = favorites }
+        if let allSongs = update.allSongs { self.allSongs = allSongs }
+        if let results = update.results { songs = results }
+        if let errorMessage = update.errorMessage { self.errorMessage = errorMessage }
+    }
+
     private func updateAllSongs() {
         guard let bundle else { return }
-        let json = NativeCatalogQuery.shared.songs(bundle: bundle, server: server)
-        allSongs = (try? JSONDecoder().decode([CatalogSongViewData].self, from: Data(json.utf8))) ?? []
+        allSongs = profileQuery.allSongs(bundle: bundle, server: server)
     }
 
     private func updateResults() {
         guard let bundle else { songs = []; return }
-        let request: [String: Any] = [
-            "search": search, "sort": sort, "ascending": ascending,
-            "categories": selectedCategories.sorted(), "versions": selectedVersions.sorted(),
-            "difficulties": selectedDifficulties.sorted(),
-            "playableOnly": playableOnly, "hideDeleted": hideDeleted,
-            "favoritesOnly": favoritesOnly, "favorites": favorites,
-            "minLevel": minLevel, "maxLevel": maxLevel, "server": server
-        ]
         do {
-            let requestData = try JSONSerialization.data(withJSONObject: request)
-            let aliasesData = try JSONEncoder().encode(aliases)
-            let json = try NativeCatalogQuery.shared.search(bundle: bundle,
-                requestJson: String(decoding: requestData, as: UTF8.self), aliasesJson: String(decoding: aliasesData, as: UTF8.self))
-            songs = try JSONDecoder().decode([CatalogSongViewData].self, from: Data(json.utf8))
-        } catch { errorMessage = error.localizedDescription }
+            songs = try profileQuery.results(bundle: bundle, server: server, favorites: favorites)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }

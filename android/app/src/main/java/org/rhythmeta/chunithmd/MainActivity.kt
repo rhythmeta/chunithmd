@@ -79,6 +79,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -167,7 +169,7 @@ import org.rhythmeta.chunithmd.shared.OverPowerReport
 import org.rhythmeta.chunithmd.ui.overpower.OverPowerHomeCard
 import org.rhythmeta.chunithmd.ui.overpower.OverPowerLevelScreen
 import org.rhythmeta.chunithmd.ui.overpower.OverPowerScreen
-import org.rhythmeta.chunithmd.ui.profile.CurrentProfileCard
+import org.rhythmeta.chunithmd.ui.profile.HomeProfileSwitcherHost
 import org.rhythmeta.chunithmd.ui.profile.ProfileEditorSheet
 import org.rhythmeta.chunithmd.ui.profile.ProfileScreen
 import org.rhythmeta.chunithmd.ui.random.RandomSongHomeCard
@@ -1258,86 +1260,95 @@ private fun CatalogApp(
             }
             AppFrame(page, topBarScrollBehavior) { padding, topBarScrollConnection ->
             when (page) {
-                0 -> LazyColumn(
-                    state = rememberTopBarLazyListState(),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(topBarScrollConnection),
-                    contentPadding = PaddingValues(
-                        top = padding.calculateTopPadding(),
-                        bottom = navigationBarBottomSpace,
-                    ),
-                ) {
-                    item {
-                        CurrentProfileCard(activeProfile, profileRating) { activeProfile?.let { quickEditProfile = it } }
-                    }
-                    item {
-                        BestTableHomeCard(
-                            bestCount = homeBestSummary?.best30?.size ?: bestTablePreferences.bestCount,
-                            newCount = homeBestSummary?.new20?.size ?: bestTablePreferences.newCount,
-                            onClick = { pushRoute(AppRoute.BestTable) },
-                        )
-                    }
-                    item {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp),
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
-                        ) {
-                            RandomSongHomeCard(
-                                modifier = Modifier.weight(1f),
-                                onClick = { pushRoute(AppRoute.RandomSong) },
-                            )
-                            RecommendationHomeCard(
-                                modifier = Modifier.weight(1f),
-                                onClick = { pushRoute(AppRoute.Recommendations) },
+                0 -> HomeProfileSwitcherHost(
+                    profile = activeProfile,
+                    rating = profileRating,
+                    repository = profileRepository,
+                    onEdit = { activeProfile?.let { quickEditProfile = it } },
+                ) { card, switcherVisible ->
+                    LazyColumn(
+                        state = rememberTopBarLazyListState(),
+                        userScrollEnabled = !switcherVisible,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .nestedScroll(topBarScrollConnection)
+                            .then(if (switcherVisible) Modifier.clearAndSetSemantics { hideFromAccessibility() } else Modifier),
+                        contentPadding = PaddingValues(
+                            top = padding.calculateTopPadding(),
+                            bottom = navigationBarBottomSpace,
+                        ),
+                    ) {
+                        item {
+                            Box(Modifier.padding(16.dp)) { card() }
+                        }
+                        item {
+                            BestTableHomeCard(
+                                bestCount = homeBestSummary?.best30?.size ?: bestTablePreferences.bestCount,
+                                newCount = homeBestSummary?.new20?.size ?: bestTablePreferences.newCount,
+                                onClick = { pushRoute(AppRoute.BestTable) },
                             )
                         }
-                    }
-                    item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
-                        ) {
-                            ScoreQueryHomeCard(
-                                modifier = Modifier.weight(1f),
-                                onClick = { pushRoute(AppRoute.ScoreQuery) },
-                            )
-                            ConstantTableHomeCard(
-                                modifier = Modifier.weight(1f).height(140.dp),
-                                onClick = { pushRoute(AppRoute.ConstantTable) },
-                            )
+                        item {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+                            ) {
+                                RandomSongHomeCard(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { pushRoute(AppRoute.RandomSong) },
+                                )
+                                RecommendationHomeCard(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { pushRoute(AppRoute.Recommendations) },
+                                )
+                            }
                         }
-                    }
-                    item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
-                        ) {
-                            OverPowerHomeCard(
-                                report = overPowerReport, modifier = Modifier.weight(1f),
-                                onClick = { pushRoute(AppRoute.OverPower) },
-                            )
-                            PlateProgressHomeCard(
-                                modifier = Modifier.weight(1f),
-                                onClick = { pushRoute(AppRoute.PlateProgress) },
-                            )
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+                            ) {
+                                ScoreQueryHomeCard(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { pushRoute(AppRoute.ScoreQuery) },
+                                )
+                                ConstantTableHomeCard(
+                                    modifier = Modifier.weight(1f).height(140.dp),
+                                    onClick = { pushRoute(AppRoute.ConstantTable) },
+                                )
+                            }
                         }
-                    }
-                    item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
-                        ) {
-                            CommunityAliasHomeCard(
-                                modifier = Modifier.weight(1f),
-                                onClick = { pushRoute(AppRoute.CommunityAliases) },
-                            )
-                            CollectionsHomeCard(
-                                modifier = Modifier.weight(1f),
-                                onClick = { pushRoute(AppRoute.Collections) },
-                            )
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+                            ) {
+                                OverPowerHomeCard(
+                                    report = overPowerReport, modifier = Modifier.weight(1f),
+                                    onClick = { pushRoute(AppRoute.OverPower) },
+                                )
+                                PlateProgressHomeCard(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { pushRoute(AppRoute.PlateProgress) },
+                                )
+                            }
+                        }
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+                            ) {
+                                CommunityAliasHomeCard(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { pushRoute(AppRoute.CommunityAliases) },
+                                )
+                                CollectionsHomeCard(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { pushRoute(AppRoute.Collections) },
+                                )
+                            }
                         }
                     }
                 }

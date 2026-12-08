@@ -55,9 +55,35 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
 
     @Throws(Exception::class)
     fun activateProfile(id: String) {
-        val state = read()
-        require(state.profiles.any { it.id == id })
-        write(state.copy(profiles = state.profiles.map { it.copy(active = it.id == id) }))
+        write(read().activatingProfile(id))
+    }
+
+    /** Prepares a replacement and its UI data from one version of the personal snapshot. */
+    @Throws(Exception::class)
+    fun prepareProfileSwitch(id: String, bundle: CatalogBundle?): PreparedProfileSwitch {
+        val bytes = requireNotNull(files.read("personal.pb.gz").bytes)
+        val state = BackupCodec.decode(bytes).activatingProfile(id)
+        val activeRecords = records(state)
+        val best = bundle?.let { buildBestTableEntries(it, activeRecords, server(state)) }.orEmpty()
+        val preferences = bestTablePreferences(state)
+        val rating = calculatePlayerRating(
+            best.map { RatingChartEntry(it.chartId, it.songId, it.rating, it.isNew) },
+            preferences.bestCount,
+            preferences.newCount,
+        ).displayedRating
+        return PreparedProfileSwitch(
+            encodedSnapshot = BackupCodec.encode(state),
+            snapshotJson = codec.encodeToString(state),
+            playRecords = playHistory(state),
+            chartProgress = chartProgressForRecords(activeRecords),
+            best = best,
+            rating = rating,
+        )
+    }
+
+    private fun BackupSnapshot.activatingProfile(id: String): BackupSnapshot {
+        require(profiles.any { it.id == id })
+        return copy(profiles = profiles.map { it.copy(active = it.id == id) })
     }
 
     @Throws(Exception::class)
@@ -349,9 +375,11 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
     }
 
     @Throws(Exception::class)
-    fun playHistory(): List<ScoreRecord> = read().let { state ->
+    fun playHistory(): List<ScoreRecord> = playHistory(read())
+
+    private fun playHistory(state: BackupSnapshot): List<ScoreRecord> {
         val profileId = state.profiles.firstOrNull { it.active }?.id
-        state.playRecords.filter { it.result.profileId == profileId }.map { it.toRecord() }
+        return state.playRecords.filter { it.result.profileId == profileId }.map { it.toRecord() }
     }
 
     fun chartHistory(records: List<ScoreRecord>, songId: String, sheetId: String, sort: ScoreHistorySort): List<ScoreRecord> =
@@ -365,8 +393,10 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
     fun randomSongs(songs: List<CatalogSong>, count: Int): List<CatalogSong> = RandomSongQuery.draw(songs, count)
 
     @Throws(Exception::class)
-    fun chartProgress(): Map<String, ChartProgress> = records(read()).groupBy { it.sheetKey }
-        .mapValues { (_, sheetRecords) -> chartProgress(sheetRecords.bestScore()?.score) }
+    fun chartProgress(): Map<String, ChartProgress> = chartProgressForRecords(records(read()))
+
+    private fun chartProgressForRecords(records: List<ScoreRecord>): Map<String, ChartProgress> =
+        records.groupBy { it.sheetKey }.mapValues { (_, sheetRecords) -> chartProgress(sheetRecords.bestScore()?.score) }
 
     private fun uuid(): String {
         val bytes = secureRandomBytes(16)
