@@ -12,20 +12,21 @@ name: Build chunithmd IPA
       - android/gradle.properties
       - scripts/build-number.sh
       - scripts/package-ipa.sh
+      - scripts/chunithmd-ios-ci-update.mjs
+      - scripts/chunithmd-ios-ci-update.test.mjs
       - .github/workflows/build-ipa.yml
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: chunithmd-ipa-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build-ipa:
     runs-on: macos-26
     timeout-minutes: 90
+    concurrency:
+      group: chunithmd-ipa-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -99,3 +100,45 @@ jobs:
             build/chunithmd.xcresult
           if-no-files-found: warn
           retention-days: 7
+
+  publish-ipa:
+    if: github.ref == 'refs/heads/main'
+    needs: build-ipa
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: publish-chunithmd-ipa-main
+      queue: max
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Test IPA publication
+        run: node --test scripts/chunithmd-ios-ci-update.test.mjs
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install publishing dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download archived IPA
+        uses: actions/download-artifact@v8
+        with:
+          name: chunithmd-ipa-unsigned-${{ github.sha }}
+          path: build
+
+      - name: Publish IPA and update manifest in R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Missing secret CLOUDFLARE_API_TOKEN}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing secret CLOUDFLARE_ACCOUNT_ID}"
+          node scripts/chunithmd-ios-ci-update.mjs
