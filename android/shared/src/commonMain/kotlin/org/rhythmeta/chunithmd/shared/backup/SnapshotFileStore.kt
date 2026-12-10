@@ -1,5 +1,6 @@
 package org.rhythmeta.chunithmd.shared.backup
 
+import org.rhythmeta.chunithmd.shared.PlateProgressSettingsBackup
 import org.rhythmeta.chunithmd.shared.localization.tr
 
 import kotlin.time.Clock
@@ -16,7 +17,15 @@ class SnapshotFileStore(private val files: SnapshotFiles, private val clientVers
         val stored = files.read("personal.pb.gz").bytes?.let { BackupCodec.decode(it) } ?: initial().also {
             files.write("personal.pb.gz", BackupCodec.encode(it))
         }
-        return stored.copy(createdAt=Clock.System.now().toEpochMilliseconds(), clientVersion=clientVersion)
+        val plateSettings = PlateProgressSettingsBackup.from(
+            stored.settings, PlateProgressSettingsBackup.IOS_DEFAULT_DIFFICULTY,
+        )
+        return stored.copy(
+            createdAt = Clock.System.now().toEpochMilliseconds(),
+            clientVersion = clientVersion,
+            settings = stored.settings.filterNot(PlateProgressSettingsBackup::isPlateSetting) +
+                PlateProgressSettingsBackup.settingsOf(plateSettings),
+        )
     }
     override suspend fun replaceSnapshot(snapshot: BackupSnapshot) { files.write("personal.pb.gz", BackupCodec.encode(snapshot)) }
     override suspend fun readRollback() = files.read("restore-pending.pb.gz").bytes

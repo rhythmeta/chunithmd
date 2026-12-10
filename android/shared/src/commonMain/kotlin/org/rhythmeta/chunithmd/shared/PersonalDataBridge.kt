@@ -375,6 +375,17 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
     }
 
     @Throws(Exception::class)
+    fun plateProgressPreferences(): PlateProgressPreferences =
+        PlateProgressSettingsBackup.from(read().settings, PlateProgressSettingsBackup.IOS_DEFAULT_DIFFICULTY)
+
+    @Throws(Exception::class)
+    fun setPlateProgressPreferences(preferences: PlateProgressPreferences) {
+        val state = read()
+        val settings = state.settings.filterNot(PlateProgressSettingsBackup::isPlateSetting)
+        write(state.copy(settings = settings + PlateProgressSettingsBackup.settingsOf(preferences)))
+    }
+
+    @Throws(Exception::class)
     fun playHistory(): List<ScoreRecord> = playHistory(read())
 
     private fun playHistory(state: BackupSnapshot): List<ScoreRecord> {

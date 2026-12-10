@@ -5,10 +5,10 @@ struct PlateProgressView: View {
     @Environment(CatalogStore.self) private var catalog
     @Environment(PersonalStore.self) private var personal
     @State private var response: PlateProgressResponse?
-    @State private var version = ""
-    @State private var kind = "Spirit"
-    @State private var difficulty = "master"
-    @State private var remaining = false
+    @State private var preferences: PlateProgressPreferences?
+
+    private var difficulty: String { preferences?.difficulty ?? "" }
+    private var remaining: Bool { preferences?.remainingOnly ?? false }
 
     var body: some View {
         ScrollView {
@@ -36,7 +36,11 @@ struct PlateProgressView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Toggle(tr("只看未完成"), isOn: $remaining)
+                    Toggle(tr("只看未完成"), isOn: Binding(
+                        get: { remaining },
+                        set: { savePreferences(remainingOnly: $0) }
+                    ))
+                    .disabled(preferences == nil)
                 } label: {
                     Label(tr("筛选"),
                           systemImage: remaining ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
@@ -46,19 +50,44 @@ struct PlateProgressView: View {
                 .accessibilityIdentifier("plate-filter")
             }
         }
-        .task(id: "\(personal.revision):\(catalog.allSongs.count):\(version):\(kind)") {
-            guard let bundle = catalog.bundle else { return }
+        .task(id: personal.revision) {
+            do { preferences = try personal.bridge.plateProgressPreferences() }
+            catch { personal.error = error.localizedDescription }
+        }
+        .task(id: "\(personal.revision):\(catalog.allSongs.count):\(preferences?.selectedVersion ?? ""):\(preferences?.plateType.name ?? "")") {
+            guard let bundle = catalog.bundle, let preferences else { return }
             do {
-                response = try personal.bridge.plate(bundle: bundle, version: version.isEmpty ? nil : version, kind: kind)
-                if version.isEmpty { version = response?.selectedGroup?.version ?? "" }
+                response = try personal.bridge.plate(
+                    bundle: bundle, version: preferences.selectedVersion, kind: preferences.plateType.name
+                )
             } catch { personal.error = error.localizedDescription }
         }
+    }
+
+    private func savePreferences(
+        version: String? = nil, plateType: PlateType? = nil, difficulty: String? = nil, remainingOnly: Bool? = nil
+    ) {
+        guard let preferences else { return }
+        let selectedDifficulty = difficulty ?? preferences.difficulty
+        let updated = PlateProgressPreferences(
+            selectedVersion: version ?? preferences.selectedVersion,
+            plateType: plateType ?? preferences.plateType,
+            difficulty: selectedDifficulty.flatMap { $0.isEmpty ? nil : $0 },
+            remainingOnly: remainingOnly ?? preferences.remainingOnly
+        )
+        do {
+            try personal.bridge.setPlateProgressPreferences(preferences: updated)
+            self.preferences = updated
+        } catch { personal.error = error.localizedDescription }
     }
 
     private func menus(_ response: PlateProgressResponse) -> some View {
         HStack(spacing: 10) {
             Menu {
-                Picker(tr("版本"), selection: $version) {
+                Picker(tr("版本"), selection: Binding(
+                    get: { response.selectedGroup?.version ?? "" },
+                    set: { savePreferences(version: $0) }
+                )) {
                     ForEach(response.groups, id: \.version) { Text($0.name).tag($0.version) }
                 }
             } label: {
@@ -66,7 +95,10 @@ struct PlateProgressView: View {
             }
             .accessibilityIdentifier("plate-version")
             Menu {
-                Picker(tr("展示难度"), selection: $difficulty) {
+                Picker(tr("展示难度"), selection: Binding(
+                    get: { difficulty },
+                    set: { savePreferences(difficulty: $0) }
+                )) {
                     Text(tr("全部难度")).tag("")
                     ForEach(PlateProgressCalculator.shared.difficulties, id: \.self) { Text($0.uppercased()).tag($0) }
                 }
@@ -75,9 +107,12 @@ struct PlateProgressView: View {
             }
             .accessibilityIdentifier("plate-difficulty")
             Menu {
-                Picker(tr("牌子类型"), selection: $kind) {
+                Picker(tr("牌子类型"), selection: Binding(
+                    get: { preferences?.plateType ?? .spirit },
+                    set: { savePreferences(plateType: $0) }
+                )) {
                     ForEach(PlateType.entries, id: \.name) { plate in
-                        Text("\(plate.title) · \(tr(plate.requirement))").tag(plate.name)
+                        Text("\(plate.title) · \(tr(plate.requirement))").tag(plate)
                     }
                 }
             } label: {

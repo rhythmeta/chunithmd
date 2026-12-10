@@ -10,16 +10,10 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.rhythmeta.chunithmd.shared.PlateProgressCalculator
+import org.rhythmeta.chunithmd.shared.PlateProgressPreferences
 import org.rhythmeta.chunithmd.shared.PlateType
 
 internal val Context.plateProgressDataStore by preferencesDataStore(name = "plate_progress_preferences")
-
-data class PlateProgressPreferences(
-    val selectedVersion: String? = null,
-    val plateType: PlateType = PlateType.Spirit,
-    val difficulty: String? = null,
-    val remainingOnly: Boolean = false,
-)
 
 class PlateProgressPreferencesRepository internal constructor(private val dataStore: DataStore<Preferences>) {
     constructor(context: Context) : this(context.applicationContext.plateProgressDataStore)
@@ -50,6 +44,16 @@ class PlateProgressPreferencesRepository internal constructor(private val dataSt
 
     suspend fun setRemainingOnly(remainingOnly: Boolean) {
         dataStore.edit { it[RemainingOnlyKey] = remainingOnly }
+    }
+
+    suspend fun replace(preferences: PlateProgressPreferences) {
+        dataStore.edit { values ->
+            values.clear()
+            preferences.selectedVersion?.let { values[VersionKey] = it }
+            values[PlateTypeKey] = preferences.plateType.name
+            preferences.difficulty?.let { values[DifficultyKey] = it }
+            values[RemainingOnlyKey] = preferences.remainingOnly
+        }
     }
 
     private companion object {

@@ -18,8 +18,9 @@ import org.rhythmeta.chunithmd.ui.catalog.*
 import org.rhythmeta.chunithmd.ui.theme.themePreferencesDataStore
 import org.rhythmeta.chunithmd.ui.best.bestTablePreferencesDataStore
 import org.rhythmeta.chunithmd.ui.constanttable.ConstantTablePreferencesRepository
-import org.rhythmeta.chunithmd.ui.plate.plateProgressDataStore
+import org.rhythmeta.chunithmd.ui.plate.PlateProgressPreferencesRepository
 import org.rhythmeta.chunithmd.shared.ConstantTableSettingsBackup
+import org.rhythmeta.chunithmd.shared.PlateProgressSettingsBackup
 import org.rhythmeta.chunithmd.shared.ScoreQuerySettingsBackup
 import org.rhythmeta.chunithmd.ui.scorequery.ScoreQueryPreferencesRepository
 import org.rhythmeta.chunithmd.shared.backup.*
@@ -36,7 +37,8 @@ class AndroidSnapshotStore(
     private val rollback = AtomicFile(File(directory, "restore-pending.pb.gz"))
     private val retained = AtomicFile(File(directory, "retained.pb.gz"))
     private val stores = mapOf("theme" to context.themePreferencesDataStore, "catalog" to context.catalogPreferencesDataStore,
-        "best" to context.bestTablePreferencesDataStore, "plate" to context.plateProgressDataStore)
+        "best" to context.bestTablePreferencesDataStore)
+    private val platePreferences = PlateProgressPreferencesRepository(context)
     private val scoreQueryPreferences = ScoreQueryPreferencesRepository(context)
     private val constantTablePreferences = ConstantTablePreferencesRepository(context)
     private val prefix = "android.chunithmd."
@@ -61,6 +63,7 @@ class AndroidSnapshotStore(
             } }, favoriteSongIds=favorites.favoriteSongIds.first().sorted(),
             settings=stores.flatMap { (name, store) -> store.data.first().asMap().map { (key,value) -> setting("$prefix$name.${key.name}", value) } } +
                 constantTableSettings +
+                PlateProgressSettingsBackup.settingsOf(platePreferences.preferences.first()) +
                 ScoreQuerySettingsBackup.settingsOf(scoreQueryPreferences.settings.first()) +
                 retainedSnapshot?.settings.orEmpty().filterNot { it.key.startsWith(prefix) || it.key in ConstantTableSettingsBackup.keys || it.key in ScoreQuerySettingsBackup.keys })
             .withScoresForExistingProfiles()
@@ -89,6 +92,7 @@ class AndroidSnapshotStore(
         }
         scoreQueryPreferences.replace(ScoreQuerySettingsBackup.from(snapshot.settings))
         constantTablePreferences.replace(ConstantTableSettingsBackup.from(snapshot.settings))
+        platePreferences.replace(PlateProgressSettingsBackup.from(snapshot.settings))
         atomicWrite(retained, BackupCodec.encode(snapshot))
     }
     override suspend fun readRollback(): ByteArray? = withContext(Dispatchers.IO) { if(rollback.baseFile.exists()) rollback.readFully() else null }

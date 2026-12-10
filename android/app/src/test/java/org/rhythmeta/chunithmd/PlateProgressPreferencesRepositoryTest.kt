@@ -14,7 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.rhythmeta.chunithmd.shared.PlateType
-import org.rhythmeta.chunithmd.ui.plate.PlateProgressPreferences
+import org.rhythmeta.chunithmd.shared.PlateProgressPreferences
 import org.rhythmeta.chunithmd.ui.plate.PlateProgressPreferencesRepository
 
 class PlateProgressPreferencesRepositoryTest {
