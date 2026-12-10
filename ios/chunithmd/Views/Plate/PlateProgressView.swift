@@ -9,7 +9,6 @@ struct PlateProgressView: View {
     @State private var kind = "Spirit"
     @State private var difficulty = "master"
     @State private var remaining = false
-    @State private var showingFilters = false
 
     var body: some View {
         ScrollView {
@@ -36,18 +35,15 @@ struct PlateProgressView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(tr("筛选"),
-                       systemImage: remaining ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle") {
-                    showingFilters = true
+                Menu {
+                    Toggle(tr("只看未完成"), isOn: $remaining)
+                } label: {
+                    Label(tr("筛选"),
+                          systemImage: remaining ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                        .labelStyle(.iconOnly)
                 }
-                .labelStyle(.iconOnly)
                 .tint(.primary)
                 .accessibilityIdentifier("plate-filter")
-            }
-        }
-        .sheet(isPresented: $showingFilters) {
-            FilterFormSheet(title: tr("筛选")) {
-                Toggle(tr("只看未完成"), isOn: $remaining)
             }
         }
         .task(id: "\(personal.revision):\(catalog.allSongs.count):\(version):\(kind)") {
