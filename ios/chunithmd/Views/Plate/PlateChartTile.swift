@@ -31,7 +31,7 @@ struct PlateChartTile: View {
                 }
                 .overlay {
                     if let label = entry.achievementLabel {
-                        GridScoreBadge(labels: [.init(id: 0, text: label, tint: plateAchievementColor(label))],
+                        GridScoreBadge(labels: [.init(id: 0, text: tr(label), tint: plateAchievementColor(label))],
                                        compact: true, cornerRadius: 12)
                     }
                 }
@@ -43,6 +43,6 @@ struct PlateChartTile: View {
         .modifier(SongTransitionSource(id: identity))
         .accessibilityIdentifier("plate-tile-" + entry.sheetKey)
         .accessibilityLabel([song?.title ?? entry.song.title, entry.sheet.difficulty.uppercased()].joined(separator: ", "))
-        .accessibilityValue([entry.achieved ? tr("已完成") : tr("未完成"), entry.achievementLabel ?? ""].joined(separator: " "))
+        .accessibilityValue([entry.achieved ? tr("已完成") : tr("未完成"), entry.achievementLabel.map { tr($0) } ?? ""].joined(separator: " "))
     }
 }

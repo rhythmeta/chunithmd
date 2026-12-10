@@ -4,12 +4,14 @@ enum class PlateType(val title: String, val requirement: String) {
     Spirit("Spirit", "RANK S"),
     Tribute("Tribute", "RANK SSS"),
     Legend("Legend", "AJ"),
+    Forever("Forever", "金 FC 或以上"),
     ;
 
     fun isAchieved(record: ScoreRecord): Boolean = when (this) {
         Spirit -> record.score >= 975_000
         Tribute -> record.score >= 1_007_500
         Legend -> displayFullCombo(record.fullCombo) in setOf("AJ", "AJC")
+        Forever -> FullChainType.fromStatus(record.fullChain) != null
     }
 }
 
@@ -86,7 +88,10 @@ object PlateProgressCalculator {
         }
         val names = songs.mapNotNull { it.version }.distinct()
         val orderedVersions = (bundle.catalog.versions.map { it.version } + names).distinct()
-        val groups = orderedVersions.filter { candidate -> names.any { it.equals(candidate, true) } }
+        val unreleasedVersion = if (plateType == PlateType.Forever) unreleasedForeverVersion(bundle) else null
+        val groups = orderedVersions
+            .filter { candidate -> names.any { it.equals(candidate, true) } }
+            .filterNot { versionName(it) == unreleasedVersion }
             .distinctBy(::versionName)
             .map { VersionPlateGroup(it, versionName(it)) }
         val group = groups.firstOrNull { version != null && versionName(it.version) == versionName(version) }
@@ -105,6 +110,7 @@ object PlateProgressCalculator {
                             achievedRecords.isNotEmpty() -> "AJ"
                             else -> null
                         }
+                        PlateType.Forever -> achievedRecords.bestFullChain()?.displayName
                         else -> achievedRecords.maxOfOrNull { it.score }?.let(ChunithmScoreRules::rank)
                     }
                     val level = if (activeServer == ProfileServer.Cn) {
@@ -118,6 +124,18 @@ object PlateProgressCalculator {
                 { difficulties.indexOf(it.sheet.difficulty.lowercase()) }, { it.sheetKey }))
             .toList()
         return PlateProgressResponse(groups, group, plateType, charts)
+    }
+
+    private fun unreleasedForeverVersion(bundle: CatalogBundle): String {
+        // The current Japanese version gets its title at the next update. Older catalogs may omit Mate Plus.
+        val versions = bundle.catalog.versions.map { versionName(it.version) }
+        val latest = bundle.latestPlayableVersion(ProfileServer.Jp)?.let(::versionName)
+        val matePlusIndex = versions.indexOf("MATE PLUS")
+        return if (latest != null && matePlusIndex >= 0 && versions.indexOf(latest) >= matePlusIndex) {
+            latest
+        } else {
+            "MATE PLUS"
+        }
     }
 
     private fun eligible(song: CatalogSong, sheet: CatalogSheet, server: ProfileServer): Boolean =

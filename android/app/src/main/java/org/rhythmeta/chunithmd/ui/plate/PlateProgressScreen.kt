@@ -3,6 +3,7 @@ package org.rhythmeta.chunithmd.ui.plate
 import org.rhythmeta.chunithmd.ui.catalog.rememberSongCoverNavigation
 import org.rhythmeta.chunithmd.ui.components.GridScoreBadge
 import org.rhythmeta.chunithmd.ui.components.GridScoreBadgeLabel
+import org.rhythmeta.chunithmd.ui.components.chainStatusColor
 import org.rhythmeta.chunithmd.ui.catalog.SongCoverDecorations
 
 import org.rhythmeta.chunithmd.shared.localization.tr
@@ -133,7 +134,7 @@ fun PlateProgressScreen(
                 PlateMessage(tr("暂无牌子进度"), tr("当前服务器没有可用的 BASIC～MASTER 谱面。"))
             }
             else -> {
-                item("summary") { PlateSummary(loaded, difficulty) }
+                item("summary") { PlateSummary(loaded, difficulty.takeUnless { loaded.plateType == PlateType.Forever }) }
                 item("filters") {
                     Card(
                         modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp,
@@ -147,7 +148,7 @@ fun PlateProgressScreen(
                                 onSelectedIndexChange = { index -> scope.launch { preferencesRepository.setVersion(loaded.groups[index].version) } },
                             )
                             WindowDropdownPreference(
-                                title = tr("牌子类型"), items = PlateType.entries.map { "${it.title} · ${it.requirement}" },
+                                title = tr("牌子类型"), items = PlateType.entries.map { "${it.title} · ${tr(it.requirement)}" },
                                 selectedIndex = PlateType.entries.indexOf(plateType),
                                 onSelectedIndexChange = { index -> scope.launch { preferencesRepository.setPlateType(PlateType.entries[index]) } },
                             )
@@ -311,8 +312,9 @@ private fun PlateJacket(
                 )
             }
             chart.achievementLabel?.let { label ->
+                val color = if (plateType == PlateType.Forever) chainStatusColor(label) else achievementColor(label)
                 GridScoreBadge(
-                    labels = listOf(GridScoreBadgeLabel(label, achievementColor(label))),
+                    labels = listOf(GridScoreBadgeLabel(tr(label), color)),
                     compact = true,
                     cornerRadius = 9.dp,
                     modifier = Modifier.align(Alignment.BottomEnd),
@@ -344,6 +346,7 @@ private fun plateColor(type: PlateType): Color = when (type) {
     PlateType.Spirit -> Color(0xFF39A66B)
     PlateType.Tribute -> Color(0xFFD49A2B)
     PlateType.Legend -> Color(0xFFE45D7B)
+    PlateType.Forever -> Color(0xFFAA78CC)
 }
 
 private fun achievementColor(label: String): Color = when (label) {

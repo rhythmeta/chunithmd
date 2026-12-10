@@ -17,7 +17,11 @@ struct PlateProgressView: View {
                 if let response {
                     let scoped = response.forDifficulty(difficulty: difficulty.isEmpty ? nil : difficulty)
                     VStack(spacing: 16) {
-                        PlateSummaryCard(response: scoped, difficulty: difficulty)
+                        if response.plateType == .forever {
+                            PlateSummaryCard(response: response, difficulty: "")
+                        } else {
+                            PlateSummaryCard(response: scoped, difficulty: difficulty)
+                        }
                         menus(response)
                     }
                     sections(scoped)
@@ -79,7 +83,7 @@ struct PlateProgressView: View {
             Menu {
                 Picker(tr("牌子类型"), selection: $kind) {
                     ForEach(PlateType.entries, id: \.name) { plate in
-                        Text("\(plate.title) · \(plate.requirement)").tag(plate.name)
+                        Text("\(plate.title) · \(tr(plate.requirement))").tag(plate.name)
                     }
                 }
             } label: {
