@@ -71,19 +71,21 @@ enum ConstantTablePosterStyle {
 
     /// Muted distribution tone (the card badge uses the brighter gold below).
     static func chainBucketColor(_ label: String) -> CGColor {
-        if label == FullChainType.fullchain2.displayName {
-            return BestTablePosterPalette.color("b09155")
+        switch label {
+        case FullChainType.fullchain3.displayName: BestTablePosterPalette.color("aa78cc")
+        case FullChainType.fullchain2.displayName: BestTablePosterPalette.color("b09155")
+        default: BestTablePosterPalette.color("93a3b6")
         }
-        return BestTablePosterPalette.color("93a3b6")
     }
 
     /// `entry.fullChain` stores the canonical display name; compare it against the enum instead
     /// of hard-coding the localized label so the Swift source stays language-free.
     static func chainColor(_ label: String, dark: Bool) -> CGColor {
-        if label == FullChainType.fullchain2.displayName {
-            return BestTablePosterPalette.color(dark ? "e8a957" : "c6802e")
+        switch label {
+        case FullChainType.fullchain3.displayName: BestTablePosterPalette.color(dark ? "c99cf2" : "ad78d4")
+        case FullChainType.fullchain2.displayName: BestTablePosterPalette.color(dark ? "e8a957" : "c6802e")
+        default: BestTablePosterPalette.color("879fbd")
         }
-        return BestTablePosterPalette.color("879fbd")
     }
 
     static func difficultyColor(_ label: String) -> CGColor? {

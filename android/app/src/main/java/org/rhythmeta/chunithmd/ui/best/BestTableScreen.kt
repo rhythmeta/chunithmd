@@ -217,7 +217,7 @@ fun BestTableScreen(
     // Offer every status the game defines, strongest first, instead of only the ones present.
     val clears = remember { ClearType.entries.map(ClearType::wireValue) }
     val combos = remember { FullComboType.entries.map(FullComboType::wireValue) }
-    val chains = remember { listOf(FullChainType.FullChain2, FullChainType.FullChain).map(FullChainType::wireValue) }
+    val chains = remember { FullChainType.entries.asReversed().map(FullChainType::wireValue) }
     val filteredEntries = remember(
         loadedEntries,
         difficultyFilter,

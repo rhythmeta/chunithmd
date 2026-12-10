@@ -551,6 +551,7 @@ internal object ConstantTableImageExporter {
             }
             entry.fullChain?.takeIf { it.isNotBlank() }?.let { label ->
                 val color = when (label) {
+                    "彩 FC" -> if (darkTheme) 0xFFC99CF2.toInt() else 0xFFAD78D4.toInt()
                     "金 FC" -> if (darkTheme) 0xFFE8A957.toInt() else 0xFFC6802E.toInt()
                     else -> 0xFF879FBD.toInt()
                 }
@@ -800,6 +801,7 @@ internal object ConstantTableImageExporter {
     )
 
     private val CHAIN_COLORS = mapOf(
+        "彩 FC" to 0xFFAA78CC.toInt(),
         "金 FC" to 0xFFB09155.toInt(),
         "铂 FC" to 0xFF93A3B6.toInt(),
     )

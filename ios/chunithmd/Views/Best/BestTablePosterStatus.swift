@@ -32,6 +32,7 @@ enum BestTablePosterStatus {
     /// Outline colour of a FULL CHAIN pill; its label comes from the shared `FullChainType`.
     static func chainColor(_ wire: String?) -> CGColor? {
         switch normalized(wire) {
+        case "fullchain3": BestTablePosterPalette.color("aa78cc")
         case "fullchain2": BestTablePosterPalette.color("b09155")
         case "fullchain": BestTablePosterPalette.color("93a3b6")
         default: nil

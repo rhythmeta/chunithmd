@@ -1199,7 +1199,7 @@ private fun RecordStatusBadges(
 ) {
     val statuses = buildList {
         FullComboType.displayName(fullCombo)?.let { add(it to Color(0xFFFFB300)) }
-        FullChainType.displayName(fullChain)?.let { add(it to Color(0xFFB7C4D6)) }
+        FullChainType.displayName(fullChain)?.let { add(it to chainStatusColor(fullChain)) }
         if (showClear || isEmpty()) ClearType.displayName(clear)?.let { add(0, it to accentColor) }
     }
     Row(

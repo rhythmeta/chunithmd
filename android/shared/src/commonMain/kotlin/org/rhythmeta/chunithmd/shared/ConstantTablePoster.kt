@@ -130,7 +130,7 @@ private const val POSTER_FILTER_JOINER = " / "
 
 private val POSTER_COMBO_LABELS = listOf("AJC", "AJ", "FC")
 
-private val POSTER_CHAIN_LABELS = listOf("金 FC", "铂 FC")
+private val POSTER_CHAIN_LABELS = FullChainType.entries.asReversed().map(FullChainType::displayName)
 
 private val POSTER_DIFFICULTY_LABELS = listOf(
     "basic" to "BASIC",

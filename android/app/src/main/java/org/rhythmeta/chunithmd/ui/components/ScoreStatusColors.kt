@@ -23,7 +23,8 @@ internal fun comboStatusColor(value: String?): Color = when (FullComboType.fromW
     null -> Color(0xFF8E8E93)
 }
 
-internal fun chainStatusColor(value: String?): Color = when (FullChainType.fromWire(value)) {
+internal fun chainStatusColor(value: String?): Color = when (FullChainType.fromStatus(value)) {
+    FullChainType.FullChain3 -> Color(0xFFB47BE1)
     FullChainType.FullChain -> Color(0xFFB7C4D6)
     FullChainType.FullChain2 -> Color(0xFFD4A72C)
     null -> Color(0xFF8E8E93)

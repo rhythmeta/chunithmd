@@ -10,8 +10,11 @@ func scoreQueryComboColor(_ value: String?) -> Color {
 }
 
 func scoreQueryChainColor(_ value: String?) -> Color {
-    ScoreQueryCalculatorKt.displayFullChain(value: value) == FullChainType.fullchain2.displayName
-        ? argbColor(0xFFD5A62A) : argbColor(0xFF9EACBE)
+    switch ScoreQueryCalculatorKt.displayFullChain(value: value) {
+    case FullChainType.fullchain3.displayName: argbColor(0xFFB47BE1)
+    case FullChainType.fullchain2.displayName: argbColor(0xFFD5A62A)
+    default: argbColor(0xFF9EACBE)
+    }
 }
 
 func scoreQueryClearColor(_ value: String?) -> Color {

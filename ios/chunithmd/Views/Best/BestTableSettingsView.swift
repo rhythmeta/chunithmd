@@ -18,7 +18,7 @@ struct BestTableSettingsView: View {
 
     private let clearOptions = ["catastrophy", "absolute", "brave", "hard", "clear", "failed"]
     private let comboOptions = ["alljusticecritical", "alljustice", "fullcombo"]
-    private let chainOptions = ["fullchain2", "fullchain"]
+    private let chainOptions = FullChainType.entries.reversed().map(\.wireValue)
 
     var body: some View {
         FilterFormSheet(title: tr("Best 表设置"), reset: onReset) {
@@ -150,9 +150,8 @@ struct BestTableSettingsView: View {
         case "alljusticecritical": return "AJC"
         case "alljustice": return "AJ"
         case "fullcombo": return "FC"
-        case "fullchain": return tr("铂 FC")
-        case "fullchain2": return tr("金 FC")
         default:
+            if let chain = FullChainType.companion.fromWire(value: value) { return tr(chain.displayName) }
             if let name = ClearType.companion.displayName(value: value) { return tr(name) }
             return value
         }

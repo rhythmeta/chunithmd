@@ -58,8 +58,9 @@ data class ScoreQueryStats(
     val ajcCount: Int = 0,
     val platinumFullChainCount: Int = 0,
     val goldFullChainCount: Int = 0,
+    val rainbowFullChainCount: Int = 0,
 ) {
-    val fullChainCount: Int get() = platinumFullChainCount + goldFullChainCount
+    val fullChainCount: Int get() = rainbowFullChainCount + platinumFullChainCount + goldFullChainCount
 }
 
 data class ScoreQueryResponse(
@@ -159,11 +160,7 @@ fun displayFullCombo(value: String?): String? = when (normalizeStatus(value)) {
     else -> null
 }
 
-fun displayFullChain(value: String?): String? = when (normalizeStatus(value)) {
-    "fs", "fs+", "fullchain", "铂fullchain", "铂fc" -> FullChainType.FullChain.displayName
-    "fdx", "fdx+", "fullchain2", "fullchainplus2", "金fullchain", "金fc" -> FullChainType.FullChain2.displayName
-    else -> null
-}
+fun displayFullChain(value: String?): String? = FullChainType.fromStatus(value)?.displayName
 
 private fun canonicalFullCombo(value: String?): String? = when (displayFullCombo(value)) {
     "FC" -> "fc"
@@ -172,10 +169,11 @@ private fun canonicalFullCombo(value: String?): String? = when (displayFullCombo
     else -> null
 }
 
-private fun canonicalFullChain(value: String?): String? = when (displayFullChain(value)) {
-    "铂 FC" -> "fs"
-    "金 FC" -> "fdx"
-    else -> null
+private fun canonicalFullChain(value: String?): String? = when (FullChainType.fromStatus(value)) {
+    FullChainType.FullChain3 -> FullChainType.FullChain3.wireValue
+    FullChainType.FullChain -> "fs"
+    FullChainType.FullChain2 -> "fdx"
+    null -> null
 }
 
 private fun calculateScoreQueryStats(entries: List<ScoreQueryEntry>): ScoreQueryStats = ScoreQueryStats(
@@ -186,11 +184,12 @@ private fun calculateScoreQueryStats(entries: List<ScoreQueryEntry>): ScoreQuery
     fcCount = entries.count { displayFullCombo(it.fullCombo) == "FC" },
     ajCount = entries.count { displayFullCombo(it.fullCombo) == "AJ" },
     ajcCount = entries.count { displayFullCombo(it.fullCombo) == "AJC" },
-    platinumFullChainCount = entries.count { displayFullChain(it.fullChain) == "铂 FC" },
-    goldFullChainCount = entries.count { displayFullChain(it.fullChain) == "金 FC" },
+    platinumFullChainCount = entries.count { FullChainType.fromStatus(it.fullChain) == FullChainType.FullChain },
+    goldFullChainCount = entries.count { FullChainType.fromStatus(it.fullChain) == FullChainType.FullChain2 },
+    rainbowFullChainCount = entries.count { FullChainType.fromStatus(it.fullChain) == FullChainType.FullChain3 },
 )
 
-private fun normalizeStatus(value: String?): String = value.orEmpty()
+internal fun normalizeStatus(value: String?): String = value.orEmpty()
     .trim()
     .lowercase()
     .replace(" ", "")

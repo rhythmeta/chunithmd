@@ -4,6 +4,8 @@ import org.rhythmeta.chunithmd.ui.catalog.rememberSongCoverNavigation
 import org.rhythmeta.chunithmd.ui.catalog.SongCoverDecorations
 
 import org.rhythmeta.chunithmd.shared.localization.tr
+import org.rhythmeta.chunithmd.shared.FullChainType
+import org.rhythmeta.chunithmd.ui.components.chainStatusColor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -542,7 +544,7 @@ fun ScoreQueryHomeCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
 private fun Set<String>.toggle(value: String): Set<String> = if (value in this) this - value else this + value
 private val RankOptions = listOf("SSS+", "SSS", "SS+", "SS", "S+", "S", "AAA", "AA", "A", "BBB", "BB", "B", "C", "D")
 private val ComboOptions = listOf("FC", "AJ", "AJC")
-private val ChainOptions = listOf("铂 FC", "金 FC")
+private val ChainOptions = FullChainType.entries.map(FullChainType::displayName)
 private val ClearOptions = ClearType.entries.map(ClearType::displayName)
 
 @Composable internal fun rankColor(value: String): Color = when (value) {
@@ -559,4 +561,4 @@ private val ClearOptions = ClearType.entries.map(ClearType::displayName)
     "AJ" -> Color(0xFFF0A64A)
     else -> Color(0xFF56A6D9)
 }
-@Composable internal fun chainColor(value: String): Color = if (value.startsWith("金")) Color(0xFFD5A62A) else Color(0xFF9EACBE)
+@Composable internal fun chainColor(value: String): Color = chainStatusColor(value)

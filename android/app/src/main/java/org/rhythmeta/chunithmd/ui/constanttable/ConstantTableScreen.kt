@@ -5,6 +5,7 @@ import org.rhythmeta.chunithmd.ui.catalog.SongCoverDecorations
 import org.rhythmeta.chunithmd.ui.components.GridScoreBadge
 import org.rhythmeta.chunithmd.ui.components.GridScoreBadgeCorner
 import org.rhythmeta.chunithmd.ui.components.GridScoreBadgeLabel
+import org.rhythmeta.chunithmd.ui.components.chainStatusColor
 
 import org.rhythmeta.chunithmd.shared.localization.tr
 
@@ -436,7 +437,7 @@ private fun ConstantTableSettingsCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(tr("显示成绩徽标"), style = MiuixTheme.textStyles.body1)
-                    Text(tr("在曲绘上显示 Rank、FC/AJ/AJC 和金 FC/铂 FC"), style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text(tr("在曲绘上显示 Rank、FC/AJ/AJC 和 FULL CHAIN"), style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                 }
                 Switch(checked = includeScores, onCheckedChange = onIncludeScoresChange)
             }
@@ -627,7 +628,7 @@ private fun ConstantTableJacket(
                 }
                 entry.fullChain?.let {
                     GridScoreBadge(
-                        labels = listOf(GridScoreBadgeLabel(tr(it), chainColor(it))),
+                        labels = listOf(GridScoreBadgeLabel(tr(it), chainStatusColor(it))),
                         compact = true,
                         cornerRadius = 9.dp,
                         corner = GridScoreBadgeCorner.TopEnd,
@@ -748,8 +749,6 @@ private fun comboColor(value: String): Color = when (value) {
     "AJ" -> Color(0xFFF0A64A)
     else -> Color(0xFF56A6D9)
 }
-
-private fun chainColor(value: String): Color = if (value.startsWith("金")) Color(0xFFD5A62A) else Color(0xFF9EACBE)
 
 private fun constantLevelColor(label: String, index: Int): Color = when (((label.toDoubleOrNull() ?: 0.0) * 10).toInt() % 10) {
     0, 5 -> Color(0xFFD34A63)

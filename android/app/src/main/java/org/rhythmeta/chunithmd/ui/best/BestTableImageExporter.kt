@@ -876,6 +876,7 @@ internal object BestTableImageExporter {
         }
 
         private fun chainTone(type: FullChainType): Pair<Int, Int> = when (type) {
+            FullChainType.FullChain3 -> 0xFFAA78CC.toInt() to 0xFFB98AD7.toInt()
             FullChainType.FullChain -> 0xFF93A3B6.toInt() to 0xFFA3B2C4.toInt()
             FullChainType.FullChain2 -> 0xFFB09155.toInt() to 0xFFBDA569.toInt()
         }

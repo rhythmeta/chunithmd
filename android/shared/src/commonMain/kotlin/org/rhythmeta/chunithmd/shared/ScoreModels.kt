@@ -41,13 +41,20 @@ enum class FullChainType(
     val wireValue: String,
     val displayName: String,
 ) {
+    FullChain3("fullchain3", "彩 FC"),
     FullChain("fullchain", "铂 FC"),
     FullChain2("fullchain2", "金 FC"),
     ;
 
     companion object {
         fun fromWire(value: String?): FullChainType? = entries.firstOrNull { it.wireValue.equals(value, true) }
-        fun displayName(value: String?): String? = displayFullChain(value)
+        fun fromStatus(value: String?): FullChainType? = when (normalizeStatus(value)) {
+            "fullchain3", "彩fullchain", "彩fc", "虹fullchain", "虹fc" -> FullChain3
+            "fs", "fs+", "fullchain", "铂fullchain", "铂fc" -> FullChain
+            "fdx", "fdx+", "fullchain2", "fullchainplus2", "金fullchain", "金fc" -> FullChain2
+            else -> null
+        }
+        fun displayName(value: String?): String? = fromStatus(value)?.displayName
             ?: value?.trim()?.takeIf(String::isNotEmpty)?.uppercase()
     }
 }
@@ -96,16 +103,14 @@ data class BestScoreSummary(
 fun Iterable<ScoreRecord>.bestScoreSummary(): BestScoreSummary? {
     val records = toList()
     val highestScore = records.bestScore() ?: return null
-    // Enum order is strongest first: CATASTROPHY -> FAILED, AJC -> FC, platinum -> gold.
+    // Enum order is strongest first: CATASTROPHY -> FAILED, AJC -> FC, rainbow -> gold.
     val clear = ClearType.entries.firstOrNull { status ->
         records.any { it.clear?.trim().equals(status.wireValue, ignoreCase = true) }
     }
     val combo = FullComboType.entries.firstOrNull { status ->
         records.any { displayFullCombo(it.fullCombo) == status.displayName }
     }
-    val chain = FullChainType.entries.firstOrNull { status ->
-        records.any { displayFullChain(it.fullChain) == status.displayName }
-    }
+    val chain = records.bestFullChain()
     return BestScoreSummary(
         score = highestScore.score,
         clear = clear?.wireValue ?: highestScore.clear?.takeIf(String::isNotBlank),
@@ -113,6 +118,10 @@ fun Iterable<ScoreRecord>.bestScoreSummary(): BestScoreSummary? {
         fullChain = chain?.wireValue ?: highestScore.fullChain,
     )
 }
+
+internal fun Iterable<ScoreRecord>.bestFullChain(): FullChainType? = asSequence()
+    .mapNotNull { FullChainType.fromStatus(it.fullChain) }
+    .minByOrNull { it.ordinal }
 
 fun Iterable<ScoreRecord>.sortForHistory(sort: ScoreHistorySort): List<ScoreRecord> = when (sort) {
     ScoreHistorySort.Time -> sortedByDescending(ScoreRecord::playedAt)
