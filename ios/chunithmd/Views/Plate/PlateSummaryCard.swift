@@ -26,7 +26,7 @@ struct PlateSummaryCard: View {
                 metric(tr("总谱面"), response.totalCount, tint: .secondary)
             }
         }
-        .padding(16).background(.ultraThinMaterial, in: .rect(cornerRadius: 20))
+        .padding(16).background(AppTheme.surface, in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .contain).accessibilityIdentifier("plate-summary")
     }
 

@@ -18,6 +18,6 @@ struct PlateMenuLabel: View {
             }
         }
         .padding(12).frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
-        .background(.ultraThinMaterial, in: .rect(cornerRadius: 16))
+        .background(AppTheme.surface, in: .rect(cornerRadius: 16))
     }
 }

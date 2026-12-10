@@ -48,11 +48,6 @@ struct PlateProgressView: View {
         .sheet(isPresented: $showingFilters) {
             FilterFormSheet(title: tr("筛选")) {
                 Toggle(tr("只看未完成"), isOn: $remaining)
-                Picker(tr("展示难度"), selection: $difficulty) {
-                    Text(tr("全部难度")).tag("")
-                    ForEach(PlateProgressCalculator.shared.difficulties, id: \.self) { Text($0.uppercased()).tag($0) }
-                }
-                .pickerStyle(.inline)
             }
         }
         .task(id: "\(personal.revision):\(catalog.allSongs.count):\(version):\(kind)") {
@@ -74,8 +69,11 @@ struct PlateProgressView: View {
                 PlateMenuLabel(title: tr("版本"), selection: response.selectedGroup?.name ?? "—", systemImage: "square.stack.3d.up.fill")
             }
             .accessibilityIdentifier("plate-version")
-            Button {
-                showingFilters = true
+            Menu {
+                Picker(tr("展示难度"), selection: $difficulty) {
+                    Text(tr("全部难度")).tag("")
+                    ForEach(PlateProgressCalculator.shared.difficulties, id: \.self) { Text($0.uppercased()).tag($0) }
+                }
             } label: {
                 PlateMenuLabel(title: tr("难度"), selection: difficulty.isEmpty ? tr("全部难度") : difficulty.uppercased(), systemImage: "dial.medium.fill")
             }
