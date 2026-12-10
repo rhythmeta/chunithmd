@@ -261,8 +261,9 @@ fun SongDetailScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val snackbarScope = rememberCoroutineScope()
-    val scoreRecords by scoreRepository.observeSongRecords(song.songId).collectAsState(initial = emptyList())
-    val recordsBySheet = remember(scoreRecords) { scoreRecords.groupBy(ScoreRecord::sheetKey) }
+    val songRecords = remember(scoreRepository, song.songId) { scoreRepository.observeSongRecords(song.songId) }
+    val scoreRecords by songRecords.collectAsState(initial = null)
+    val recordsBySheet = remember(scoreRecords) { scoreRecords.orEmpty().groupBy(ScoreRecord::sheetKey) }
     var scoreEntrySheetKey by rememberSaveable(song.songId) { mutableStateOf<String?>(null) }
     var collectionSheetKey by rememberSaveable(song.songId) { mutableStateOf<String?>(null) }
     var recordToDelete by remember { mutableStateOf<ScoreRecord?>(null) }
@@ -421,11 +422,16 @@ fun SongDetailScreen(
     val entrySheet = scoreEntrySheetKey?.let { key ->
         displaySheets.firstOrNull { song.sheetKey(it) == key }
     }
+    val entryBest = entrySheet?.let { recordsBySheet[song.sheetKey(it)].orEmpty().bestScoreSummary() }
     ScoreEntrySheet(
-        visible = entrySheet != null,
+        visible = entrySheet != null && scoreRecords != null,
         song = song,
         sheet = entrySheet,
-        bestRecord = entrySheet?.let { sheet -> recordsBySheet[song.sheetKey(sheet)].orEmpty().bestScoreSummary() },
+        bestRecord = entryBest,
+        initialScore = entryBest?.score,
+        initialClear = ClearType.fromWire(entryBest?.clear) ?: ClearType.Clear,
+        initialFullCombo = FullComboType.fromWire(entryBest?.fullCombo),
+        initialFullChain = FullChainType.fromWire(entryBest?.fullChain),
         saving = scoreEntrySaving,
         onDismiss = { if (!scoreEntrySaving) scoreEntrySheetKey = null },
         onSave = { score, clear, fullCombo, fullChain ->
