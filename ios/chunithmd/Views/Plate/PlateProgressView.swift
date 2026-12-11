@@ -82,17 +82,19 @@ struct PlateProgressView: View {
     }
 
     private func menus(_ response: PlateProgressResponse) -> some View {
-        HStack(spacing: 10) {
+        let rankedGroups = response.rankedGroups(difficulty: difficulty.isEmpty ? nil : difficulty)
+        return HStack(spacing: 10) {
             Menu {
                 Picker(tr("版本"), selection: Binding(
                     get: { response.selectedGroup?.version ?? "" },
                     set: { savePreferences(version: $0) }
                 )) {
-                    ForEach(response.groups, id: \.version) { Text($0.name).tag($0.version) }
+                    ForEach(rankedGroups, id: \.version) { Text($0.name).tag($0.version) }
                 }
             } label: {
                 PlateMenuLabel(title: tr("版本"), selection: response.selectedGroup?.name ?? "—", systemImage: "square.stack.3d.up.fill")
             }
+            .menuOrder(.fixed)
             .accessibilityIdentifier("plate-version")
             Menu {
                 Picker(tr("展示难度"), selection: Binding(

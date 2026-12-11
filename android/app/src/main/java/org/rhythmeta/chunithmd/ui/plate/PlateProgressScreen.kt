@@ -114,6 +114,7 @@ fun PlateProgressScreen(
     val sections = remember(loaded, difficulty, remainingOnly) {
         loaded?.sections(difficulty, remainingOnly).orEmpty()
     }
+    val rankedGroups = remember(loaded, difficulty) { loaded?.rankedGroups(difficulty).orEmpty() }
     TrackTopBarContentScroll(listState)
     LazyColumn(
         state = listState,
@@ -143,9 +144,9 @@ fun PlateProgressScreen(
                     ) {
                         Column {
                             WindowDropdownPreference(
-                                title = tr("版本"), items = loaded.groups.map { it.name },
-                                selectedIndex = loaded.groups.indexOf(loaded.selectedGroup).coerceAtLeast(0),
-                                onSelectedIndexChange = { index -> scope.launch { preferencesRepository.setVersion(loaded.groups[index].version) } },
+                                title = tr("版本"), items = rankedGroups.map { it.name },
+                                selectedIndex = rankedGroups.indexOf(loaded.selectedGroup).coerceAtLeast(0),
+                                onSelectedIndexChange = { index -> scope.launch { preferencesRepository.setVersion(rankedGroups[index].version) } },
                             )
                             WindowDropdownPreference(
                                 title = tr("牌子类型"), items = PlateType.entries.map { "${it.title} · ${tr(it.requirement)}" },

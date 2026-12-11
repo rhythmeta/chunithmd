@@ -39,6 +39,7 @@ data class PlateProgressResponse(
     val selectedGroup: VersionPlateGroup? = null,
     val plateType: PlateType = PlateType.Spirit,
     val charts: List<PlateChartEntry> = emptyList(),
+    private val versionCompletion: Map<String, Map<String, Double>> = emptyMap(),
 ) {
     val totalCount: Int get() = charts.size
     val completedCount: Int get() = charts.count { it.achieved }
@@ -46,6 +47,11 @@ data class PlateProgressResponse(
     val progress: Float get() = if (totalCount == 0) 0f else completedCount.toFloat() / totalCount
     val achieved: Boolean get() = totalCount > 0 && remainingCount == 0
     val title: String get() = "${plateType.title} of ${selectedGroup?.name.orEmpty()}"
+
+    fun rankedGroups(difficulty: String?): List<VersionPlateGroup> {
+        val scope = if (plateType == PlateType.Forever) "" else difficulty?.lowercase().orEmpty()
+        return groups.sortedByDescending { versionCompletion[it.name]?.get(scope) ?: 0.0 }
+    }
 
     /** A difficulty-scoped snapshot; hiding completed charts must not change its totals. */
     fun forDifficulty(difficulty: String?): PlateProgressResponse =
@@ -98,32 +104,42 @@ object PlateProgressCalculator {
             ?: groups.firstOrNull()
             ?: return PlateProgressResponse(plateType = plateType)
         val scoresBySheet = records.groupBy { it.sheetKey }
-        val charts = songs.asSequence()
-            .filter { versionName(it.version.orEmpty()) == group.name }
-            .flatMap { song ->
-                song.sheets.asSequence().filter { eligible(song, it, activeServer) }.map { sheet ->
-                    val history = scoresBySheet[song.sheetKey(sheet)].orEmpty()
-                    val achievedRecords = history.filter(plateType::isAchieved)
-                    val marker = when (plateType) {
-                        PlateType.Legend -> when {
-                            achievedRecords.any { displayFullCombo(it.fullCombo) == "AJC" } -> "AJC"
-                            achievedRecords.isNotEmpty() -> "AJ"
-                            else -> null
-                        }
-                        PlateType.Forever -> achievedRecords.bestFullChain()?.displayName
-                        else -> achievedRecords.maxOfOrNull { it.score }?.let(ChunithmScoreRules::rank)
-                    }
-                    val level = if (activeServer == ProfileServer.Cn) {
-                        song.regionOverrides["cn"]?.charts?.get("${sheet.type}:${sheet.difficulty}")?.level ?: sheet.level
-                    } else sheet.level
-                    PlateChartEntry(song, sheet, level.ifBlank { "?" }, achievedRecords.isNotEmpty(), marker)
-                }
+        val songsByVersion = songs.groupBy { versionName(it.version.orEmpty()) }
+        val sheetsByVersion = groups.associate { versionGroup ->
+            val sheets = songsByVersion[versionGroup.name].orEmpty().flatMap { song ->
+                song.sheets.filter { eligible(song, it, activeServer) }.map { song to it }
+            }.distinctBy { (song, sheet) -> song.sheetKey(sheet) }
+            versionGroup.name to sheets
+        }
+        val versionCompletion = sheetsByVersion.mapValues { (_, sheets) ->
+            val byDifficulty = sheets.groupBy({ (_, sheet) -> sheet.difficulty.lowercase() }) { (song, sheet) ->
+                scoresBySheet[song.sheetKey(sheet)]?.any(plateType::isAchieved) == true
             }
-            .distinctBy { it.sheetKey }
+            val totalCompleted = byDifficulty.values.sumOf { results -> results.count { it } }
+            val overall = if (sheets.isEmpty()) 0.0 else totalCompleted.toDouble() / sheets.size
+            byDifficulty.mapValues { (_, results) -> results.count { it }.toDouble() / results.size } + ("" to overall)
+        }
+        val charts = sheetsByVersion[group.name].orEmpty()
+            .map { (song, sheet) ->
+                val history = scoresBySheet[song.sheetKey(sheet)].orEmpty()
+                val achievedRecords = history.filter(plateType::isAchieved)
+                val marker = when (plateType) {
+                    PlateType.Legend -> when {
+                        achievedRecords.any { displayFullCombo(it.fullCombo) == "AJC" } -> "AJC"
+                        achievedRecords.isNotEmpty() -> "AJ"
+                        else -> null
+                    }
+                    PlateType.Forever -> achievedRecords.bestFullChain()?.displayName
+                    else -> achievedRecords.maxOfOrNull { it.score }?.let(ChunithmScoreRules::rank)
+                }
+                val level = if (activeServer == ProfileServer.Cn) {
+                    song.regionOverrides["cn"]?.charts?.get("${sheet.type}:${sheet.difficulty}")?.level ?: sheet.level
+                } else sheet.level
+                PlateChartEntry(song, sheet, level.ifBlank { "?" }, achievedRecords.isNotEmpty(), marker)
+            }
             .sortedWith(compareBy({ CatalogSongFormatter.displayTitle(it.song).lowercase() },
                 { difficulties.indexOf(it.sheet.difficulty.lowercase()) }, { it.sheetKey }))
-            .toList()
-        return PlateProgressResponse(groups, group, plateType, charts)
+        return PlateProgressResponse(groups, group, plateType, charts, versionCompletion)
     }
 
     private fun unreleasedForeverVersion(bundle: CatalogBundle): String {
