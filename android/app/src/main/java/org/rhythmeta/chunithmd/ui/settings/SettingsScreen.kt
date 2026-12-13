@@ -55,7 +55,7 @@ fun SettingsHome(
     onCheckUpdates: () -> Unit,
     onDivingFish: () -> Unit,
     onLxns: () -> Unit,
-    onOtogame: () -> Unit,
+    onOtogame: (() -> Unit)?,
     showScannerBoundingBoxes: Boolean,
     onShowScannerBoundingBoxesChange: (Boolean) -> Unit,
     contentTopPadding: Dp = 0.dp,
@@ -110,12 +110,14 @@ fun SettingsHome(
                     summary = tr("导入成绩"),
                     onClick = onLxns,
                 )
-                SettingsRow(
-                    icon = Icons.Rounded.SportsEsports,
-                    title = tr("Otogame 导入"),
-                    summary = tr("导入成绩"),
-                    onClick = onOtogame,
-                )
+                if (onOtogame != null) {
+                    SettingsRow(
+                        icon = Icons.Rounded.SportsEsports,
+                        title = tr("Otogame 导入"),
+                        summary = tr("导入成绩"),
+                        onClick = onOtogame,
+                    )
+                }
             }
         }
         item {

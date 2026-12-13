@@ -9,12 +9,6 @@ struct LxnsImportSections: View {
     let exchange: () -> Void
 
     var body: some View {
-        Section {
-            LxnsImportSummary(connected: state.connected)
-        }
-        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-        .listSectionSeparator(.hidden)
-
         if state.connected {
             Section(tr("已绑定 LXNS")) {
                 HStack {
@@ -75,35 +69,5 @@ struct LxnsImportSections: View {
             }
             .listSectionSeparator(.hidden)
         }
-    }
-}
-
-private struct LxnsImportSummary: View {
-    let connected: Bool
-    @ScaledMetric(relativeTo: .largeTitle) private var iconSize = 72
-
-    var body: some View {
-        VStack(alignment: .leading) {
-            HStack {
-                Image(systemName: connected ? "snowflake.circle.fill" : "link.badge.plus")
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(.white)
-                    .frame(width: iconSize, height: iconSize)
-                    .background((connected ? Color.cyan : Color.indigo).gradient, in: .rect(cornerRadius: 18))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading) {
-                    Text(connected ? tr("已绑定 LXNS") : tr("第一步：获取授权码"))
-                        .font(.headline).fontDesign(.rounded)
-                    Text(connected ? tr("已连接") : tr("前往落雪咖啡屋登录并授权，完成后复制页面上的授权码。"))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            Divider()
-            Label(tr("导入至当前档案，已有成绩会保留。"), systemImage: "square.and.arrow.down")
-                .font(.footnote).foregroundStyle(.secondary)
-        }
-        .padding(20)
     }
 }

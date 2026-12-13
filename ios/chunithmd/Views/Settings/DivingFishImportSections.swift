@@ -8,18 +8,6 @@ struct DivingFishImportSections: View {
 
     var body: some View {
         Section {
-            Label {
-                VStack(alignment: .leading) {
-                    Text(state.connected ? tr("已连接水鱼账号") : tr("连接水鱼查分器")).bold()
-                    Text(state.connected ? tr("已获得成绩读取授权，可直接同步成绩。") : tr("授权水鱼账号并导入中二节奏成绩"))
-                        .foregroundStyle(.secondary)
-                }
-            } icon: {
-                Image(systemName: state.connected ? "checkmark.shield.fill" : "person.badge.key.fill")
-                    .foregroundStyle(state.connected ? .green : .blue)
-            }
-        }
-        Section {
             if state.connected {
                 ScoreImportActionRow(title: tr("同步成绩"), symbol: "arrow.triangle.2.circlepath", tint: .blue, action: sync)
                     .accessibilityIdentifier("import-sync")

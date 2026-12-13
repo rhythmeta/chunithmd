@@ -32,6 +32,25 @@ struct ScoreImportView: View {
 
     var body: some View {
         List {
+            Section {
+                ScoreImportHeader(provider: provider)
+                    .listRowInsets(EdgeInsets())
+            }
+            .listSectionSeparator(.hidden)
+
+            Section {
+                if let profile = personal.snapshot.activeProfile {
+                    HomeProfileCard(profile: profile, rating: personal.rating, accessory: .none)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                } else {
+                    Text(tr("无档案"))
+                }
+            } header: {
+                Text(tr("你正在操作：")).textCase(nil)
+            }
+            .listSectionSeparator(.hidden)
+
             Group {
                 switch provider {
                 case "fish":
@@ -96,19 +115,11 @@ struct ScoreImportView: View {
     private var otogameSections: some View {
         Group {
             Section {
-                Label {
-                    VStack(alignment: .leading) {
-                        Text(state.connected ? tr("Otogame 会话已就绪") : tr("请先登录 Otogame"))
-                        if let profile = personal.snapshot.activeProfile {
-                            Text(tr("当前档案：{0}", profile.name)).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                } icon: {
-                    Image(systemName: state.connected ? "checkmark.circle.fill" : "person.crop.circle.badge.exclamationmark")
-                        .foregroundStyle(state.connected ? .green : .secondary)
-                }
+                Label(state.connected ? tr("Otogame 会话已就绪") : tr("请先登录 Otogame"),
+                      systemImage: state.connected ? "checkmark.circle.fill" : "person.crop.circle.badge.exclamationmark")
+                    .foregroundStyle(state.connected ? .green : .secondary)
             } footer: {
-                Text(state.eligible ? tr("仅导入最近四页游玩记录") : tr("需要启用一个日服档案。"))
+                if !state.eligible { Text(tr("需要启用一个日服档案。")) }
             }
             Section {
                 Button { showOtogame = true } label: {

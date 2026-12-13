@@ -1048,7 +1048,7 @@ private fun CatalogApp(
             else -> false
         }
         AppPageScaffold(
-            title = titleOverride ?: when (page) { 20 -> tr("登录 Otogame"); 19 -> tr("Otogame 导入"); 18 -> tr("落雪导入"); 17 -> tr("水鱼导入"); 16 -> tr("社区别名"); 15 -> tr("云端账户"); 14, 13 -> tr("收藏夹"); 12 -> tr("牌子进度"); 11 -> tr("定数表"); 10 -> tr("成绩查询"); 9 -> tr("吃分推荐"); 8 -> tr("随机歌曲"); 7 -> tr("Best 表"); 6 -> tr("用户档案"); 5 -> tr("静态数据"); 4 -> tr("主题"); 3 -> tr("设置"); 0 -> tr("主页"); 1 -> tr("扫描"); else -> tr("歌曲") },
+            title = titleOverride ?: when (page) { 20 -> tr("登录 Otogame"); 19 -> tr("Otogame 游玩记录"); 18 -> tr("LXNS 成绩导入"); 17 -> tr("水鱼成绩导入"); 16 -> tr("社区别名"); 15 -> tr("云端账户"); 14, 13 -> tr("收藏夹"); 12 -> tr("牌子进度"); 11 -> tr("定数表"); 10 -> tr("成绩查询"); 9 -> tr("吃分推荐"); 8 -> tr("随机歌曲"); 7 -> tr("Best 表"); 6 -> tr("用户档案"); 5 -> tr("静态数据"); 4 -> tr("主题"); 3 -> tr("设置"); 0 -> tr("主页"); 1 -> tr("扫描"); else -> tr("歌曲") },
             largeTitle = page != 20,
             titleBarVisible = (!searching).takeIf { page == 2 || page == 10 },
             pageBackground = pageBackground,
@@ -1391,7 +1391,9 @@ private fun CatalogApp(
                     onSendLogs = onSendLogs,
                     onDivingFish = { pushRoute(AppRoute.DivingFish) },
                     onLxns = { pushRoute(AppRoute.Lxns) },
-                    onOtogame = { pushRoute(AppRoute.Otogame) },
+                    onOtogame = if (org.rhythmeta.chunithmd.shared.importing.OtogameImportPolicy.isEligible(activeProfile?.server)) {
+                        { pushRoute(AppRoute.Otogame) }
+                    } else null,
                     onCheckUpdates = { appUpdateViewModel.check() },
                     showScannerBoundingBoxes = themeSettings.showScannerBoundingBoxes,
                     onShowScannerBoundingBoxesChange = { scope.launch { themeRepository.setShowScannerBoundingBoxes(it) } },
@@ -1602,7 +1604,7 @@ private fun CatalogApp(
         ) {
             AppFrame(17, resourcesTopBarScrollBehavior) { padding, connection ->
                 org.rhythmeta.chunithmd.ui.settings.DivingFishImportScreen(
-                    profileRepository, scoreRepository, bundle, Modifier.nestedScroll(connection),
+                    activeProfile, profileRating, scoreRepository, bundle, Modifier.nestedScroll(connection),
                     contentTopPadding = padding.calculateTopPadding(),
                 )
             }
@@ -1613,7 +1615,7 @@ private fun CatalogApp(
         ) {
             AppFrame(18, resourcesTopBarScrollBehavior) { padding, connection ->
                 org.rhythmeta.chunithmd.ui.settings.LxnsImportScreen(
-                    profileRepository, scoreRepository, bundle, Modifier.nestedScroll(connection),
+                    activeProfile, profileRating, scoreRepository, bundle, Modifier.nestedScroll(connection),
                     contentTopPadding = padding.calculateTopPadding(),
                 )
             }
@@ -1635,7 +1637,7 @@ private fun CatalogApp(
         ) {
             AppFrame(19, resourcesTopBarScrollBehavior) { padding, connection ->
                 org.rhythmeta.chunithmd.ui.settings.OtogameImportScreen(
-                    otogameController, activeProfile, bundle?.catalog?.songs?.isNotEmpty() == true,
+                    otogameController, activeProfile, profileRating, bundle?.catalog?.songs?.isNotEmpty() == true,
                     onLogin = { otogameController.disconnect(); pushRoute(AppRoute.OtogameLogin) },
                     modifier = Modifier.nestedScroll(connection),
                     contentTopPadding = padding.calculateTopPadding(),

@@ -49,7 +49,7 @@ struct HomeProfileCardContents: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .padding(.top, 4)
-                } else {
+                } else if accessory != .none {
                     ProfileCardEditHintLayout(expansion: expansion) {
                         Text(tr("点击编辑"))
                             .font(.footnote)

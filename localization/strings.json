@@ -1253,6 +1253,12 @@
     "zh-Hans": "当前本地数据与服务端最新版本一致。",
     "zh-Hant": "此裝置的資料已與伺服器的最新版本一致。"
   },
+  "你正在操作：": {
+    "en": "Active profile:",
+    "ja": "操作中のプロフィール：",
+    "zh-Hans": "你正在操作：",
+    "zh-Hant": "你正在操作："
+  },
   "当前档案": {
     "en": "Current profile",
     "ja": "現在のプロフィール",
@@ -5560,5 +5566,185 @@
     "zh-Hant": "正在準備下載…",
     "en": "Preparing download…",
     "ja": "ダウンロードを準備中…"
+  },
+  "LXNS 成绩导入": {
+    "en": "LXNS import",
+    "ja": "LXNS インポート",
+    "zh-Hans": "LXNS 成绩导入",
+    "zh-Hant": "LXNS 成績匯入"
+  },
+  "连接 LXNS": {
+    "en": "Connect LXNS",
+    "ja": "LXNS に接続",
+    "zh-Hans": "连接 LXNS",
+    "zh-Hant": "連接 LXNS"
+  },
+  "授权 chunithmd 直接导入当前档案，保留各项更优成绩。": {
+    "en": "Authorize chunithmd to import scores directly into this profile. Better local scores are preserved.",
+    "ja": "現在のプロフィールへ直接スコアをインポートします。各項目のより良いスコアを保持します。",
+    "zh-Hans": "授权 chunithmd 直接导入当前档案，保留各项更优成绩。",
+    "zh-Hant": "授權 chunithmd 直接匯入目前檔案，保留各項較佳成績。"
+  },
+  "已连接 LXNS": {
+    "en": "LXNS connected",
+    "ja": "LXNS 接続済み",
+    "zh-Hans": "已连接 LXNS",
+    "zh-Hant": "已連接 LXNS"
+  },
+  "刷新 Token 已安全保存在本机。": {
+    "en": "The refresh token is stored securely on this device.",
+    "ja": "リフレッシュ Token はこの端末に安全に保存されています。",
+    "zh-Hans": "刷新 Token 已安全保存在本机。",
+    "zh-Hant": "Refresh Token 已安全儲存在本機。"
+  },
+  "LXNS 账户": {
+    "en": "LXNS account",
+    "ja": "LXNS アカウント",
+    "zh-Hans": "LXNS 账户",
+    "zh-Hant": "LXNS 帳戶"
+  },
+  "第 1 步 · 授权": {
+    "en": "Step 1 · Authorize",
+    "ja": "ステップ 1 · 認証",
+    "zh-Hans": "第 1 步 · 授权",
+    "zh-Hant": "第 1 步 · 授權"
+  },
+  "在浏览器中完成授权，然后将页面显示的授权码填入下方。": {
+    "en": "Complete authorization in the browser, then enter the displayed code below.",
+    "ja": "ブラウザで認証を完了し、表示された認証コードを下に入力してください。",
+    "zh-Hans": "在浏览器中完成授权，然后将页面显示的授权码填入下方。",
+    "zh-Hant": "在瀏覽器中完成授權，然後將頁面顯示的授權碼填入下方。"
+  },
+  "打开 LXNS 授权页面": {
+    "en": "Open LXNS authorization",
+    "ja": "LXNS 認証ページを開く",
+    "zh-Hans": "打开 LXNS 授权页面",
+    "zh-Hant": "開啟 LXNS 授權頁面"
+  },
+  "第 2 步 · 导入": {
+    "en": "Step 2 · Import",
+    "ja": "ステップ 2 · インポート",
+    "zh-Hans": "第 2 步 · 导入",
+    "zh-Hant": "第 2 步 · 匯入"
+  },
+  "快速导入": {
+    "en": "Quick import",
+    "ja": "クイックインポート",
+    "zh-Hans": "快速导入",
+    "zh-Hant": "快速匯入"
+  },
+  "解除 LXNS 绑定": {
+    "en": "Disconnect LXNS",
+    "ja": "LXNS 接続を解除",
+    "zh-Hans": "解除 LXNS 绑定",
+    "zh-Hant": "解除 LXNS 綁定"
+  },
+  "水鱼成绩导入": {
+    "en": "Diving-Fish import",
+    "ja": "Diving-Fish インポート",
+    "zh-Hans": "水鱼成绩导入",
+    "zh-Hant": "水魚成績匯入"
+  },
+  "Otogame 游玩记录": {
+    "en": "Otogame play history",
+    "ja": "Otogame プレイ履歴",
+    "zh-Hans": "Otogame 游玩记录",
+    "zh-Hant": "Otogame 遊玩記錄"
+  },
+  "需要日服档案": {
+    "en": "Japanese-server profile required",
+    "ja": "日本版プロフィールが必要です",
+    "zh-Hans": "需要日服档案",
+    "zh-Hant": "需要日服檔案"
+  },
+  "已检测到 Otogame 登录状态": {
+    "en": "Otogame session detected",
+    "ja": "Otogame のログインを確認しました",
+    "zh-Hans": "已检测到 Otogame 登录状态",
+    "zh-Hant": "已偵測到 Otogame 登入狀態"
+  },
+  "请在下方登录 Otogame": {
+    "en": "Sign in to Otogame below",
+    "ja": "下の画面で Otogame にログインしてください",
+    "zh-Hans": "请在下方登录 Otogame",
+    "zh-Hant": "請在下方登入 Otogame"
+  },
+  "打开 Otogame 登录页面": {
+    "en": "Open Otogame sign-in page",
+    "ja": "Otogame ログインページを開く",
+    "zh-Hans": "打开 Otogame 登录页面",
+    "zh-Hant": "開啟 Otogame 登入頁面"
+  },
+  "游玩记录已导入": {
+    "en": "Play history imported",
+    "ja": "プレイ履歴をインポートしました",
+    "zh-Hans": "游玩记录已导入",
+    "zh-Hant": "遊玩記錄已匯入"
+  },
+  "没有新的游玩记录": {
+    "en": "No new plays found",
+    "ja": "新しいプレイ履歴はありません",
+    "zh-Hans": "没有新的游玩记录",
+    "zh-Hant": "沒有新的遊玩記錄"
+  },
+  "从水鱼导入": {
+    "en": "Import from Diving-Fish",
+    "ja": "Diving-Fish からインポート",
+    "zh-Hans": "从水鱼导入",
+    "zh-Hant": "從水魚匯入"
+  },
+  "授权水鱼，将成绩导入当前档案。": {
+    "en": "Authorize Diving Fish to import scores into the active profile.",
+    "ja": "Diving Fish を認証し、現在のプロフィールへスコアを取り込みます。",
+    "zh-Hans": "授权水鱼，将成绩导入当前档案。",
+    "zh-Hant": "授權水魚，將成績匯入目前檔案。"
+  },
+  "已连接水鱼查分器": {
+    "en": "Diving Fish connected",
+    "ja": "Diving Fish 接続済み",
+    "zh-Hans": "已连接水鱼查分器",
+    "zh-Hant": "已連接水魚查分器"
+  },
+  "已通过 OAuth 安全连接。": {
+    "en": "Connected securely with OAuth.",
+    "ja": "OAuth で安全に接続されています。",
+    "zh-Hans": "已通过 OAuth 安全连接。",
+    "zh-Hant": "已透過 OAuth 安全連接。"
+  },
+  "水鱼 OAuth 授权": {
+    "en": "Diving Fish OAuth",
+    "ja": "Diving Fish OAuth",
+    "zh-Hans": "水鱼 OAuth 授权",
+    "zh-Hant": "水魚 OAuth 授權"
+  },
+  "重新连接账号": {
+    "en": "Reconnect account",
+    "ja": "アカウントを再接続",
+    "zh-Hans": "重新连接账号",
+    "zh-Hant": "重新連接帳號"
+  },
+  "断开水鱼连接": {
+    "en": "Disconnect Diving Fish",
+    "ja": "Diving Fish の接続を解除",
+    "zh-Hans": "断开水鱼连接",
+    "zh-Hant": "中斷水魚連接"
+  },
+  "将 Otogame 的近期游玩记录导入当前档案。": {
+    "en": "Import recent Otogame play history into the active profile.",
+    "ja": "Otogame の最近のプレイ履歴を現在のプロフィールに取り込みます。",
+    "zh-Hans": "将 Otogame 的近期游玩记录导入当前档案。",
+    "zh-Hant": "將 Otogame 的近期遊玩紀錄匯入目前檔案。"
+  },
+  "步骤 1 · 授权": {
+    "en": "Step 1 · Authorize",
+    "ja": "手順 1 · サインイン",
+    "zh-Hans": "步骤 1 · 授权",
+    "zh-Hant": "步驟 1 · 授權"
+  },
+  "步骤 2 · 导入": {
+    "en": "Step 2 · Import",
+    "ja": "手順 2 · インポート",
+    "zh-Hans": "步骤 2 · 导入",
+    "zh-Hant": "步驟 2 · 匯入"
   }
 }

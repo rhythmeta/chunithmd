@@ -6,37 +6,61 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.lazy.LazyListScope
+import org.rhythmeta.chunithmd.shared.UserProfile
+import org.rhythmeta.chunithmd.ui.profile.HomeProfileCard
 import androidx.compose.ui.unit.dp
 import org.rhythmeta.chunithmd.shared.importing.ScoreImportResult
 import org.rhythmeta.chunithmd.shared.localization.tr
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-@Composable
-internal fun ImportProfileHeader(profileName: String?, connected: Boolean, icon: ImageVector) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Icon(
-            icon,
-            contentDescription = null,
-            modifier = Modifier.size(32.dp),
-            tint = MiuixTheme.colorScheme.primary,
-        )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(tr("当前档案"), style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-            Text(
-                profileName ?: tr("无档案"),
-                style = MiuixTheme.textStyles.title3,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+internal fun LazyListScope.importHeader(
+    profile: UserProfile?,
+    rating: Double,
+    icon: ImageVector,
+    title: String,
+    summary: String,
+) {
+    item {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            insideMargin = PaddingValues(20.dp),
+            cornerRadius = 20.dp,
+            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(48.dp), tint = MiuixTheme.colorScheme.primary)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, style = MiuixTheme.textStyles.title3)
+                    Text(summary, style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                }
+            }
         }
-        Text(
-            if (connected) tr("已连接") else tr("未连接"),
-            style = MiuixTheme.textStyles.footnote1,
-            color = if (connected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+    }
+    item {
+        Column {
+            SmallTitle(text = tr("你正在操作："), insideMargin = PaddingValues(horizontal = 4.dp, vertical = 6.dp))
+            if (profile != null) HomeProfileCard(profile, rating) else Text(tr("无档案"))
+        }
+    }
+}
+
+@Composable
+internal fun ImportSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column {
+        SmallTitle(
+            text = title,
+            insideMargin = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
         )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 16.dp,
+            insideMargin = PaddingValues(14.dp),
+            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+        }
     }
 }
 
@@ -64,5 +88,29 @@ private fun ImportCount(label: String, count: Int, modifier: Modifier, highlight
             color = if (highlighted) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
         )
         Text(label, style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+    }
+}
+
+@Composable
+internal fun ImportPrimaryButton(
+    title: String,
+    busy: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    icon: ImageVector,
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = enabled && !busy,
+        colors = ButtonDefaults.buttonColorsPrimary(),
+    ) {
+        if (busy) {
+            CircularProgressIndicator(size = 18.dp, strokeWidth = 2.dp)
+        } else {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(title)
     }
 }

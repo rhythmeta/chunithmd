@@ -132,7 +132,7 @@ internal fun HomeProfileCard(
                     }
                 }
                 val title = profile?.title?.takeIf(String::isNotBlank)
-                val subtitle = title ?: if (compact) null else tr("点击编辑")
+                val subtitle = title ?: if (compact || onClick == null) null else tr("点击编辑")
                 val subtitleFraction = if (title != null) 1f else expansionFraction
                 if (subtitle != null && subtitleFraction > 0f) {
                     Spacer(Modifier.height(4.dp * subtitleFraction))
@@ -182,7 +182,7 @@ internal fun HomeProfileCard(
                         tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                     )
                 }
-                !compact -> Icon(
+                !compact && onClick != null -> Icon(
                     imageVector = Icons.Rounded.ChevronRight,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
