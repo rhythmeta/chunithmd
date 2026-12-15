@@ -1,5 +1,6 @@
 import Shared
 import SwiftUI
+import UIKit
 
 struct ScoreImportView: View {
     let provider: String
@@ -10,12 +11,15 @@ struct ScoreImportView: View {
     @State private var code = ""
     @State private var showOtogame = false
     @State private var awaitingBrowser = false
+    @State private var capture = WahlapCaptureStore()
+    @State private var captureBackgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     private var state: ScoreImportStore.Provider { store.states[provider] ?? .init() }
     private var title: String {
         switch provider {
         case "fish": tr("从水鱼查分器导入")
         case "lxns": tr("从落雪咖啡屋导入")
+        case "wahlap": tr("从华立导入")
         default: tr("从 Otogame 导入")
         }
     }
@@ -63,6 +67,8 @@ struct ScoreImportView: View {
                         store.bridge?.exchange(code: code)
                         code = ""
                     }
+                case "wahlap":
+                    wahlapSections
                 default:
                     otogameSections
                 }
@@ -106,7 +112,13 @@ struct ScoreImportView: View {
         .onChange(of: state.error) { _, error in
             if error != nil { awaitingBrowser = false }
         }
+        .onChange(of: state.busy) { _, busy in
+            guard provider == "wahlap", !busy else { return }
+            capture.clearHooking()
+            if state.result != nil { stopCapture() }
+        }
         .onDisappear {
+            if provider == "wahlap" { stopCapture() }
             if !showOtogame { store.close() }
             personal.reload(catalog: catalog)
         }
@@ -139,10 +151,68 @@ struct ScoreImportView: View {
         }
     }
 
+    private var wahlapSections: some View {
+        Group {
+            if !state.eligible {
+                Section {
+                    Label(tr("需要启用一个国服档案。"), systemImage: "person.crop.circle.badge.exclamationmark")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            WahlapImportSections(
+                isRunning: capture.isRunning,
+                hasCapturedAuth: state.connected || capture.capturedAuthUrl != nil,
+                isStarting: capture.isStarting,
+                busy: state.busy,
+                error: capture.lastError,
+                start: startCapture,
+                stop: stopCapture,
+                sync: synchronize
+            )
+            .disabled(!state.eligible)
+        }
+    }
+
+    private func startCapture() {
+        guard let profileID = personal.snapshot.activeProfile?.id, let bridge = store.bridge else { return }
+        // Keep the local listeners alive while the user switches to Settings/WeChat.
+        if captureBackgroundTask == .invalid {
+            captureBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "wahlap-capture") {
+                stopCapture()
+            }
+        }
+        capture.start(
+            authUrlProvider: {
+                await withCheckedContinuation { continuation in
+                    bridge.wahlapAuthUrl { url in
+                        continuation.resume(returning: url)
+                    }
+                }
+            },
+            onCaptured: { url in
+                bridge.captureWahlap(profileId: profileID, url: url)
+            }
+        )
+    }
+
+    private func stopCapture() {
+        capture.stop()
+        if captureBackgroundTask != .invalid {
+            UIApplication.shared.endBackgroundTask(captureBackgroundTask)
+            captureBackgroundTask = .invalid
+        }
+    }
+
     private func authorize() {
         awaitingBrowser = true
         store.bridge?.authorize(provider: provider)
     }
 
-    private func synchronize() { store.bridge?.importScores(provider: provider) }
+    private func synchronize() {
+        // Auth URL is already captured; stop the local proxy so score
+        // fetching uses the real network (and the user can remove the
+        // manual Wi-Fi proxy) instead of looping through the capturer.
+        if provider == "wahlap" { stopCapture() }
+        store.bridge?.importScores(provider: provider)
+    }
 }

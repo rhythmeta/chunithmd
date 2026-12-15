@@ -5746,5 +5746,299 @@
     "ja": "手順 2 · インポート",
     "zh-Hans": "步骤 2 · 导入",
     "zh-Hant": "步驟 2 · 匯入"
+  },
+  "仅导入各难度最佳成绩，本地更好的成绩会保留。": {
+    "en": "Only best scores per difficulty are imported; better local scores are kept.",
+    "ja": "各難易度のベストスコアのみをインポートします。ローカルのより良いスコアは保持されます。",
+    "zh-Hans": "仅导入各难度最佳成绩，本地更好的成绩会保留。",
+    "zh-Hant": "僅匯入各難度最佳成績，本地更好的成績會保留。"
+  },
+  "从华立导入": {
+    "en": "Import from Wahlap",
+    "ja": "Wahlap からインポート",
+    "zh-Hans": "从华立导入",
+    "zh-Hant": "從華立匯入"
+  },
+  "停止捕获服务": {
+    "en": "Stop capture service",
+    "ja": "キャプチャサービスを停止",
+    "zh-Hans": "停止捕获服务",
+    "zh-Hant": "停止擷取服務"
+  },
+  "华立导入": {
+    "en": "Wahlap import",
+    "ja": "Wahlap インポート",
+    "zh-Hans": "华立导入",
+    "zh-Hant": "華立匯入"
+  },
+  "华立导入失败，请检查网络后重试。": {
+    "en": "Wahlap import failed. Check your connection and try again.",
+    "ja": "Wahlap のインポートに失敗しました。ネットワークを確認して再試行してください。",
+    "zh-Hans": "华立导入失败，请检查网络后重试。",
+    "zh-Hant": "華立匯入失敗，請檢查網路後重試。"
+  },
+  "华立成绩导入": {
+    "en": "Wahlap score import",
+    "ja": "Wahlap スコアインポート",
+    "zh-Hans": "华立成绩导入",
+    "zh-Hant": "華立成績匯入"
+  },
+  "华立授权捕获": {
+    "en": "Wahlap authorization capture",
+    "ja": "Wahlap 認証キャプチャ",
+    "zh-Hans": "华立授权捕获",
+    "zh-Hant": "華立授權擷取"
+  },
+  "华立登录已失效，请重新授权。": {
+    "en": "Your Wahlap session has expired. Please authorize again.",
+    "ja": "Wahlap のセッションが期限切れです。再度認証してください。",
+    "zh-Hans": "华立登录已失效，请重新授权。",
+    "zh-Hant": "華立登入已失效，請重新授權。"
+  },
+  "华立返回的数据格式不正确，请稍后重试。": {
+    "en": "Wahlap returned unexpected data. Try again later.",
+    "ja": "Wahlap から予期しないデータが返されました。しばらくしてから再試行してください。",
+    "zh-Hans": "华立返回的数据格式不正确，请稍后重试。",
+    "zh-Hant": "華立返回的資料格式不正確，請稍後重試。"
+  },
+  "华立（国服）": {
+    "en": "Wahlap (CN)",
+    "ja": "Wahlap（中国版）",
+    "zh-Hans": "华立（国服）",
+    "zh-Hant": "華立（國服）"
+  },
+  "可关闭该窗口并切回应用等待分数上传。": {
+    "en": "You can close this window and return to the app while scores upload.",
+    "ja": "このウィンドウを閉じてアプリに戻り、スコアのアップロードをお待ちください。",
+    "zh-Hans": "可关闭该窗口并切回应用等待分数上传。",
+    "zh-Hant": "可關閉該視窗並切回應用等待分數上傳。"
+  },
+  "同步完成后，请记得在 Wi-Fi 设置中关闭 HTTP 代理，否则可能影响正常上网。": {
+    "en": "After syncing, remember to turn off the HTTP proxy in Wi-Fi settings, or it may affect normal browsing.",
+    "ja": "同期後は Wi-Fi 設定で HTTP プロキシをオフにしてください。オンのままだと通常の通信に影響する場合があります。",
+    "zh-Hans": "同步完成后，请记得在 Wi-Fi 设置中关闭 HTTP 代理，否则可能影响正常上网。",
+    "zh-Hant": "同步完成後，請記得在 Wi-Fi 設定中關閉 HTTP 代理，否則可能影響正常上網。"
+  },
+  "启动上方捕获服务": {
+    "en": "Start the capture service above",
+    "ja": "上のキャプチャサービスを開始",
+    "zh-Hans": "启动上方捕获服务",
+    "zh-Hant": "啟動上方擷取服務"
+  },
+  "启动捕获服务": {
+    "en": "Start capture service",
+    "ja": "キャプチャサービスを開始",
+    "zh-Hans": "启动捕获服务",
+    "zh-Hant": "啟動擷取服務"
+  },
+  "在 Wi-Fi 设置中将 HTTP 代理手动设为 {0}，端口 {1}": {
+    "en": "In Wi-Fi settings, set the HTTP proxy manually to {0}, port {1}",
+    "ja": "Wi-Fi 設定で HTTP プロキシを手動で {0}、ポート {1} に設定",
+    "zh-Hans": "在 Wi-Fi 设置中将 HTTP 代理手动设为 {0}，端口 {1}",
+    "zh-Hant": "在 Wi-Fi 設定中將 HTTP 代理手動設為 {0}，連接埠 {1}"
+  },
+  "复制下方链接，发送到微信任意聊天窗口后点击打开并完成授权。": {
+    "en": "Copy the link below, send it to any WeChat chat, then tap it there and complete authorization.",
+    "ja": "下のリンクをコピーして WeChat の任意のチャットに送り、タップして認証を完了してください。",
+    "zh-Hans": "复制下方链接，发送到微信任意聊天窗口后点击打开并完成授权。",
+    "zh-Hant": "複製下方連結，傳送到微信任意聊天視窗後點擊開啟並完成授權。"
+  },
+  "复制下方链接，在微信中打开并完成授权": {
+    "en": "Copy the link below, open it in WeChat and complete authorization",
+    "ja": "下のリンクをコピーし、WeChat で開いて認証を完了",
+    "zh-Hans": "复制下方链接，在微信中打开并完成授权",
+    "zh-Hant": "複製下方連結，在微信中開啟並完成授權"
+  },
+  "复制代理地址": {
+    "en": "Copy proxy address",
+    "ja": "プロキシアドレスをコピー",
+    "zh-Hans": "复制代理地址",
+    "zh-Hant": "複製代理位址"
+  },
+  "复制授权链接": {
+    "en": "Copy authorization link",
+    "ja": "認証リンクをコピー",
+    "zh-Hans": "复制授权链接",
+    "zh-Hant": "複製授權連結"
+  },
+  "完成微信授权后，这里会变为可同步。": {
+    "en": "After WeChat authorization, sync will become available here.",
+    "ja": "WeChat 認証が完了すると、ここから同期できるようになります。",
+    "zh-Hans": "完成微信授权后，这里会变为可同步。",
+    "zh-Hant": "完成微信授權後，這裡會變為可同步。"
+  },
+  "已获取登录信息": {
+    "en": "Login captured",
+    "ja": "ログイン情報を取得しました",
+    "zh-Hans": "已获取登录信息",
+    "zh-Hant": "已取得登入資訊"
+  },
+  "捕获服务未启动": {
+    "en": "Capture service not running",
+    "ja": "キャプチャサービスは停止中",
+    "zh-Hans": "捕获服务未启动",
+    "zh-Hant": "擷取服務未啟動"
+  },
+  "捕获服务运行中": {
+    "en": "Capture service running",
+    "ja": "キャプチャサービス実行中",
+    "zh-Hans": "捕获服务运行中",
+    "zh-Hant": "擷取服務執行中"
+  },
+  "授权完成后回到本页，点击同步成绩": {
+    "en": "After authorization, return here and tap Sync scores",
+    "ja": "認証後このページに戻り、スコアを同期をタップ",
+    "zh-Hans": "授权完成后回到本页，点击同步成绩",
+    "zh-Hant": "授權完成後回到本頁，點擊同步成績"
+  },
+  "授权链接不正确，请重新获取授权链接。": {
+    "en": "That authorization link is not valid. Get a new one and try again.",
+    "ja": "認証リンクが正しくありません。新しいリンクを取得して再試行してください。",
+    "zh-Hans": "授权链接不正确，请重新获取授权链接。",
+    "zh-Hant": "授權連結不正確，請重新取得授權連結。"
+  },
+  "授权链接获取失败，请重试。": {
+    "en": "Could not get the authorization link. Please try again.",
+    "ja": "認証リンクの取得に失敗しました。再試行してください。",
+    "zh-Hans": "授权链接获取失败，请重试。",
+    "zh-Hant": "授權連結取得失敗，請重試。"
+  },
+  "操作步骤": {
+    "en": "Steps",
+    "ja": "手順",
+    "zh-Hans": "操作步骤",
+    "zh-Hant": "操作步驟"
+  },
+  "服务只监听本机 {0}，不会对外开放。": {
+    "en": "The service only listens on this device ({0}) and is not exposed to the network.",
+    "ja": "サービスはこの端末（{0}）でのみ待ち受け、外部には公開されません。",
+    "zh-Hans": "服务只监听本机 {0}，不会对外开放。",
+    "zh-Hant": "服務只監聽本機 {0}，不會對外開放。"
+  },
+  "未找到": {
+    "en": "Not found",
+    "ja": "見つかりません",
+    "zh-Hans": "未找到",
+    "zh-Hant": "未找到"
+  },
+  "未授予 VPN 权限，无法捕获授权。": {
+    "en": "VPN permission was not granted, so authorization cannot be captured.",
+    "ja": "VPN 権限が許可されていないため、認証をキャプチャできません。",
+    "zh-Hans": "未授予 VPN 权限，无法捕获授权。",
+    "zh-Hant": "未授予 VPN 權限，無法擷取授權。"
+  },
+  "本地 VPN 只用于捕获华立微信授权回跳，成绩抓取完成后会自动停止。": {
+    "en": "The local VPN only captures the Wahlap WeChat authorization callback and stops automatically after scores are fetched.",
+    "ja": "ローカル VPN は Wahlap の WeChat 認証コールバックのキャプチャ専用で、スコア取得後に自動で停止します。",
+    "zh-Hans": "本地 VPN 只用于捕获华立微信授权回跳，成绩抓取完成后会自动停止。",
+    "zh-Hant": "本地 VPN 只用於擷取華立微信授權回跳，成績抓取完成後會自動停止。"
+  },
+  "本地捕获服务启动失败：{0}": {
+    "en": "Failed to start the local capture service: {0}",
+    "ja": "ローカルキャプチャサービスの開始に失敗しました: {0}",
+    "zh-Hans": "本地捕获服务启动失败：{0}",
+    "zh-Hant": "本地擷取服務啟動失敗：{0}"
+  },
+  "本地捕获服务已停止。": {
+    "en": "The local capture service has stopped.",
+    "ja": "ローカルキャプチャサービスは停止しました。",
+    "zh-Hans": "本地捕获服务已停止。",
+    "zh-Hant": "本地擷取服務已停止。"
+  },
+  "查分进程已开始，请耐心等待": {
+    "en": "Score lookup has started, please wait",
+    "ja": "スコア取得を開始しました。しばらくお待ちください",
+    "zh-Hans": "查分进程已开始，请耐心等待",
+    "zh-Hant": "查分程序已開始，請耐心等待"
+  },
+  "正在启动…": {
+    "en": "Starting…",
+    "ja": "開始中…",
+    "zh-Hans": "正在启动…",
+    "zh-Hant": "正在啟動…"
+  },
+  "步骤 1 · 启动捕获": {
+    "en": "Step 1 · Start capture",
+    "ja": "ステップ 1 · キャプチャ開始",
+    "zh-Hans": "步骤 1 · 启动捕获",
+    "zh-Hant": "步驟 1 · 啟動擷取"
+  },
+  "步骤 2 · 微信授权": {
+    "en": "Step 2 · WeChat authorization",
+    "ja": "ステップ 2 · WeChat 認証",
+    "zh-Hans": "步骤 2 · 微信授权",
+    "zh-Hant": "步驟 2 · 微信授權"
+  },
+  "步骤 3 · 同步": {
+    "en": "Step 3 · Sync",
+    "ja": "ステップ 3 · 同期",
+    "zh-Hans": "步骤 3 · 同步",
+    "zh-Hant": "步驟 3 · 同步"
+  },
+  "登录信息已获取": {
+    "en": "Login captured",
+    "ja": "ログイン情報を取得しました",
+    "zh-Hans": "登录信息已获取",
+    "zh-Hant": "登入資訊已取得"
+  },
+  "登录信息已获取，可以同步成绩。": {
+    "en": "Login captured. You can sync your scores now.",
+    "ja": "ログイン情報を取得しました。スコアを同期できます。",
+    "zh-Hans": "登录信息已获取，可以同步成绩。",
+    "zh-Hant": "登入資訊已取得，可以同步成績。"
+  },
+  "端口 {0} 已被占用，请关闭占用该端口的应用后重试。": {
+    "en": "Port {0} is already in use. Close the app using it and try again.",
+    "ja": "ポート {0} は使用中です。使用中のアプリを閉じて再試行してください。",
+    "zh-Hans": "端口 {0} 已被占用，请关闭占用该端口的应用后重试。",
+    "zh-Hant": "連接埠 {0} 已被占用，請關閉占用該連接埠的應用後重試。"
+  },
+  "请求头过大": {
+    "en": "Request header too large",
+    "ja": "リクエストヘッダーが大きすぎます",
+    "zh-Hans": "请求头过大",
+    "zh-Hant": "請求標頭過大"
+  },
+  "请求无效": {
+    "en": "Invalid request",
+    "ja": "無効なリクエスト",
+    "zh-Hans": "请求无效",
+    "zh-Hant": "請求無效"
+  },
+  "连接华立服务器失败，请检查网络后重试。": {
+    "en": "Could not connect to the Wahlap server. Check your connection and try again.",
+    "ja": "Wahlap サーバーに接続できませんでした。ネットワークを確認して再試行してください。",
+    "zh-Hans": "连接华立服务器失败，请检查网络后重试。",
+    "zh-Hant": "連接華立伺服器失敗，請檢查網路後重試。"
+  },
+  "连接目标服务器失败": {
+    "en": "Failed to connect to the target server",
+    "ja": "対象サーバーへの接続に失敗しました",
+    "zh-Hans": "连接目标服务器失败",
+    "zh-Hant": "連接目標伺服器失敗"
+  },
+  "连接目标服务器超时": {
+    "en": "Timed out connecting to the target server",
+    "ja": "対象サーバーへの接続がタイムアウトしました",
+    "zh-Hans": "连接目标服务器超时",
+    "zh-Hant": "連接目標伺服器逾時"
+  },
+  "通过微信授权捕获导入中二节奏最佳成绩": {
+    "en": "Import CHUNITHM best scores via WeChat authorization capture",
+    "ja": "WeChat 認証キャプチャで CHUNITHM のベストスコアをインポート",
+    "zh-Hans": "通过微信授权捕获导入中二节奏最佳成绩",
+    "zh-Hant": "透過微信授權擷取匯入中二節奏最佳成績"
+  },
+  "需要启用一个国服档案。": {
+    "en": "Enable a CN-server profile first.",
+    "ja": "中国版サーバーのプロファイルを有効にしてください。",
+    "zh-Hans": "需要启用一个国服档案。",
+    "zh-Hant": "需要啟用一個國服檔案。"
+  },
+  "需要国服档案": {
+    "en": "CN-server profile required",
+    "ja": "中国版プロファイルが必要です",
+    "zh-Hans": "需要国服档案",
+    "zh-Hant": "需要國服檔案"
   }
 }

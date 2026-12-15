@@ -77,6 +77,7 @@ Open the latest successful run of the workflow for your platform. Download and e
 | Diving Fish | Authorize access in your browser to import personal bests. Higher local scores and existing play records are preserved. |
 | LXNS | Sign in to LXNS, authorize access, and paste the authorization code into the app to import scores into the active profile. |
 | Otogame | Switch to a Japan profile and sign in to import the latest four pages of play history. |
+| Wahlap (CN) | Switch to a CN profile, start local capture, open the authorization link in WeChat, and import best scores for every difficulty. Android captures the callback with a local VPN; on iOS, manually point the Wi-Fi HTTP proxy at the local address shown in the app and turn it off after syncing. |
 
 Sign in to Rhythmeta to create a backup manually. The service keeps the three most recent backups. Anyone with a download link can read the backup, so keep the link private.
 
@@ -197,7 +198,7 @@ Android recognition uses ONNX detection models and PaddleOCR. iOS uses Core ML d
 
 ## 🙏 Acknowledgments
 
-Thanks to LXNS for Chinese catalog data and aliases, [OTOGE DB](https://github.com/zvuc/otoge-db) for chart metadata, and Diving Fish, LXNS, and Otogame for score and play history services.
+Thanks to LXNS for Chinese catalog data and aliases, [OTOGE DB](https://github.com/zvuc/otoge-db) for chart metadata, Diving Fish, LXNS, and Otogame for score and play history services, and [chusearchsong](https://github.com/k4641321/chusearchsong_flutter)'s wahlap_proxy (derived from MaiproberPlus) for the Wahlap authorization capture implementation.
 
 ## 📄 License
 

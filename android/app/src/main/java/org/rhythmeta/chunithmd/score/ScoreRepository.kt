@@ -83,6 +83,24 @@ class ScoreRepository(
             }
         }
 
+    suspend fun importWahlap(
+        profileId: String,
+        payload: org.rhythmeta.chunithmd.shared.importing.WahlapPayload,
+        catalog: org.rhythmeta.chunithmd.shared.CatalogBundle,
+    ): org.rhythmeta.chunithmd.shared.importing.ScoreImportResult =
+        profileRepository.withActiveProfile(profileId) {
+            if (!org.rhythmeta.chunithmd.shared.importing.WahlapImportPolicy.isEligible(profileRepository.activeProfile.first()?.server)) {
+                throw org.rhythmeta.chunithmd.shared.importing.WahlapException("profile_ineligible")
+            }
+            database.withTransaction {
+                val plan = org.rhythmeta.chunithmd.shared.importing.WahlapImportPolicy.plan(
+                    payload, catalog, profileId, dao.forProfile(profileId).map { it.toDomain() }, clock(),
+                )
+                plan.records.forEach { dao.insert(ScoreRecordEntity.fromDomain(it)) }
+                plan.result
+            }
+        }
+
     suspend fun replaceRecords(records: List<ScoreRecord>) = database.withTransaction {
         dao.deleteAll()
         records.forEach { dao.insert(ScoreRecordEntity.fromDomain(it)) }

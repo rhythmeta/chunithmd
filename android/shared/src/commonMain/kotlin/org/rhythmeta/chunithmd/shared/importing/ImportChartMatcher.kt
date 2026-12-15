@@ -26,4 +26,4 @@ internal class ImportChartMatcher(catalog: CatalogBundle) {
     private val worldEndTitle = Regex("^(?:\\[([^]]+)\\]|【([^】]+)】)\\s*(.+)$")
 }
 
-data class ScoreImportResult(val fetched: Int, val updated: Int, val skipped: Int)
+data class ScoreImportResult(val fetched: Int, val updated: Int, val skipped: Int, val skippedTitles: List<String> = emptyList())

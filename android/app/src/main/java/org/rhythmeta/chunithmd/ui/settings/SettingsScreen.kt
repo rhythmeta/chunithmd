@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.VpnLock
 import androidx.compose.material.icons.Icons
 import org.rhythmeta.chunithmd.ui.components.FishIcon
 import androidx.compose.material.icons.rounded.Cloud
@@ -56,6 +57,7 @@ fun SettingsHome(
     onDivingFish: () -> Unit,
     onLxns: () -> Unit,
     onOtogame: (() -> Unit)?,
+    onWahlap: (() -> Unit)?,
     showScannerBoundingBoxes: Boolean,
     onShowScannerBoundingBoxesChange: (Boolean) -> Unit,
     contentTopPadding: Dp = 0.dp,
@@ -116,6 +118,14 @@ fun SettingsHome(
                         title = tr("Otogame 导入"),
                         summary = tr("导入成绩"),
                         onClick = onOtogame,
+                    )
+                }
+                if (onWahlap != null) {
+                    SettingsRow(
+                        icon = Icons.Rounded.VpnLock,
+                        title = tr("华立导入"),
+                        summary = tr("导入成绩"),
+                        onClick = onWahlap,
                     )
                 }
             }
