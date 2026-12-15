@@ -235,6 +235,13 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
         write(state.copy(playRecords = state.playRecords + plan.records.map { it.toBackup() }))
         return plan.result
     }
+    fun importWahlap(bundle: CatalogBundle, profileId: String, payload: WahlapPayload): ScoreImportResult {
+        val state = readForImport(profileId)
+        if (server(state) != ProfileServer.Cn) throw WahlapException("profile_ineligible")
+        val plan = WahlapImportPolicy.plan(payload, bundle, profileId, records(state), Clock.System.now().toEpochMilliseconds())
+        write(state.copy(playRecords = state.playRecords + plan.records.map { it.toBackup() }))
+        return plan.result
+    }
     private fun readForImport(profileId: String): BackupSnapshot = read().also {
         if (it.profiles.firstOrNull { profile -> profile.active }?.id != profileId) throw DivingFishException("profile_changed")
     }

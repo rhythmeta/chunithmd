@@ -231,6 +231,7 @@ private sealed interface AppRoute : NavKey {
     @Serializable data object Lxns : AppRoute
     @Serializable data object Otogame : AppRoute
     @Serializable data object OtogameLogin : AppRoute
+    @Serializable data object Wahlap : AppRoute
     @Serializable data object DivingFish : AppRoute
     @Serializable data object Account : AppRoute
     @Serializable data object CommunityAliases : AppRoute
@@ -676,6 +677,18 @@ private fun CatalogApp(
         otogameController.selectProfile(activeProfile?.id, activeProfile?.server)
     }
     DisposableEffect(otogameController) { onDispose { otogameController.disconnect() } }
+    val latestWahlapCatalog by rememberUpdatedState(bundle)
+    val wahlapClient = (communityContext as ChunithmdApplication).wahlapClient
+    val wahlapController = remember(wahlapClient, scoreRepository, scope) {
+        org.rhythmeta.chunithmd.shared.importing.WahlapImportController(wahlapClient, scope) { id, payload ->
+            scoreRepository.importWahlap(id, payload, latestWahlapCatalog
+                ?: throw org.rhythmeta.chunithmd.shared.importing.WahlapException("catalog_empty"))
+        }
+    }
+    LaunchedEffect(activeProfile?.id, activeProfile?.server) {
+        wahlapController.selectProfile(activeProfile?.id, activeProfile?.server)
+    }
+    DisposableEffect(wahlapController) { onDispose { wahlapController.disconnect() } }
     val recommendationSwitcherShowThreshold = with(LocalDensity.current) { 56.dp.toPx() }
     val recommendationSwitcherHideThreshold = with(LocalDensity.current) { 36.dp.toPx() }
     val bestTableSwitcherScrollConnection = rememberPageSwitcherScroll(bestTableSwitcherVisible) {
@@ -1048,7 +1061,7 @@ private fun CatalogApp(
             else -> false
         }
         AppPageScaffold(
-            title = titleOverride ?: when (page) { 20 -> tr("登录 Otogame"); 19 -> tr("Otogame 游玩记录"); 18 -> tr("LXNS 成绩导入"); 17 -> tr("水鱼成绩导入"); 16 -> tr("社区别名"); 15 -> tr("云端账户"); 14, 13 -> tr("收藏夹"); 12 -> tr("牌子进度"); 11 -> tr("定数表"); 10 -> tr("成绩查询"); 9 -> tr("吃分推荐"); 8 -> tr("随机歌曲"); 7 -> tr("Best 表"); 6 -> tr("用户档案"); 5 -> tr("静态数据"); 4 -> tr("主题"); 3 -> tr("设置"); 0 -> tr("主页"); 1 -> tr("扫描"); else -> tr("歌曲") },
+            title = titleOverride ?: when (page) { 21 -> tr("华立成绩导入"); 20 -> tr("登录 Otogame"); 19 -> tr("Otogame 游玩记录"); 18 -> tr("LXNS 成绩导入"); 17 -> tr("水鱼成绩导入"); 16 -> tr("社区别名"); 15 -> tr("云端账户"); 14, 13 -> tr("收藏夹"); 12 -> tr("牌子进度"); 11 -> tr("定数表"); 10 -> tr("成绩查询"); 9 -> tr("吃分推荐"); 8 -> tr("随机歌曲"); 7 -> tr("Best 表"); 6 -> tr("用户档案"); 5 -> tr("静态数据"); 4 -> tr("主题"); 3 -> tr("设置"); 0 -> tr("主页"); 1 -> tr("扫描"); else -> tr("歌曲") },
             largeTitle = page != 20,
             titleBarVisible = (!searching).takeIf { page == 2 || page == 10 },
             pageBackground = pageBackground,
@@ -1394,6 +1407,9 @@ private fun CatalogApp(
                     onOtogame = if (org.rhythmeta.chunithmd.shared.importing.OtogameImportPolicy.isEligible(activeProfile?.server)) {
                         { pushRoute(AppRoute.Otogame) }
                     } else null,
+                    onWahlap = if (org.rhythmeta.chunithmd.shared.importing.WahlapImportPolicy.isEligible(activeProfile?.server)) {
+                        { pushRoute(AppRoute.Wahlap) }
+                    } else null,
                     onCheckUpdates = { appUpdateViewModel.check() },
                     showScannerBoundingBoxes = themeSettings.showScannerBoundingBoxes,
                     onShowScannerBoundingBoxesChange = { scope.launch { themeRepository.setShowScannerBoundingBoxes(it) } },
@@ -1495,7 +1511,7 @@ private fun CatalogApp(
                 cancelScoreQuerySearch()
                 return@NavDisplay
             }
-            if (navBackStack.lastOrNull() == AppRoute.Otogame || navBackStack.lastOrNull() == AppRoute.OtogameLogin || navBackStack.lastOrNull() == AppRoute.Lxns || navBackStack.lastOrNull() == AppRoute.DivingFish || navBackStack.lastOrNull() == AppRoute.CommunityAliases || navBackStack.lastOrNull() == AppRoute.Account || navBackStack.lastOrNull() == AppRoute.Theme || navBackStack.lastOrNull() == AppRoute.Resources || navBackStack.lastOrNull() == AppRoute.Profiles || navBackStack.lastOrNull() == AppRoute.BestTable || navBackStack.lastOrNull() == AppRoute.RandomSong || navBackStack.lastOrNull() == AppRoute.Recommendations || navBackStack.lastOrNull() == AppRoute.ScoreQuery || navBackStack.lastOrNull() == AppRoute.ConstantTable || navBackStack.lastOrNull() == AppRoute.PlateProgress) {
+            if (navBackStack.lastOrNull() == AppRoute.Wahlap || navBackStack.lastOrNull() == AppRoute.Otogame || navBackStack.lastOrNull() == AppRoute.OtogameLogin || navBackStack.lastOrNull() == AppRoute.Lxns || navBackStack.lastOrNull() == AppRoute.DivingFish || navBackStack.lastOrNull() == AppRoute.CommunityAliases || navBackStack.lastOrNull() == AppRoute.Account || navBackStack.lastOrNull() == AppRoute.Theme || navBackStack.lastOrNull() == AppRoute.Resources || navBackStack.lastOrNull() == AppRoute.Profiles || navBackStack.lastOrNull() == AppRoute.BestTable || navBackStack.lastOrNull() == AppRoute.RandomSong || navBackStack.lastOrNull() == AppRoute.Recommendations || navBackStack.lastOrNull() == AppRoute.ScoreQuery || navBackStack.lastOrNull() == AppRoute.ConstantTable || navBackStack.lastOrNull() == AppRoute.PlateProgress) {
                 navBackStack.removeLastOrNull()
             } else if (currentRoute == AppRoute.OverPower || currentRoute is AppRoute.OverPowerLevel || navBackStack.lastOrNull() is AppRoute.SongDetail || navBackStack.lastOrNull() is AppRoute.CatalogSongDetail || navBackStack.lastOrNull() == AppRoute.Collections || navBackStack.lastOrNull() is AppRoute.CollectionDetail) {
                 navBackStack.removeLastOrNull()
@@ -1651,6 +1667,18 @@ private fun CatalogApp(
             AppFrame(20, resourcesTopBarScrollBehavior) { padding, _ ->
                 org.rhythmeta.chunithmd.ui.settings.OtogameLoginScreen(
                     otogameController, onDone = { navBackStack.removeLastOrNull() }, modifier = Modifier.padding(padding),
+                )
+            }
+        }
+        entry<AppRoute.Wahlap>(
+            transition = SettingsDetailTransition,
+            swipeDismiss = if (predictiveBackEnabled) NavSwipeDirection.LeftToRight else NavSwipeDirection.None,
+        ) {
+            AppFrame(21, resourcesTopBarScrollBehavior) { padding, connection ->
+                org.rhythmeta.chunithmd.ui.settings.WahlapImportScreen(
+                    wahlapController, activeProfile, profileRating, bundle?.catalog?.songs?.isNotEmpty() == true,
+                    modifier = Modifier.nestedScroll(connection),
+                    contentTopPadding = padding.calculateTopPadding(),
                 )
             }
         }

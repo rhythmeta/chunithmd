@@ -11,6 +11,7 @@ import org.rhythmeta.chunithmd.diagnostics.CrashLogStore
 class ChunithmdApplication : Application() {
     internal val crashLogStore by lazy { CrashLogStore(this) }
     internal val otogameClient by lazy { org.rhythmeta.chunithmd.shared.importing.OtogameClient() }
+    internal val wahlapClient by lazy { org.rhythmeta.chunithmd.shared.importing.WahlapClient() }
 
     /**
      * One catalog repository for the whole process: the activity and the jacket download service

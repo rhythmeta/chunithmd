@@ -33,6 +33,11 @@ struct SettingsView: View {
                         SettingsRowLabel(title: tr("从 Otogame 导入"), icon: "clock.arrow.trianglehead.counterclockwise.rotate.90", color: .orange)
                     }
                 }
+                if personal.snapshot.activeProfile?.server == "cn" {
+                    NavigationLink { ScoreImportView(provider: "wahlap") } label: {
+                        SettingsRowLabel(title: tr("从华立导入"), icon: "antenna.radiowaves.left.and.right", color: .green)
+                    }
+                }
             } header: { Text(tr("成绩同步")) } footer: { Text(tr("导入至当前档案，已有成绩会保留。")) }
             Section(tr("外观")) {
                 Picker(selection: $appearance) {
