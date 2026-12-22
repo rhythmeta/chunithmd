@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.VpnLock
 import androidx.compose.material.icons.Icons
 import org.rhythmeta.chunithmd.ui.components.FishIcon
 import androidx.compose.material.icons.rounded.Cloud
@@ -52,10 +53,11 @@ fun SettingsHome(
     onAccount: () -> Unit,
     accountClient: RhythmetaClient,
     onSendLogs: () -> Unit,
-    onCheckUpdates: () -> Unit,
+    onCheckUpdates: (() -> Unit)?,
     onDivingFish: () -> Unit,
     onLxns: () -> Unit,
     onOtogame: (() -> Unit)?,
+    onWahlap: (() -> Unit)?,
     showScannerBoundingBoxes: Boolean,
     onShowScannerBoundingBoxesChange: (Boolean) -> Unit,
     contentTopPadding: Dp = 0.dp,
@@ -118,6 +120,14 @@ fun SettingsHome(
                         onClick = onOtogame,
                     )
                 }
+                if (onWahlap != null) {
+                    SettingsRow(
+                        icon = Icons.Rounded.VpnLock,
+                        title = tr("从 NET 导入"),
+                        summary = tr("导入成绩"),
+                        onClick = onWahlap,
+                    )
+                }
             }
         }
         item {
@@ -139,7 +149,7 @@ fun SettingsHome(
         }
         item {
             SettingsSection(title = tr("关于")) {
-                SettingsRow(
+                if (onCheckUpdates != null) SettingsRow(
                     icon = Icons.Rounded.Download,
                     title = tr("检查更新"),
                     summary = tr("检查并下载最新 CI 构建"),

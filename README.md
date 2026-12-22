@@ -77,6 +77,7 @@ chunithmd 是 Rhythmeta 为 **CHUNITHM（中二节奏）** 玩家开发的 iOS �
 | 水鱼查分器（Diving Fish） | 在浏览器授权后导入最佳成绩，保留本地更好的成绩和已有记录。 |
 | 落雪咖啡屋（LXNS） | 登录落雪并授权，将授权码粘贴回应用，导入到当前档案。 |
 | Otogame | 切换至日服档案，登录后导入最近四页游玩记录。 |
+| 从 NET 导入（Android 国服） | 启动临时本地 VPN，复制链接并在微信文件传输助手中打开。授权后自动导入各难度最佳成绩。若微信未自动跳回，请手动返回 chunithmd。 |
 
 登录 Rhythmeta 后可以手动创建云备份，云端保留最近三份。持有下载链接的人可以读取备份内容，请勿公开分享。
 
@@ -126,7 +127,7 @@ cd android
 ./gradlew :app:assembleDebug
 ```
 
-产物位于 `android/app/build/outputs/apk/debug/app-debug.apk`。也可在 Android Studio 中打开 `android/`，选择 `app` 运行。
+Debug 包名为 `org.rhythmeta.chunithmd.debug`，可以与正式版共存，数据独立。产物位于 `android/app/build/outputs/apk/debug/app-debug.apk`。也可在 Android Studio 中打开 `android/`，选择 `app` 运行。
 
 Release 构建使用 `:app:assembleRelease`。签名读取 `ANDROID_KEYSTORE_PATH`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS` 和 `ANDROID_KEY_PASSWORD`，密钥库格式为 PKCS12。添加 `-PCHUNITHMD_SPLIT_RELEASE_APKS=true` 可按 CPU 架构拆分 APK。
 
@@ -197,7 +198,7 @@ Android 扫描使用 ONNX 检测模型与 PaddleOCR。iOS 使用 Core ML 检测�
 
 ## 🙏 致谢
 
-感谢落雪咖啡屋提供国服曲库和别名，[OTOGE DB](https://github.com/zvuc/otoge-db) 提供谱面资料，以及水鱼查分器、落雪咖啡屋和 Otogame 提供成绩与游玩记录服务。
+感谢落雪咖啡屋提供国服曲库和别名，[OTOGE DB](https://github.com/zvuc/otoge-db) 提供谱面资料，水鱼查分器、落雪咖啡屋和 Otogame 提供成绩与游玩记录服务，以及 [chusearchsong](https://github.com/k4641321/chusearchsong_flutter) 的 wahlap_proxy（源自 MaiproberPlus）提供华立授权捕获实现。
 
 ## 📄 许可证
 

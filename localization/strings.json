@@ -5746,5 +5746,185 @@
     "ja": "手順 2 · インポート",
     "zh-Hans": "步骤 2 · 导入",
     "zh-Hant": "步驟 2 · 匯入"
+  },
+  "NET 导入失败，请检查网络后重试。": {
+    "en": "NET import failed. Check your connection and try again.",
+    "ja": "NET からのインポートに失敗しました。接続を確認して再試行してください。",
+    "zh-Hans": "NET 导入失败，请检查网络后重试。",
+    "zh-Hant": "NET 匯入失敗，請檢查網路後重試。"
+  },
+  "NET 登录已失效，请重新授权。": {
+    "en": "Your NET session expired. Authorize again.",
+    "ja": "NET のセッションが切れました。再認証してください。",
+    "zh-Hans": "NET 登录已失效，请重新授权。",
+    "zh-Hant": "NET 登入已失效，請重新授權。"
+  },
+  "NET 返回的数据格式不正确，请稍后重试。": {
+    "en": "Unexpected data from NET. Try again later.",
+    "ja": "NET のデータ形式が無効です。後でもう一度お試しください。",
+    "zh-Hans": "NET 返回的数据格式不正确，请稍后重试。",
+    "zh-Hant": "NET 傳回的資料格式不正確，請稍後重試。"
+  },
+  "仅导入各难度最佳成绩，本地更好的成绩会保留。": {
+    "en": "Only best scores per difficulty are imported; better local scores are kept.",
+    "ja": "各難易度のベストスコアのみをインポートします。ローカルのより良いスコアは保持されます。",
+    "zh-Hans": "仅导入各难度最佳成绩，本地更好的成绩会保留。",
+    "zh-Hant": "僅匯入各難度最佳成績，本地更好的成績會保留。"
+  },
+  "从 NET 导入": {
+    "en": "Import from NET",
+    "ja": "NET からインポート",
+    "zh-Hans": "从 NET 导入",
+    "zh-Hant": "從 NET 匯入"
+  },
+  "停止服务": {
+    "en": "Stop service",
+    "ja": "サービスを停止",
+    "zh-Hans": "停止服务",
+    "zh-Hant": "停止服務"
+  },
+  "启动服务": {
+    "en": "Start service",
+    "ja": "サービスを開始",
+    "zh-Hans": "启动服务",
+    "zh-Hant": "啟動服務"
+  },
+  "复制授权链接": {
+    "en": "Copy authorization link",
+    "ja": "認証リンクをコピー",
+    "zh-Hans": "复制授权链接",
+    "zh-Hant": "複製授權連結"
+  },
+  "如未自动返回，请手动切回应用。": {
+    "en": "If the app doesn’t open, switch back manually.",
+    "ja": "自動で戻らない場合は、手動でアプリに戻ってください。",
+    "zh-Hans": "如未自动返回，请手动切回应用。",
+    "zh-Hant": "如未自動返回，請手動切換回應用程式。"
+  },
+  "导入失败": {
+    "en": "Import failed",
+    "ja": "インポートに失敗しました",
+    "zh-Hans": "导入失败",
+    "zh-Hant": "匯入失敗"
+  },
+  "导入期间将临时启用本地 VPN，结束后自动关闭。": {
+    "en": "A local VPN will run during import and stop automatically.",
+    "ja": "インポート中のみローカル VPN を使用し、完了後に自動停止します。",
+    "zh-Hans": "导入期间将临时启用本地 VPN，结束后自动关闭。",
+    "zh-Hant": "匯入期間將暫時啟用本機 VPN，結束後自動關閉。"
+  },
+  "导入超时，请重新启动服务。": {
+    "en": "Import timed out. Restart the service.",
+    "ja": "タイムアウトしました。サービスを再起動してください。",
+    "zh-Hans": "导入超时，请重新启动服务。",
+    "zh-Hant": "匯入逾時，請重新啟動服務。"
+  },
+  "将链接发给微信文件传输助手，点击链接完成授权。成绩将自动导入。": {
+    "en": "Send the link to File Transfer in WeChat and open it to authorize. Scores will import automatically.",
+    "ja": "WeChat のファイル転送にリンクを送り、開いて認証してください。スコアは自動でインポートされます。",
+    "zh-Hans": "将链接发给微信文件传输助手，点击链接完成授权。成绩将自动导入。",
+    "zh-Hant": "將連結傳給微信檔案傳輸助手，點選連結完成授權。成績將自動匯入。"
+  },
+  "微信授权": {
+    "en": "WeChat authorization",
+    "ja": "WeChat 認証",
+    "zh-Hans": "微信授权",
+    "zh-Hant": "微信授權"
+  },
+  "打开微信": {
+    "en": "Open WeChat",
+    "ja": "WeChat を開く",
+    "zh-Hans": "打开微信",
+    "zh-Hant": "開啟微信"
+  },
+  "授权链接不正确，请重新获取授权链接。": {
+    "en": "That authorization link is not valid. Get a new one and try again.",
+    "ja": "認証リンクが正しくありません。新しいリンクを取得して再試行してください。",
+    "zh-Hans": "授权链接不正确，请重新获取授权链接。",
+    "zh-Hant": "授權連結不正確，請重新取得授權連結。"
+  },
+  "无法启动本地服务，请重试。": {
+    "en": "Couldn’t start the local service. Try again.",
+    "ja": "ローカルサービスを開始できません。もう一度お試しください。",
+    "zh-Hans": "无法启动本地服务，请重试。",
+    "zh-Hant": "無法啟動本機服務，請重試。"
+  },
+  "无法打开微信，请确认已安装微信。": {
+    "en": "Can’t open WeChat. Check that it’s installed.",
+    "ja": "WeChat を開けません。インストールされているか確認してください。",
+    "zh-Hans": "无法打开微信，请确认已安装微信。",
+    "zh-Hant": "無法開啟微信，請確認已安裝微信。"
+  },
+  "本地 VPN 已启动，等待微信授权。": {
+    "en": "Local VPN started. Waiting for WeChat authorization.",
+    "ja": "ローカル VPN を起動しました。WeChat での認証を待っています。",
+    "zh-Hans": "本地 VPN 已启动，等待微信授权。",
+    "zh-Hant": "本機 VPN 已啟動，等待微信授權。"
+  },
+  "如果微信提示连接超时，请点「停止服务」关闭本地 VPN。": {
+    "en": "If WeChat reports a connection timeout, tap “Stop service” to turn off the local VPN.",
+    "ja": "WeChat で接続がタイムアウトした場合は、「サービスを停止」をタップしてローカル VPN をオフにしてください。",
+    "zh-Hans": "如果微信提示连接超时，请点「停止服务」关闭本地 VPN。",
+    "zh-Hant": "如果微信提示連線逾時，請點「停止服務」關閉本機 VPN。"
+  },
+  "正在停止服务…": {
+    "en": "Stopping service…",
+    "ja": "サービスを停止中…",
+    "zh-Hans": "正在停止服务…",
+    "zh-Hant": "正在停止服務…"
+  },
+  "未授予 VPN 权限，无法启动服务。": {
+    "en": "VPN permission is required to start the service.",
+    "ja": "サービスの開始には VPN の許可が必要です。",
+    "zh-Hans": "未授予 VPN 权限，无法启动服务。",
+    "zh-Hant": "未授予 VPN 權限，無法啟動服務。"
+  },
+  "本地服务": {
+    "en": "Local service",
+    "ja": "ローカルサービス",
+    "zh-Hans": "本地服务",
+    "zh-Hant": "本機服務"
+  },
+  "正在启动…": {
+    "en": "Starting…",
+    "ja": "開始中…",
+    "zh-Hans": "正在启动…",
+    "zh-Hant": "正在啟動…"
+  },
+  "正在导入成绩…": {
+    "en": "Importing scores…",
+    "ja": "スコアをインポート中…",
+    "zh-Hans": "正在导入成绩…",
+    "zh-Hant": "正在匯入成績…"
+  },
+  "请返回 chunithmd 查看详情。": {
+    "en": "Return to chunithmd for details.",
+    "ja": "詳細は chunithmd でご確認ください。",
+    "zh-Hans": "请返回 chunithmd 查看详情。",
+    "zh-Hant": "請返回 chunithmd 查看詳情。"
+  },
+  "返回 chunithmd": {
+    "en": "Return to chunithmd",
+    "ja": "chunithmd に戻る",
+    "zh-Hans": "返回 chunithmd",
+    "zh-Hant": "返回 chunithmd"
+  },
+  "连接 NET 服务器失败，请检查网络后重试。": {
+    "en": "Couldn’t connect to NET. Check your connection and try again.",
+    "ja": "NET に接続できません。接続を確認して再試行してください。",
+    "zh-Hans": "连接 NET 服务器失败，请检查网络后重试。",
+    "zh-Hant": "連線至 NET 伺服器失敗，請檢查網路後重試。"
+  },
+  "通过微信授权导入国服最佳成绩": {
+    "en": "Authorize in WeChat to import CN personal bests",
+    "ja": "WeChat で認証して中国版の自己ベストをインポート",
+    "zh-Hans": "通过微信授权导入国服最佳成绩",
+    "zh-Hant": "透過微信授權匯入中國版最佳成績"
+  },
+  "需要启用一个国服档案。": {
+    "en": "Enable a CN-server profile first.",
+    "ja": "中国版サーバーのプロファイルを有効にしてください。",
+    "zh-Hans": "需要启用一个国服档案。",
+    "zh-Hant": "需要啟用一個國服檔案。"
   }
 }

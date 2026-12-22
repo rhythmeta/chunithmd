@@ -89,6 +89,18 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            // Published APKs have a different application ID. Allow a dedicated feed for local testing.
+            buildConfigField("String", "UPDATE_URL", buildConfigString(
+                providers.gradleProperty("CHUNITHMD_UPDATE_URL").orNull.orEmpty(),
+            ))
+        }
+        configureEach {
+            val netScheme = if (name == "debug") "chunithmd-debug" else "chunithmd"
+            manifestPlaceholders["netReturnScheme"] = netScheme
+            buildConfigField("String", "NET_RETURN_SCHEME", buildConfigString(netScheme))
+        }
         release {
             optimization {
                 // Kotlin Multiplatform/Ktor file classes currently trigger an

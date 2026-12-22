@@ -77,6 +77,7 @@ Open the latest successful run of the workflow for your platform. Download and e
 | Diving Fish | Authorize access in your browser to import personal bests. Higher local scores and existing play records are preserved. |
 | LXNS | Sign in to LXNS, authorize access, and paste the authorization code into the app to import scores into the active profile. |
 | Otogame | Switch to a Japan profile and sign in to import the latest four pages of play history. |
+| Import from NET (Android, CN) | Start the temporary local VPN, copy the link and open it in WeChat File Transfer. After authorization, personal bests import automatically. Switch back to chunithmd manually if WeChat does not reopen it. |
 
 Sign in to Rhythmeta to create a backup manually. The service keeps the three most recent backups. Anyone with a download link can read the backup, so keep the link private.
 
@@ -126,7 +127,7 @@ cd android
 ./gradlew :app:assembleDebug
 ```
 
-The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. Alternatively, open `android/` in Android Studio and run the `app` configuration.
+The debug build (`org.rhythmeta.chunithmd.debug`) installs alongside the release build with separate data. The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. Alternatively, open `android/` in Android Studio and run the `app` configuration.
 
 For a release build, use `:app:assembleRelease`. Signing reads `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`, using a PKCS12 keystore. Add `-PCHUNITHMD_SPLIT_RELEASE_APKS=true` to generate separate APKs for each CPU architecture.
 
@@ -197,7 +198,7 @@ Android recognition uses ONNX detection models and PaddleOCR. iOS uses Core ML d
 
 ## 🙏 Acknowledgments
 
-Thanks to LXNS for Chinese catalog data and aliases, [OTOGE DB](https://github.com/zvuc/otoge-db) for chart metadata, and Diving Fish, LXNS, and Otogame for score and play history services.
+Thanks to LXNS for Chinese catalog data and aliases, [OTOGE DB](https://github.com/zvuc/otoge-db) for chart metadata, Diving Fish, LXNS, and Otogame for score and play history services, and [chusearchsong](https://github.com/k4641321/chusearchsong_flutter)'s wahlap_proxy (derived from MaiproberPlus) for the Wahlap authorization capture implementation.
 
 ## 📄 License
 
