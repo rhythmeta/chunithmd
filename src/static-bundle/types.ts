@@ -51,6 +51,10 @@ export type LxnsDifficulty = {
 export type LxnsSong = {
 	id: number;
 	title: string;
+	/** LXNS keeps removed CN songs in the list and marks them disabled instead of dropping them. */
+	disabled?: boolean;
+	/** Unlock-required song; still playable in CN, unlike disabled. */
+	locked?: boolean;
 	artist?: string;
 	genre?: string;
 	bpm?: number;
