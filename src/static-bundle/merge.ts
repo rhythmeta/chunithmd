@@ -70,7 +70,8 @@ export const validateLxnsSongList = (value: unknown): LxnsSongList => {
 	if (!Array.isArray(record.songs)) throw new Error("LXNS song data must contain a songs array.");
 	for (const song of record.songs) {
 		const item = asRecord(song);
-		if (!Number.isSafeInteger(item.id) || typeof item.title !== "string" || !Array.isArray(item.difficulties)) {
+		if (!Number.isSafeInteger(item.id) || typeof item.title !== "string" || !Array.isArray(item.difficulties)
+			|| (item.disabled !== undefined && typeof item.disabled !== "boolean")) {
 			throw new Error("LXNS song data contains an invalid song.");
 		}
 	}
@@ -118,6 +119,7 @@ export const mergeSources = (primary: PrimaryData, lxns: LxnsSongList, aliasData
 	for (const [songId, lxnsSong] of matchedLxnsByPrimaryId) primaryIdByLxnsId.set(lxnsSong.id, songId);
 	const worldEndByOrigin = new Map<number, LxnsSong[]>();
 	for (const song of lxns.songs) {
+		if (song.disabled) continue;
 		for (const difficulty of song.difficulties) {
 			if (difficulty.difficulty !== 5 || difficulty.origin_id === undefined) continue;
 			const values = worldEndByOrigin.get(difficulty.origin_id) ?? [];
@@ -129,7 +131,10 @@ export const mergeSources = (primary: PrimaryData, lxns: LxnsSongList, aliasData
 	let cnChartMatchCount = 0;
 	let cnChartMissingCount = 0;
 	const songs: BundleSong[] = primary.songs.map((song) => {
-		const matched = matchedLxnsByPrimaryId.get(song.songId);
+		// A disabled LXNS entry is a song removed from CN: keep the title/alias match,
+		// but no chart may become CN-available through it.
+		const matchedEntry = matchedLxnsByPrimaryId.get(song.songId);
+		const matched = matchedEntry?.disabled ? undefined : matchedEntry;
 		const charts: RegionOverride["charts"] = {};
 		for (const sheet of song.sheets) {
 			const key = chartKey(sheet.type, sheet.difficulty);

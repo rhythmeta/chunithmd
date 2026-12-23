@@ -58,3 +58,23 @@ test("uses original title and artist to disambiguate case-folded titles", () => 
 	);
 	assert.equal(result.report.matchedSongCount, 1);
 });
+
+test("LXNS disabled songs are unavailable in CN but keep their aliases; locked songs stay available", () => {
+	const disabled = mergeSources(primary(), {
+		...lxns,
+		songs: lxns.songs.map((song) => song.id === 10 ? { ...song, disabled: true, locked: true } : song),
+	}, { aliases: [{ song_id: 10, aliases: ["test"] }] });
+	const disabledSong = disabled.payload.catalog.songs[0];
+	assert.ok(disabledSong);
+	assert.equal(disabledSong.regionOverrides.cn.available, false);
+	assert.deepEqual(disabledSong.regionOverrides.cn.charts["std:master"], { available: false });
+	assert.deepEqual(disabled.payload.aliases["song-a"], ["test"]);
+
+	const locked = mergeSources(primary(), {
+		...lxns,
+		songs: lxns.songs.map((song) => song.id === 10 ? { ...song, locked: true } : song),
+	}, { aliases: [] });
+	assert.equal(locked.payload.catalog.songs[0]?.regionOverrides.cn.available, true);
+	assert.deepEqual(locked.payload.catalog.songs[0]?.regionOverrides.cn.charts["std:master"],
+		{ available: true, level: "13", levelValue: 13.4 });
+});
