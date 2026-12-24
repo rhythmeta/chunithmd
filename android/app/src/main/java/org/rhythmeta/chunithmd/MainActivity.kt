@@ -24,7 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.Row
@@ -35,13 +34,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Preview
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.PersonAdd
@@ -221,11 +219,8 @@ import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 
 @Serializable
-private sealed interface AppRoute : NavKey {
+internal sealed interface AppRoute : NavKey {
     @Serializable data object Home : AppRoute
-//    @Serializable data object Scan : AppRoute
-//    @Serializable data object Catalog : AppRoute
-//    @Serializable data object Settings : AppRoute
     @Serializable data object Theme : AppRoute
     @Serializable data object Resources : AppRoute
     @Serializable data object Lxns : AppRoute
@@ -246,6 +241,7 @@ private sealed interface AppRoute : NavKey {
     @Serializable data object PlateProgress : AppRoute
     @Serializable data object Collections : AppRoute
     @Serializable data class CollectionDetail(val collectionId: String) : AppRoute
+    @Serializable data class ChartPreview(val songId: String, val chartType: String) : AppRoute
     @Serializable data class SongDetail(val songId: String) : AppRoute
     @Serializable data class CatalogSongDetail(val songId: String, val transitionId: String = "") : AppRoute
 }
@@ -362,7 +358,6 @@ class CatalogStateViewModel : ViewModel() {
 
     override fun onCleared() {
         scope.cancel()
-//        super.onCleared()
     }
 }
 
@@ -692,7 +687,7 @@ private fun CatalogApp(
     }
     DisposableEffect(otogameController) { onDispose { otogameController.disconnect() } }
     val latestWahlapCatalog by rememberUpdatedState(bundle)
-    val wahlapClient = (communityContext as ChunithmdApplication).wahlapClient
+    val wahlapClient = communityContext.wahlapClient
     val wahlapController = remember(wahlapClient, scoreRepository, scope) {
         org.rhythmeta.chunithmd.shared.importing.WahlapImportController(wahlapClient, scope) { id, payload ->
             scoreRepository.importWahlap(id, payload, latestWahlapCatalog
@@ -1451,6 +1446,7 @@ private fun CatalogApp(
 
     @Composable
     fun SongDetailPage(songId: String, coverTransition: CatalogCoverTransition? = null) {
+        var chartType by rememberSaveable(songId) { mutableStateOf<String?>(null) }
         var showTopTitle by rememberSaveable(songId) { mutableStateOf(false) }
         var songDetailBackground by remember(songId) { mutableStateOf<Color?>(null) }
         var jacketColor by remember(songId) { mutableStateOf<Color?>(null) }
@@ -1478,6 +1474,11 @@ private fun CatalogApp(
                 },
                 actions = {
                     if (song != null) {
+                        MiuixIconButton(onClick = {
+                            chartType?.let { pushRoute(AppRoute.ChartPreview(song.songId, it)) }
+                        }) {
+                            MiuixIcon(Icons.Rounded.Preview, contentDescription = tr("谱面预览"))
+                        }
                         val isFavorite = song.songId in favoriteSongIds
                         MiuixIconButton(onClick = {
                             scope.launch { favoriteSongRepository.setFavorite(song.songId, !isFavorite) }
@@ -1493,6 +1494,8 @@ private fun CatalogApp(
             ) { padding, topBarScrollConnection ->
                 SongDetailScreen(
                     song = song,
+                    selectedType = chartType,
+                    onTypeSelected = { chartType = it },
                     opBySheet = opBySheet,
                     activeServer = activeProfile?.server ?: org.rhythmeta.chunithmd.shared.ProfileServer.Jp,
                     loading = bundle == null,
@@ -1536,7 +1539,7 @@ private fun CatalogApp(
             }
             if (navBackStack.lastOrNull() == AppRoute.Wahlap || navBackStack.lastOrNull() == AppRoute.Otogame || navBackStack.lastOrNull() == AppRoute.OtogameLogin || navBackStack.lastOrNull() == AppRoute.Lxns || navBackStack.lastOrNull() == AppRoute.DivingFish || navBackStack.lastOrNull() == AppRoute.CommunityAliases || navBackStack.lastOrNull() == AppRoute.Account || navBackStack.lastOrNull() == AppRoute.Theme || navBackStack.lastOrNull() == AppRoute.Resources || navBackStack.lastOrNull() == AppRoute.Profiles || navBackStack.lastOrNull() == AppRoute.BestTable || navBackStack.lastOrNull() == AppRoute.RandomSong || navBackStack.lastOrNull() == AppRoute.Recommendations || navBackStack.lastOrNull() == AppRoute.ScoreQuery || navBackStack.lastOrNull() == AppRoute.ConstantTable || navBackStack.lastOrNull() == AppRoute.PlateProgress) {
                 navBackStack.removeLastOrNull()
-            } else if (currentRoute == AppRoute.OverPower || currentRoute is AppRoute.OverPowerLevel || navBackStack.lastOrNull() is AppRoute.SongDetail || navBackStack.lastOrNull() is AppRoute.CatalogSongDetail || navBackStack.lastOrNull() == AppRoute.Collections || navBackStack.lastOrNull() is AppRoute.CollectionDetail) {
+            } else if (currentRoute is AppRoute.ChartPreview || currentRoute == AppRoute.OverPower || currentRoute is AppRoute.OverPowerLevel || navBackStack.lastOrNull() is AppRoute.SongDetail || navBackStack.lastOrNull() is AppRoute.CatalogSongDetail || navBackStack.lastOrNull() == AppRoute.Collections || navBackStack.lastOrNull() is AppRoute.CollectionDetail) {
                 navBackStack.removeLastOrNull()
             } else if (navBackStack.size > 1) {
                 navBackStack.removeLastOrNull()
@@ -1957,6 +1960,33 @@ private fun CatalogApp(
                     topBarScrollConnection = connection,
                     onOpenCollection = { pushRoute(AppRoute.CollectionDetail(it)) },
                     onOpenSong = { pushRoute(AppRoute.SongDetail(it)) },
+                )
+            }
+        }
+        entry<AppRoute.ChartPreview>(
+            transition = SettingsDetailTransition,
+            swipeDismiss = if (predictiveBackEnabled) NavSwipeDirection.LeftToRight else NavSwipeDirection.None,
+        ) { route ->
+            AppPageScaffold(
+                title = tr("谱面预览"),
+                pageBackground = MiuixTheme.colorScheme.background,
+                blurEnabled = enableBlur,
+                progressiveBlurEnabled = LocalEnableTopBarProgressiveBlur.current,
+                modifier = Modifier.blockPoppedEntryTouches(),
+                navigationIcon = {
+                    MiuixIconButton(onClick = { navBackStack.removeLastOrNull() }) {
+                        MiuixIcon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("返回"))
+                    }
+                },
+            ) { padding, connection ->
+                org.rhythmeta.chunithmd.ui.chart.ChartPreviewScreen(
+                    song = bundle?.catalog?.songs?.firstOrNull { it.songId == route.songId },
+                    type = route.chartType,
+                    playerName = activeProfile?.name.orEmpty(),
+                    playerRating = profileRating,
+                    localJacketPath = repository::localJacketPath,
+                    modifier = Modifier.nestedScroll(connection),
+                    contentPadding = padding,
                 )
             }
         }

@@ -11,7 +11,7 @@ adb -s "$serial" install -r android/app/build/outputs/apk/androidTest/debug/app-
 result_file=$(mktemp)
 trap 'rm -f "$result_file"' EXIT
 adb -s "$serial" shell am instrument -w -r -e class "$test_class" \
-    org.rhythmeta.chunithmd.debug.test/androidx.test.runner.AndroidJUnitRunner > "$result_file"
+    org.rhythmeta.chunithmd.test/androidx.test.runner.AndroidJUnitRunner > "$result_file"
 cat "$result_file"
 # am instrument can return shell status 0 even when the JUnit run failed.
 rg -q '^OK \([0-9]+ tests?\)' "$result_file"

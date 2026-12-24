@@ -5926,5 +5926,263 @@
     "ja": "中国版サーバーのプロファイルを有効にしてください。",
     "zh-Hans": "需要启用一个国服档案。",
     "zh-Hant": "需要啟用一個國服檔案。"
+  },
+  "倍速": {
+    "en": "Playback speed",
+    "ja": "再生速度",
+    "zh-Hans": "倍速",
+    "zh-Hant": "播放速度"
+  },
+  "播放": {
+    "en": "Play",
+    "ja": "再生",
+    "zh-Hans": "播放",
+    "zh-Hant": "播放"
+  },
+  "暂停": {
+    "en": "Pause",
+    "ja": "一時停止",
+    "zh-Hans": "暂停",
+    "zh-Hant": "暫停"
+  },
+  "正在加载谱面…": {
+    "en": "Loading chart…",
+    "ja": "譜面を読み込み中…",
+    "zh-Hans": "正在加载谱面…",
+    "zh-Hant": "正在載入譜面…"
+  },
+  "正在加载音乐…": {
+    "en": "Loading music…",
+    "ja": "楽曲を読み込み中…",
+    "zh-Hans": "正在加载音乐…",
+    "zh-Hant": "正在載入音樂…"
+  },
+  "此难度暂无可用谱面": {
+    "en": "No chart available for this difficulty",
+    "ja": "この難易度の譜面はありません",
+    "zh-Hans": "此难度暂无可用谱面",
+    "zh-Hant": "此難度暫無可用譜面"
+  },
+  "流速": {
+    "en": "Note speed",
+    "ja": "ノーツ速度",
+    "zh-Hans": "流速",
+    "zh-Hant": "流速"
+  },
+  "谱面加载失败": {
+    "en": "Could not load chart",
+    "ja": "譜面の読み込みに失敗しました",
+    "zh-Hans": "谱面加载失败",
+    "zh-Hant": "譜面載入失敗"
+  },
+  "谱面预览": {
+    "en": "Chart preview",
+    "ja": "譜面プレビュー",
+    "zh-Hans": "谱面预览",
+    "zh-Hant": "譜面預覽"
+  },
+  "镜像": {
+    "en": "Mirror",
+    "ja": "ミラー",
+    "zh-Hans": "镜像",
+    "zh-Hant": "鏡像"
+  },
+  "音乐不可用，已切换到静音预览": {
+    "en": "Music unavailable. Silent preview enabled.",
+    "ja": "楽曲を再生できないため、無音でプレビューします",
+    "zh-Hans": "音乐不可用，已切换到静音预览",
+    "zh-Hant": "音樂無法播放，已切換至靜音預覽"
+  },
+  "速度": {
+    "en": "Speed",
+    "ja": "速度",
+    "zh-Hans": "速度",
+    "zh-Hant": "速度"
+  },
+  "显示": {
+    "en": "Display",
+    "ja": "表示",
+    "zh-Hans": "显示",
+    "zh-Hant": "顯示"
+  },
+  "上一小节": {
+    "en": "Previous measure",
+    "ja": "前の小節",
+    "zh-Hans": "上一小节",
+    "zh-Hant": "上一小節"
+  },
+  "下一小节": {
+    "en": "Next measure",
+    "ja": "次の小節",
+    "zh-Hans": "下一小节",
+    "zh-Hant": "下一小節"
+  },
+  "关闭打击音效": {
+    "en": "Mute hit sounds",
+    "ja": "打撃音をオフにする",
+    "zh-Hans": "关闭打击音效",
+    "zh-Hant": "關閉打擊音效"
+  },
+  "开启打击音效": {
+    "en": "Enable hit sounds",
+    "ja": "打撃音をオンにする",
+    "zh-Hans": "开启打击音效",
+    "zh-Hant": "開啟打擊音效"
+  },
+  "全屏播放": {
+    "en": "Play fullscreen",
+    "ja": "全画面で再生",
+    "zh-Hans": "全屏播放",
+    "zh-Hant": "全螢幕播放"
+  },
+  "退出全屏": {
+    "en": "Exit fullscreen",
+    "ja": "全画面を終了",
+    "zh-Hans": "退出全屏",
+    "zh-Hant": "退出全螢幕"
+  },
+  "节奏解析": {
+    "en": "Chart rhythm",
+    "ja": "リズム解析",
+    "zh-Hans": "节奏解析",
+    "zh-Hant": "節奏解析"
+  },
+  "节奏解析速度": {
+    "en": "Rhythm lane speed",
+    "ja": "リズム解析速度",
+    "zh-Hans": "节奏解析速度",
+    "zh-Hant": "節奏解析速度"
+  },
+  "播放速度": {
+    "en": "Playback speed",
+    "ja": "再生速度",
+    "zh-Hans": "播放速度",
+    "zh-Hant": "播放速度"
+  },
+  "杂项": {
+    "en": "Miscellaneous",
+    "ja": "その他",
+    "zh-Hans": "杂项",
+    "zh-Hant": "雜項"
+  },
+  "禁用全屏模式手势操作": {
+    "en": "Disable fullscreen gestures",
+    "ja": "全画面時のジェスチャーを無効にする",
+    "zh-Hans": "禁用全屏模式手势操作",
+    "zh-Hant": "停用全螢幕模式手勢操作"
+  },
+  "保持谱面流速": {
+    "en": "Keep note speed constant",
+    "ja": "ノーツ速度を維持",
+    "zh-Hans": "保持谱面流速",
+    "zh-Hant": "保持譜面流速"
+  },
+  "谱面镜像": {
+    "en": "Mirror chart",
+    "ja": "ミラー",
+    "zh-Hans": "谱面镜像",
+    "zh-Hant": "譜面鏡像"
+  },
+  "判定显示": {
+    "en": "Show judgments",
+    "ja": "判定表示",
+    "zh-Hans": "判定显示",
+    "zh-Hant": "判定顯示"
+  },
+  "打击特效显示": {
+    "en": "Show hit effects",
+    "ja": "ヒットエフェクト表示",
+    "zh-Hans": "打击特效显示",
+    "zh-Hant": "打擊特效顯示"
+  },
+  "判定显示位置": {
+    "en": "Judgment position",
+    "ja": "判定表示位置",
+    "zh-Hans": "判定显示位置",
+    "zh-Hant": "判定顯示位置"
+  },
+  "下": {
+    "en": "Low",
+    "ja": "下",
+    "zh-Hans": "下",
+    "zh-Hant": "下"
+  },
+  "中": {
+    "en": "Middle",
+    "ja": "中",
+    "zh-Hans": "中",
+    "zh-Hant": "中"
+  },
+  "上": {
+    "en": "High",
+    "ja": "上",
+    "zh-Hans": "上",
+    "zh-Hant": "上"
+  },
+  "天": {
+    "en": "Top",
+    "ja": "天",
+    "zh-Hans": "天",
+    "zh-Hant": "天"
+  },
+  "轨道分割线": {
+    "en": "Lane divisions",
+    "ja": "レーン分割線",
+    "zh-Hans": "轨道分割线",
+    "zh-Hant": "軌道分割線"
+  },
+  "关闭": {
+    "en": "Off",
+    "ja": "オフ",
+    "zh-Hans": "关闭",
+    "zh-Hant": "關閉"
+  },
+  "挡板位置": {
+    "en": "Wall position",
+    "ja": "フィールドウォール位置",
+    "zh-Hans": "挡板位置",
+    "zh-Hant": "擋板位置"
+  },
+  "音频": {
+    "en": "Audio",
+    "ja": "オーディオ",
+    "zh-Hans": "音频",
+    "zh-Hant": "音訊"
+  },
+  "音乐音量": {
+    "en": "Music volume",
+    "ja": "楽曲音量",
+    "zh-Hans": "音乐音量",
+    "zh-Hant": "音樂音量"
+  },
+  "音效音量": {
+    "en": "Sound effects volume",
+    "ja": "効果音音量",
+    "zh-Hans": "音效音量",
+    "zh-Hant": "音效音量"
+  },
+  "音乐不可用": {
+    "en": "Music unavailable",
+    "ja": "楽曲を再生できません",
+    "zh-Hans": "音乐不可用",
+    "zh-Hant": "音樂無法使用"
+  },
+  "该歌曲没有可预览的谱面": {
+    "en": "No previewable chart for this song",
+    "ja": "この楽曲にはプレビューできる譜面がありません",
+    "zh-Hans": "该歌曲没有可预览的谱面",
+    "zh-Hant": "該歌曲沒有可預覽的譜面"
+  },
+  "无法加载谱面预览": {
+    "en": "Could not load the chart preview",
+    "ja": "譜面プレビューを読み込めません",
+    "zh-Hans": "无法加载谱面预览",
+    "zh-Hant": "無法載入譜面預覽"
+  },
+  "{0}/s": {
+    "en": "{0}/s",
+    "ja": "{0}/s",
+    "zh-Hans": "{0}/s",
+    "zh-Hant": "{0}/s"
   }
 }

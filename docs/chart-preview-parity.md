@@ -1,0 +1,151 @@
+# Android 谱面预览对照测试
+
+参考版本为 [LXNS chunithm-chart-engine c51d089](https://github.com/Lxns-Network/maimai-prober-frontend/tree/c51d089593d211e877a6deaa283f2fc13ae2f739/packages/chunithm-chart-engine)。测试谱位于 `android/app/src/test/resources/chart/projection.c2s`，由本项目构造。Android 使用 Kotlin 实现渲染，资源从用户提供的 CHUNPACK 包离线转换。
+
+## 运行时数据源
+
+应用内预览不请求 LXNS。共享层的 `ChartPreviewRepository` 从 `https://chusandump.rhythmeta.org/mapping.json` 读取曲目索引，按映射中的 `charts/...c2s` 下载谱面，并按 `audio/...ogg` 下载音乐。
+
+加载流程与 maimaid 对齐：
+- WORLD'S END（含旧版 type 4 槽位）的 mapping 谱面 `level` 为空时，预览等级读取歌曲的 `we_kanji`，在右侧 LEVEL 框中按参考 HUD 的四角顶点色绘制渐变字；标准谱面读取 mapping 的 `level`（缺省回退 catalog）绘制数字。
+- 长按舞台 1.5× 加速时，在右上角 HUD 下方右对齐显示金色 `1.5X`（`#FFD700`，与 maimaid 相同颜色与投影）。舞台右下角的全屏按钮会进入无系统栏的传感器横屏全屏播放，退出/返回后恢复原方向与系统栏。
+
+- 横向拖动舞台会从当前位置快进或快退，滑动一整个舞台宽度对应全曲时长。松手后恢复拖动前的播放或暂停状态。全屏点按或拖动会显示带渐变遮罩的密度进度条，可以直接点按或拖动它定位。进度条在操作结束 2.5 秒后淡出。非全屏沿用舞台下方的进度条。
+- 「杂项」中的「禁用全屏模式手势操作」默认关闭。开启后，全屏下隐藏密度进度条，并禁用双击播放或暂停、拖动进度和长按加速。非全屏操作保持不变。
+- 显示选项里的「打击特效显示」默认开启。关闭后隐藏打击粒子、EX 舞台光效和 SLIDE 持续特效，判定文字由「判定显示」控制。右侧扬声器按钮只切换打击音效，保留音乐音量。
+- 密度条、节奏解析与详情页统计统一使用 TAP 红、HOLD 橙、SLIDE 蓝、AIR 绿、FLICK 青的分类颜色。
+
+- 进入预览先用普通进度环检查 mapping 并下载、解析选中难度的谱面；没有谱面或谱面加载失败时显示对应的提示页和重试按钮。
+- 只有谱面解析完成后才显示难度切换器、主舞台、播放控制、节奏时间线和全部设置（不再先用 skeleton 占位）；音乐仍可在谱面就绪后继续流式加载，舞台左下角显示下载进度。
+- 音乐按 `audio/...ogg` 边下载边解码为 PCM，并与打击音效在同一个 `AudioTrack` 中按采样帧混音；`AudioTrack.getTimestamp()` 外推的时钟同时驱动谱面与判定，所以暂停、拖动进度条和长按加速不会让音画或打击音效脱节。mapping 的谱面与音乐都从同一站点获取，不依赖 LXNS。
+- 音效合成对齐参考 `chunithm-sfx` cue 表：每个声部按 `PLAYER_GAIN = 1` 线性叠加（不做 `1/√声部数` 归一化），最终输出硬削波到满刻度而不是软限幅；Tap 的两个子声部在 50 ms 后按各自 500 ms 释放包络（pcm5 使用 curve 2）淡出；Hold/Slide/AIR 循环只在样本的 loopStart..loopEnd 区间内循环，并按参考的 500/350 ms 释放包络停止；同组合唱式循环声部在 30 ms 内按 0/10/20/30 ms 的延迟变体轮换；Ex、AIR up/down、AIR head/element、flick、CRUSH 和尾音按参考的 channel/category 分组上限互相停止后再释放。
+- 音乐缓存对齐 maimaid 的 chart-audio 策略：保存在应用持久文件目录 `filesDir/chart-audio/<音频编号>.ogg`（例如 `filesDir/chart-audio/2999.ogg`），最多保留 5 首。按歌曲编号成组管理 `.ogg`、`.ogg.part` 以及旧格式残留；复用缓存或下载完成都会更新最近使用时间并清理旧 `.pcm/.meta`，正在准备的那一首不会被淘汰，旧版 `cacheDir/chart-audio` 会在升级后清除。完整写入后才原子替换为缓存文件，同一首音乐在重启应用或切换难度后直接以本地文件解码。下载中的字节会立即送入 Vorbis 解码器，前 400 ms 解码完成后即可开始播放。
+- 地雷 note 的模型 145–130 保留参考模型的全部 5 个 material pass：静态本体之外，蓝色电流边框和火花 pass 使用 `uvc/ntt_dmg` 的 UV 动画，并按参考 mine 时钟（49 帧循环）在谱面步进中逐帧采样；电光/火花 pass 整体下移 4 个模型单位，压进 note 本体上半部。
+- AIR HOLD/SLIDE 元素命中的灰色 beam（参考特效资源 48）使用与 EX 长条相同的 32 倍量化精度打包，避免它的 `-235..165` 世界深度在 int16 中溢出被截断；最后一个 AIR SLIDE 元素按参考 PLAYER_ORDER 先画 burst 45、再画 section 与 beam 48，使灰色条能覆盖爆炸并飞到轨道尽头。
+- 舞台左下角显示音乐下载百分比和实时速度。音乐下载失败、超时或无法解码时保留谱面、打击音效和静音预览；缓存文件损坏会删除后重新流式下载。
+
+下文 LXNS 引擎仅用于对照测试，不参与应用运行时。
+
+## AIR HOLD 连续帧检查
+
+《End Time》MASTER 第 8 小节 288 tick 的两条 AIR HOLD 在 6.5 流速、12667 ms（111 combo）时应穿过判定线并延伸至画面底部。每条 AIR HOLD 只绘制一个完整条带，中间判定点单独显示。条纹和中心线在同一水平面做透视投影。单测 `airHoldCrossesTheLineWithoutMovingItsStripes` 用带中间判定点的合成谱比较底部像素，检查判定前后条纹是否跳动。
+
+## 坐标测试
+
+日常测试直接读取 `projection.txt` 中的参考测量值，无需网络。需要重新采样时，将参考仓库检出到上述提交，设置 `LXNS_ENGINE` 为其中 `packages/chunithm-chart-engine` 的绝对路径。在 chunithmd 根目录运行以下命令。
+
+```sh
+node --import tsx scripts/chart-projection-reference.mjs "$LXNS_ENGINE"
+cd android
+./gradlew :app:testDebugUnitTest --tests '*ProjectionTest' :shared:testAndroidHostTest --tests '*C2sTest'
+```
+
+脚本调用参考解析器、速度表、音符位置和深度函数、小节线计算以及相机矩阵。测试比较 1920×1080 下的音符中心和小节线深度。屏幕坐标由脚本用参考矩阵做透视除法得到，测试按单精度值精确比较。此处没有执行 GPU 光栅化，结果不代表整帧像素一致。
+
+## Android 整帧测试
+
+`ChartFrameDeviceTest` 通过 Compose 捕获实际应用中的谱面画布。测试以固定时间直接绘制，排除播放器、网络和手势造成的时序差异。它需要已经安装的 Debug 应用和 Android 测试包，缺少显式测试参数时会跳过。请使用与应用签名匹配的测试包。
+
+在应用私有缓存的 `chart-parity` 子目录中准备有权使用的 `input.c2s` 和 `reference.png`。PNG 应为对应版本在同一时刻、相同难度、流速和镜像设置下输出的完整 16∶9 画布，去除网页控件，保留所有渲染内容。像素尺寸需能完整放入测试设备的应用窗口。测试不会缩放、裁剪或遮盖差异。
+
+以下示例将测试时刻设为 2384 ms，难度为 MASTER，流速为第 28 档（8.0）。
+
+```sh
+adb shell am instrument -w -r \
+  -e class org.rhythmeta.chunithmd.ui.chart.ChartFrameDeviceTest \
+  -e chartFrame true -e ms 2384 -e difficulty 3 -e speedRow 28 -e mirror false \
+  org.rhythmeta.chunithmd.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+结果保存在同一目录的 `actual.png` 和 `diff.png`。差异图中黑色代表相同，品红色代表任一通道不同。仅当所有像素完全一致时测试才会通过。记录测试时请同时保留设备、系统、参考版本、分辨率及渲染设置。
+
+## 本机整帧对照
+
+`ChartRasterTest` 使用 Robolectric 的原生图形后端执行 Android 画布绘制。默认测试检查镜像、移动和往返定位。可用环境变量指定本地 c2s 文件、曲绘文件、难度、画布宽度、流速档位和时刻列表。`CHART_TEST_SPEED_ROW` 默认值为 28（8.0），设为 22 可复测 6.5 流速。应用从曲目详情使用的本地缓存读取曲绘，找不到或解码失败时保留默认图。提供自定义输入时需要重新执行测试任务，避免 Gradle 复用上一次的结果。
+
+```sh
+cd android
+CHART_TEST_FILE=/absolute/path/to/input.c2s CHART_TEST_LEVEL=3 CHART_TEST_WIDTH=768 CHART_TEST_TIMES=8000,8500 \
+  ./gradlew :app:testDebugUnitTest --rerun --tests '*ChartRasterTest'
+cd ..
+```
+
+将 Playwright CLI 的独立浏览器会话停在相同曲目、难度和时间。此脚本使用 MASTER、默认流速 8、非镜像模式。浏览器缩放和设备像素比均设为 1，画布显示尺寸应等于绘制尺寸。可用 `PWCLI` 指定 Playwright CLI 可执行文件。下面使用曲目 100 和第 8 秒作为示例。
+
+```sh
+playwright-cli --session chart open 'https://maimai.lxns.net/chart?game=chunithm&chart_id=100&difficulty=3&t=8&speedRow=28' --browser=chrome
+playwright-cli --session chart resize 1496 1000
+node scripts/compare-chart-frame.mjs chart 100 8000 android/app/build/reports/chart-raster/8000.png
+playwright-cli --session chart close
+```
+
+浏览器内存中对比整张画布的 RGBA 像素，不保存网页截图。输出包括总像素数、差异像素数、最大通道差及 RGB 平均绝对误差。只要一个像素不同，脚本就返回非零退出码。线上页面可能随时更新，其版本与固定的坐标测试版本需分开记录。本机测试仅代表 Android 软件栅格化结果，最终验收仍要覆盖设备硬件绘制。
+
+### 本地资源与当前覆盖范围
+
+资源包已随 Android 源码提供，日常构建不需要重新生成。转换时在仓库根目录设置 `LXNS_ENGINE` 指向上文的参考引擎，并准备 tsx、Playwright、Chrome 和 ffmpeg。若 Playwright 位于其他目录，设置 `PLAYWRIGHT_MODULE` 为其 index.mjs 的绝对路径。
+
+```sh
+export LXNS_ENGINE=/path/to/packages/chunithm-chart-engine
+PACK=/path/to/chunithm-20261121-tap-miss
+node --import tsx scripts/pack-chart-art.mjs "$PACK"
+node --import tsx scripts/pack-chart-effects.mjs "$PACK"
+node scripts/pack-chart-stage.mjs "$PACK"
+```
+
+输入目录需包含 chunithm.bin、chunithm-hud.bin、textures 下的 RGBA8 纹理、stages.json、remote/chunithm/engine/stage-objects 下的 1001 号舞台 core 与 rgba8 文件，以及 effects/resources.json 所列的本地特效包。输出位于 `android/app/src/main/assets/chart`。play.cha 保存音符网格、贴图、动画曲线采样和 HUD，1001.png 保存舞台背景和轨道，hit.cha 保存打击特效的世界坐标顶点、颜色和贴图，sfx/*.pcm 是 48 kHz 立体声 16 位 PCM 打击音效（由 CHUNPACK 的 FLAC 采样经 ffmpeg 离线转换为 PCM，供统一混音器直接读取）。离线转换用参考引擎读取素材并在空白页中采样粒子顶点，Android 运行时由 Kotlin 负责调度、投影、Vorbis 流式解码、PCM 混音和绘制。
+
+切换到固定舞台前的历史对照使用资源版本 `20261121-tap-miss`，曲目 100，MASTER，流速 8.0，画布 768×432，时间 8500 ms。将本机原生 Canvas 输出与已捕获的 LXNS 画布 PNG 对比，331776 个像素中有 226665 个 RGB 值不同，平均 RGB 通道绝对误差为 20.44（加入舞台动画前为 23.86）。未通过逐像素测试。
+
+数字布局测试对照参考引擎给出的等级 7、12、连击 53、分数 46,146 和 1,010,000 的每个字形左上角。连击和分数使用预览判定时间表。粒子使用固定随机种子离线采样，两个 4096 像素图集在解码时缩小一半。HUD 左上角的名字改为当前档案用户名，按参考姓名槽位左对齐；下方 Rating 使用当前档案的 player rating，并复用档案 Rating 的 brush 渐变颜色。顶部判定区只显示 JUSTICE CRITICAL（数字与标签共用 #F0CA22）；JUSTICE、ATTACK、MISS 的预览计数为 0，按参考行为用黑色遮罩隐藏。舞台粒子、后处理、材质、特效的随机序列与遮挡、封面和部分特殊谱面判定仍需对齐。
+
+
+### 判定时序对照
+
+以每秒 120 步记录判定类型和触发步数。同一步内按类型排序，保留重复事件。固定测试谱包含 39 次判定，覆盖上下 AIR、长条、滑条、AIR SLIDE 和 CRUSH 等类型。CRUSH 只在 `every` 指定的采样点产生判定。重新生成参考结果时，在仓库根目录执行以下命令。
+
+```sh
+node --import tsx scripts/chart-timing-reference.mjs "$PACK"
+```
+
+本地另测曲目 3 和 100 的 MASTER、ULTIMA，以及曲目 200、386、500 的 MASTER，共七张谱。12,166 次判定的类型与触发步数均一致。该对照不校验粒子位置和颜色。外部用例以 `曲目ID-难度索引.c2s` 和同名 `.steps` 文件配对，存放在同一目录。例如以下命令对照曲目 100 的 ULTIMA。
+
+```sh
+node --import tsx scripts/chart-timing-reference.mjs "$PACK" "$CASES/100-4.c2s" 4 > "$CASES/100-4.steps"
+(cd android && CHART_TIMING_DIR="$CASES" ./gradlew :app:testDebugUnitTest --tests '*JudgmentTest' --rerun)
+```
+
+### 音符与打击特效对照
+
+同一时刻完全被 EX 覆盖的 TAP、HOLD 或 SLIDE 头继承首轨方向。重叠的同宽 EX 使用备用模型，常规模型保留动态高光。NCL 使用橙色条带和头尾，SLIDE 最后一个 SLC/SXC 也显示末端。AIR SLIDE 按高度和节点类型续接，地雷可连接 AIR。地雷在默认判定阈值上加 0.00001 帧延迟，恰好落在判定步上的地雷不会提前消失。
+
+`ChartEffectPlanTest` 按 120 Hz 的触发步和资源编号逐条比较，保留重复项。默认短谱有 82 条记录。使用参考版本 c51d089、流速 8.0、非镜像，另测 619、2873、3073 的 MASTER 和 100、2999 的 ULTIMA，共 35,825 条触发记录一致。持续跟随 SLIDE 的资源 44 单独绘制，不参与比较。此测试不校验遮挡、粒子坐标、随机序列或最终像素。
+
+将本地测试谱命名为 `曲目ID-难度索引.c2s`，用下列命令生成同名的 `.effects` 文件并对照。
+
+```sh
+node --import tsx scripts/chart-timing-reference.mjs "$PACK" "$CASES/2999-4.c2s" 4 --effects > "$CASES/2999-4.effects"
+(cd android && CHART_EFFECT_DIR="$CASES" ./gradlew :app:testDebugUnitTest --tests '*ChartEffectPlanTest' --rerun)
+```
+
+### 固定使用 1001 号舞台
+
+Android 预览忽略谱面指定的舞台编号。转换脚本通过 tsx 的 esbuild 加载完整 LXNS 前端仓库中的 `src/pages/public/Chart/chunithm/rendering/stage.ts`，从本地资源生成一张 1920×1080 静态底图，包含博丽神社背景和石板轨道的光照。舞台不播放动画。Kotlin 在底图上实时绘制白色分隔线、小节线、判定线、音符、特效和 HUD。
+
+主机测试 `StageSceneTest` 使用同一段短谱，对比舞台字段缺失、54、1001 和未知编号时的整帧像素。
+
+### Galaxy Collapse MASTER 回归点
+
+以曲目 2873、MASTER、流速 8.0、非镜像模式检查以下位置。测试时使用本地曲绘，未将曲谱或封面打入应用。
+
+```sh
+cd android
+CHART_TEST_FILE=/absolute/path/to/2873_03.c2s CHART_TEST_JACKET=/absolute/path/to/jacket.png \
+CHART_TEST_LEVEL=3 CHART_TEST_WIDTH=768 CHART_TEST_TIMES=31900,32000,32200,77000,77292,77500,140700,140758,140760,140775,140792,140850 \
+  ./gradlew :app:testDebugUnitTest --rerun --tests '*ChartRasterTest'
+```
+
+- 32000 ms 检查两条 AIR SLIDE 的锯齿是否延伸到画面底部。
+- 77292 ms 对应 1077 连击，检查两条变宽 SLIDE 的叠加亮度、边缘和中央线。
+- 140760 ms 对应 2167 连击，检查斜向 AIR、EX 光束和 CRUSH 紫色拖尾。140758 ms 还在上一判定步。
+- 默认测试使用合成短谱验证穿线、亮度叠加、无色 CRUSH 与有色 CRUSH 的差别，以及 HUD 曲绘槽。

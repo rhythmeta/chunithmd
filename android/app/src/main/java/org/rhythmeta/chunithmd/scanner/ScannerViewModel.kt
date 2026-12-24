@@ -36,7 +36,7 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
     val models = ScannerModelManager(java.io.File(application.noBackupFilesDir, "scanner-models").path, "android")
     private val recognizer = AndroidScoreRecognizer(application, models)
     init { models.prepare() }
-    override fun onCleared() { models.close(); super.onCleared() }
+    override fun onCleared() { models.close() }
     private val mutable = MutableStateFlow(ScannerUiState())
     val state = mutable.asStateFlow()
     private var catalog: CatalogBundle? = null

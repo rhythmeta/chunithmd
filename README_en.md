@@ -127,7 +127,7 @@ cd android
 ./gradlew :app:assembleDebug
 ```
 
-The debug build (`org.rhythmeta.chunithmd.debug`) installs alongside the release build with separate data. The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. Alternatively, open `android/` in Android Studio and run the `app` configuration.
+Debug and release builds share the package ID `org.rhythmeta.chunithmd` and app name `chunithmd`. They cannot be installed side by side. Replacing one with the other requires compatible signatures. The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. Alternatively, open `android/` in Android Studio and run the `app` configuration.
 
 For a release build, use `:app:assembleRelease`. Signing reads `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`, using a PKCS12 keystore. Add `-PCHUNITHMD_SPLIT_RELEASE_APKS=true` to generate separate APKs for each CPU architecture.
 

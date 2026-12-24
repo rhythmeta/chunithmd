@@ -98,6 +98,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import org.rhythmeta.chunithmd.ui.components.NoteColors
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
@@ -206,6 +207,8 @@ private val CHART_TYPE_ORDER = listOf("std", "standard", "we")
 
 @Composable
 fun SongDetailScreen(
+    selectedType: String?,
+    onTypeSelected: (String?) -> Unit,
     song: CatalogSong?,
     opBySheet: Map<String, OverPowerPoints>,
     activeServer: ProfileServer,
@@ -299,12 +302,9 @@ fun SongDetailScreen(
             compareBy<String> { typeOrder(it) }.thenBy(String::lowercase),
         )
     }
-    var selectedType by rememberSaveable(song.songId) { mutableStateOf<String?>(null) }
     LaunchedEffect(chartTypes) {
         if (selectedType !in chartTypes) {
-            selectedType = chartTypes.firstOrNull { it.equals("std", true) }
-                ?: chartTypes.firstOrNull { it.equals("we", true) }
-                ?: chartTypes.firstOrNull()
+            onTypeSelected(chartTypes.firstOrNull())
         }
     }
     LaunchedEffect(song.songId) {
@@ -377,7 +377,7 @@ fun SongDetailScreen(
                         surfaceColor = surfaceColor,
                         selectedSurfaceColor = selectedSurfaceColor,
                         accentColor = accent,
-                        onSelected = { selectedType = it },
+                        onSelected = onTypeSelected,
                     )
                 }
             }
@@ -1129,11 +1129,11 @@ private fun NoteCountSection(
 }
 
 private fun noteCountColor(label: String): Color = when (label) {
-    "TAP" -> Color(0xFFFF2D78)
-    "HOLD" -> Color(0xFFFF9500)
-    "SLIDE" -> Color(0xFF4D80FF)
-    "FLICK" -> Color(0xFF32ADE6)
-    "AIR" -> Color(0xFF34C759)
+    "TAP" -> NoteColors.tap
+    "HOLD" -> NoteColors.hold
+    "SLIDE" -> NoteColors.slide
+    "FLICK" -> NoteColors.flick
+    "AIR" -> NoteColors.air
     else -> Color.Gray
 }
 

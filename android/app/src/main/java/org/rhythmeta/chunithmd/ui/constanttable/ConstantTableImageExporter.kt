@@ -38,7 +38,6 @@ import kotlinx.coroutines.withContext
 import org.rhythmeta.chunithmd.shared.CatalogFilters
 import org.rhythmeta.chunithmd.shared.ChunithmScoreRules
 import org.rhythmeta.chunithmd.shared.ConstantTableEntry
-import org.rhythmeta.chunithmd.shared.ConstantTablePosterBucket
 import org.rhythmeta.chunithmd.shared.ConstantTablePosterFilter
 import org.rhythmeta.chunithmd.shared.ConstantTablePosterStats
 import org.rhythmeta.chunithmd.shared.ConstantTableSection

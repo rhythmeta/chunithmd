@@ -49,6 +49,8 @@ val releaseSigningConfigured = listOf(
 ).all { provider -> provider.orNull?.isNotBlank() == true }
 
 android {
+    androidResources { noCompress += "pcm" }
+    testOptions { unitTests.isIncludeAndroidResources = true }
     namespace = "org.rhythmeta.chunithmd"
     buildFeatures { buildConfig = true }
     compileSdk {
@@ -90,8 +92,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
-            // Published APKs have a different application ID. Allow a dedicated feed for local testing.
+            // Only check for updates when a local test feed is configured.
             buildConfigField("String", "UPDATE_URL", buildConfigString(
                 providers.gradleProperty("CHUNITHMD_UPDATE_URL").orNull.orEmpty(),
             ))
@@ -167,8 +168,12 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation("com.googlecode.soundlibs:jorbis:0.0.17.4")
     implementation(libs.kotlinx.serialization.json)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.junit)
+    testImplementation("org.robolectric:robolectric:4.17")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

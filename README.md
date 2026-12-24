@@ -127,7 +127,7 @@ cd android
 ./gradlew :app:assembleDebug
 ```
 
-Debug 包名为 `org.rhythmeta.chunithmd.debug`，可以与正式版共存，数据独立。产物位于 `android/app/build/outputs/apk/debug/app-debug.apk`。也可在 Android Studio 中打开 `android/`，选择 `app` 运行。
+Debug 和 Release 共用包名 `org.rhythmeta.chunithmd` 和应用名 `chunithmd`，无法并排安装。签名不一致时无法覆盖安装。产物位于 `android/app/build/outputs/apk/debug/app-debug.apk`。也可在 Android Studio 中打开 `android/`，选择 `app` 运行。
 
 Release 构建使用 `:app:assembleRelease`。签名读取 `ANDROID_KEYSTORE_PATH`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS` 和 `ANDROID_KEY_PASSWORD`，密钥库格式为 PKCS12。添加 `-PCHUNITHMD_SPLIT_RELEASE_APKS=true` 可按 CPU 架构拆分 APK。
 

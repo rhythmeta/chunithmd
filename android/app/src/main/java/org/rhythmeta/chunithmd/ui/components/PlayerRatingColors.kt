@@ -36,41 +36,51 @@ internal fun playerRatingColors(rating: Double): List<Color> = when {
     else -> listOf(ratingTierColor(rating), ratingTierColor(rating))
 }
 
-internal fun ratingTierBrush(rating: Double, darkTheme: Boolean): Brush {
-    fun Color.forTheme(): Color = if (darkTheme) {
-        this
-    } else {
-        Color(red * 0.72f, green * 0.72f, blue * 0.72f, alpha)
-    }
+/** Colors and direction of the rating material, shared by Compose brushes and native Canvas HUD text. */
+internal data class RatingGradient(
+    val colors: List<Color>,
+    val vertical: Boolean = false,
+)
 
-    return when {
-        rating >= 16.0 -> Brush.linearGradient(
-            colors = listOf(
-                Color(0xFFFF5E5E),
-                Color(0xFFFFBA5E),
-                Color(0xFFFFF75E),
-                Color(0xFF5EFF5E),
-                Color(0xFF5EBAFF),
-                Color(0xFFBA5EFF),
-                Color(0xFFFF5EBA),
-            ).map { it.forTheme() },
-            start = Offset.Zero,
-            end = Offset.Infinite,
-        )
-        rating >= 15.25 -> Brush.linearGradient(
-            colors = listOf(
-                Color(0xFFD3D3D3),
-                Color.White,
-                Color(0xFFD3D3D3),
-            ).map { it.forTheme() },
-            start = Offset.Zero,
-            end = Offset.Infinite,
-        )
-        rating >= 14.50 -> Brush.verticalGradient(
-            colors = listOf(Color(0xFFFFD700), Color(0xFFFFA500)).map { it.forTheme() },
-        )
-        else -> Brush.linearGradient(
-            listOf(ratingTierColor(rating).forTheme(), ratingTierColor(rating).forTheme()),
-        )
+private fun Color.forRatingTheme(darkTheme: Boolean): Color = if (darkTheme) {
+    this
+} else {
+    Color(red * 0.72f, green * 0.72f, blue * 0.72f, alpha)
+}
+
+internal fun ratingTierGradient(rating: Double, darkTheme: Boolean): RatingGradient = when {
+    rating >= 16.0 -> RatingGradient(
+        listOf(
+            Color(0xFFFF5E5E),
+            Color(0xFFFFBA5E),
+            Color(0xFFFFF75E),
+            Color(0xFF5EFF5E),
+            Color(0xFF5EBAFF),
+            Color(0xFFBA5EFF),
+            Color(0xFFFF5EBA),
+        ).map { it.forRatingTheme(darkTheme) },
+    )
+    rating >= 15.25 -> RatingGradient(
+        listOf(
+            Color(0xFFD3D3D3),
+            Color.White,
+            Color(0xFFD3D3D3),
+        ).map { it.forRatingTheme(darkTheme) },
+    )
+    rating >= 14.50 -> RatingGradient(
+        colors = listOf(Color(0xFFFFD700), Color(0xFFFFA500)).map { it.forRatingTheme(darkTheme) },
+        vertical = true,
+    )
+    else -> RatingGradient(
+        listOf(ratingTierColor(rating).forRatingTheme(darkTheme), ratingTierColor(rating).forRatingTheme(darkTheme)),
+    )
+}
+
+internal fun ratingTierBrush(rating: Double, darkTheme: Boolean): Brush {
+    val gradient = ratingTierGradient(rating, darkTheme)
+    return if (gradient.vertical) {
+        Brush.verticalGradient(colors = gradient.colors)
+    } else {
+        Brush.linearGradient(colors = gradient.colors, start = Offset.Zero, end = Offset.Infinite)
     }
 }

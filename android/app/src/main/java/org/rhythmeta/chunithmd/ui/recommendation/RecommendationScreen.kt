@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,10 +30,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,8 +47,6 @@ import org.rhythmeta.chunithmd.shared.RecommendationCalculator
 import org.rhythmeta.chunithmd.shared.RecommendationResponse
 import org.rhythmeta.chunithmd.shared.RecommendationResult
 import org.rhythmeta.chunithmd.shared.ScoreRecord
-import org.rhythmeta.chunithmd.ui.catalog.difficultyColor
-import org.rhythmeta.chunithmd.ui.components.SquircleExtension
 import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -61,7 +56,6 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
-import androidx.compose.material.icons.rounded.Lightbulb
 
 @Composable
 fun RecommendationScreen(
@@ -226,15 +220,4 @@ private fun formatGain(value: Double): String = if (value < 0.01) {
     String.format(Locale.ROOT, "%.5f", value).trimEnd('0')
 } else {
     String.format(Locale.ROOT, "%.2f", value)
-}
-
-@Composable
-private fun rankColor(rank: String): Color = when (rank.uppercase(Locale.ROOT)) {
-    "SSS+", "SSS" -> Color(0xFFFFD900)
-    "SS+", "SS" -> Color(0xFFFFBF00)
-    "S+", "S" -> Color(0xFFFF9900)
-    "AAA" -> Color(0xFFCC99FF)
-    "AA" -> Color(0xFF99CCFF)
-    "A" -> Color(0xFF80E680)
-    else -> MiuixTheme.colorScheme.onSurface
 }
