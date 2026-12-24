@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPLv3-blue?style=flat-square&logo=opensourceinitiative&logoColor=white" alt="License: GPLv3"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPLNC--1.0-blue?style=flat-square" alt="License: GPLNC-1.0"></a>
   <a href="https://github.com/rhythmeta/chunithmd/actions/workflows/build-ipa.yml"><img src="https://github.com/rhythmeta/chunithmd/actions/workflows/build-ipa.yml/badge.svg?branch=main" alt="iOS build status"></a>
   <a href="https://github.com/rhythmeta/chunithmd/actions/workflows/build-apk.yml"><img src="https://github.com/rhythmeta/chunithmd/actions/workflows/build-apk.yml/badge.svg?branch=main" alt="Android build status"></a>
 </p>
@@ -202,6 +202,8 @@ Android 扫描使用 ONNX 检测模型与 PaddleOCR。iOS 使用 Core ML 检测�
 
 ## 📄 许可证
 
-本项目采用 [GNU GPL v3](LICENSE)。第三方模型及相关资源的许可说明随对应资源提供，例如 [PaddleOCR 许可](android/app/src/main/assets/scanner/PaddleOCR-LICENSE.txt) 和 [来源说明](android/app/src/main/assets/scanner/PaddleOCR-NOTICE.txt)。
+本项目以 **GPLNC-1.0** 发布：GNU GPL v3.0（仅第三版）附加 [No-Claude Clause](https://github.com/CodeOfMe/GPLNC)。该附加条款排除 Anthropic, PBC 及其关联方，因此 GPLNC-1.0 不属于 OSI 认可的开源许可证。英文正本见 [LICENSE](LICENSE)，中文译本见 [LICENSE.zh-CN](LICENSE.zh-CN)，GPL-3.0 完整文本见 [docs/GPL-3.0.en.txt](docs/GPL-3.0.en.txt) 与 [docs/GPL-3.0.zh-CN.txt](docs/GPL-3.0.zh-CN.txt)。
+
+第三方模型及相关资源的许可说明随对应资源提供，例如 [PaddleOCR 许可](android/app/src/main/assets/scanner/PaddleOCR-LICENSE.txt) 和 [来源说明](android/app/src/main/assets/scanner/PaddleOCR-NOTICE.txt)。
 
 chunithmd 是独立社区项目，与 SEGA 无官方关联。CHUNITHM 相关商标和游戏素材归各自权利人所有。

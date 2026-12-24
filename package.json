@@ -1,6 +1,7 @@
 {
     "name": "chunithmd",
     "private": true,
+    "license": "SEE LICENSE IN LICENSE",
     "type": "module",
     "scripts": {
         "build:static-bundle": "tsx scripts/build-static-bundle.ts",

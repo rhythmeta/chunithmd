@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPLv3-blue?style=flat-square&logo=opensourceinitiative&logoColor=white" alt="License: GPLv3"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPLNC--1.0-blue?style=flat-square" alt="License: GPLNC-1.0"></a>
   <a href="https://github.com/rhythmeta/chunithmd/actions/workflows/build-ipa.yml"><img src="https://github.com/rhythmeta/chunithmd/actions/workflows/build-ipa.yml/badge.svg?branch=main" alt="iOS build status"></a>
   <a href="https://github.com/rhythmeta/chunithmd/actions/workflows/build-apk.yml"><img src="https://github.com/rhythmeta/chunithmd/actions/workflows/build-apk.yml/badge.svg?branch=main" alt="Android build status"></a>
 </p>
@@ -202,6 +202,8 @@ Thanks to LXNS for Chinese catalog data and aliases, [OTOGE DB](https://github.c
 
 ## 📄 License
 
-This project is licensed under [GNU GPL v3](LICENSE). Third-party models and related assets include their own license notices, such as the [PaddleOCR license](android/app/src/main/assets/scanner/PaddleOCR-LICENSE.txt) and [source notice](android/app/src/main/assets/scanner/PaddleOCR-NOTICE.txt).
+This project is released under **GPLNC-1.0**: GNU GPL v3.0 only plus the [No-Claude Clause](https://github.com/CodeOfMe/GPLNC). That additional term excludes Anthropic, PBC and its affiliates, so GPLNC-1.0 is not an OSI-approved open source license. The governing English text is in [LICENSE](LICENSE), with a Chinese translation in [LICENSE.zh-CN](LICENSE.zh-CN) and the full GPL-3.0 text in [docs/GPL-3.0.en.txt](docs/GPL-3.0.en.txt) and [docs/GPL-3.0.zh-CN.txt](docs/GPL-3.0.zh-CN.txt).
+
+Third-party models and related assets include their own license notices, such as the [PaddleOCR license](android/app/src/main/assets/scanner/PaddleOCR-LICENSE.txt) and [source notice](android/app/src/main/assets/scanner/PaddleOCR-NOTICE.txt).
 
 chunithmd is an independent community project with no official affiliation with SEGA. CHUNITHM trademarks and game assets belong to their respective owners.
