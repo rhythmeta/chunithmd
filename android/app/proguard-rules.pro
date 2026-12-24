@@ -16,3 +16,7 @@
 # missing classes cannot fail the release build; drop this once MIUIX ships a release built against
 # material-color-utilities 6.x (upstream main already migrated).
 -dontwarn com.materialkolor.scheme.DynamicScheme**
+
+# JFLAC contains Java Sound SPI adapters that Android does not ship; the app only uses the
+# decoder core (org.jflac.FLACDecoder), so missing javax.sound classes are harmless.
+-dontwarn javax.sound.sampled.**

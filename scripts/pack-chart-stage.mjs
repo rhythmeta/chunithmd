@@ -52,10 +52,10 @@ const bundle = await build({
       const result = scene.render(0, 28)
       if (!result.backgroundDrawn || error) throw Error(error || 'Empty stage')
       if (canvas.dataset.stageMissing) throw Error(canvas.dataset.stageMissing)
-      const png = canvas.toDataURL('image/png').split(',')[1]
+      const jpeg = canvas.toDataURL('image/jpeg', 0.92).split(',')[1]
       dispose()
       scene.dispose()
-      return png
+      return jpeg
     }
   ` },
   alias: { '@lxns-network/chunithm-chart-engine': resolve(engine,'src') },
@@ -69,10 +69,10 @@ try {
     return body ? route.fulfill({ body, headers: { 'access-control-allow-origin': '*' } }) : route.abort()
   })
   await page.addScriptTag({ content: bundle.outputFiles[0].text })
-  const png = await page.evaluate(args => window.bake(args), {
+  const jpeg = await page.evaluate(args => window.bake(args), {
     base, id, camera, bytes: Array.from(core.subarray(sample.offset, sample.offset + sample.length)),
   })
-  writeFileSync(new URL('../android/app/src/main/assets/chart/1001.png', import.meta.url), Buffer.from(png,'base64'))
+  writeFileSync(new URL('../android/app/src/main/assets/chart/1001.jpg', import.meta.url), Buffer.from(jpeg,'base64'))
 } finally {
   await browser.close()
 }

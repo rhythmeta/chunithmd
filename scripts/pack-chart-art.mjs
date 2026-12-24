@@ -1,6 +1,5 @@
 // Offline conversion of the supplied note and HUD resources. Stage lighting is baked separately.
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -240,17 +239,13 @@ const result = gzipSync(Buffer.concat(chunks), { level: 9 })
 writeFileSync(new URL('play.cha', output), result)
 console.log(models.length, 'models,', textures.size, 'textures,', result.length, 'bytes')
 
-// Bake the supplied FLAC cue samples into raw stereo PCM16 for the unified
-// PCM music + SFX mixer. ffmpeg is only needed while regenerating assets.
+// Preserve the supplied FLAC cue samples in the APK. The app decodes them to
+// persistent PCM on the first chart preview instead of shipping raw PCM assets.
 const sounds = pack('chunithm-sfx.bin')
 const sfxDir = new URL('sfx/', output)
 mkdirSync(sfxDir, { recursive: true })
 for (const id of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) {
   const { bytes } = sounds('sfx/pcm/' + id)
   assert.equal(bytes.toString('ascii', 0, 4), 'fLaC')
-  const pcm = execFileSync('ffmpeg', [
-    '-v', 'error', '-i', 'pipe:0',
-    '-f', 's16le', '-ac', '2', '-ar', '48000', '-c:a', 'pcm_s16le', 'pipe:1',
-  ], { input: bytes, maxBuffer: 16 * 1024 * 1024 })
-  writeFileSync(new URL(id + '.pcm', sfxDir), pcm)
+  writeFileSync(new URL(id + '.flac', sfxDir), bytes)
 }

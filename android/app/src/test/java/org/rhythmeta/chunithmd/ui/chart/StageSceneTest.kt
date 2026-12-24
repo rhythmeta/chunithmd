@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode
 class StageSceneTest {
     @Test fun shrineAndFieldIgnoreChartStage() {
         val art = ChartArt.load { File("src/main/assets", it).inputStream() }
-        assertEquals("chart/1001.png", ChartArt.STAGE)
+        assertEquals("chart/1001.jpg", ChartArt.STAGE)
         assertEquals(1920, art.stage.width)
         assertEquals(1080, art.stage.height)
         fun frame(stage: String): Bitmap {

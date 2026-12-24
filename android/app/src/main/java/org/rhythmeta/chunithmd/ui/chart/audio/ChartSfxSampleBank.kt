@@ -1,18 +1,20 @@
 package org.rhythmeta.chunithmd.ui.chart.audio
 
-import android.content.res.AssetManager
+import android.content.Context
 import android.util.Log
-import java.nio.ByteBuffer
-import java.io.InputStream
-import java.nio.ByteOrder
+import java.io.File
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 /**
- * Loads the CHUNPACK cue samples (baked to little-endian stereo PCM16 at 48 kHz
- * by the offline chart-asset script) into memory for the PCM mixer.
+ * Loads the CHUNPACK cue samples into memory for the PCM mixer.
  *
- * The common case needs no conversion; other output rates are resampled with
- * linear interpolation so the cue always shares the music's frame timeline.
+ * The APK carries the original FLAC assets; the first chart preview decodes them alongside the
+ * music into the persistent [ChartSfxCache]. Subsequent previews read cached stereo PCM16
+ * directly. Cues are resampled with linear interpolation when the music rate is not 48 kHz.
  */
 class ChartSfxSampleBank private constructor(
     override val sampleRate: Int,
@@ -20,23 +22,73 @@ class ChartSfxSampleBank private constructor(
 ) : SfxSampleBank {
     override fun sample(kind: ChartSfxKind): SfxSample? = samples[kind]
 
+    /** Returns the bank at another output rate, preserving loop regions in frame units. */
+    fun resampledTo(targetRate: Int): ChartSfxSampleBank {
+        if (targetRate == sampleRate) return this
+        val converted = HashMap<ChartSfxKind, SfxSample>(samples.size)
+        for ((kind, sample) in samples) {
+            val resampled = resample(sample.samples, sample.channels, sampleRate, targetRate)
+            val frames = resampled.size / sample.channels
+            val hasLoop = sample.loopEndFrame > sample.loopStartFrame
+            val loopStart = if (hasLoop) {
+                (sample.loopStartFrame.toLong() * targetRate / sampleRate).toInt().coerceIn(0, frames)
+            } else {
+                0
+            }
+            val loopEnd = if (hasLoop) {
+                (sample.loopEndFrame.toLong() * targetRate / sampleRate).toInt()
+                    .coerceIn(loopStart + 1, frames)
+            } else {
+                0
+            }
+            converted[kind] = SfxSample(resampled, sample.channels, loopStart, loopEnd)
+        }
+        return ChartSfxSampleBank(targetRate, converted)
+    }
+
     companion object {
         private const val TAG = "ChartSfxSampleBank"
-        private const val ASSET_RATE = 48_000
+        const val ASSET_RATE = 48_000
         private const val ASSET_CHANNELS = 2
 
-        fun load(assets: AssetManager, sampleRate: Int = ASSET_RATE): ChartSfxSampleBank =
-            load({ path -> assets.open(path) }, sampleRate)
+        /**
+         * Prepares the persistent FLAC -> PCM cache at 48 kHz and loads the bank at [sampleRate].
+         * Cancellation while converting propagates so leaving the preview stops work promptly;
+         * other conversion failures degrade to an empty bank (the music still plays).
+         */
+        suspend fun load(context: Context, sampleRate: Int = ASSET_RATE): ChartSfxSampleBank =
+            withContext(Dispatchers.IO) {
+                val workerContext = coroutineContext
+                val directory = ChartSfxCache.directory(context)
+                try {
+                    ChartSfxCache.ensure(
+                        directory = directory,
+                        openAsset = { path -> context.assets.open(path) },
+                        isActive = {
+                            workerContext.ensureActive()
+                            true
+                        },
+                    )
+                    loadFromCacheDirectory(directory, sampleRate)
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (error: Throwable) {
+                    Log.w(TAG, "Unable to prepare PCM cue cache", error)
+                    ChartSfxSampleBank(sampleRate, emptyMap())
+                }
+            }
 
-        internal fun load(open: (String) -> InputStream, sampleRate: Int = ASSET_RATE): ChartSfxSampleBank {
+        /** Loads already converted PCM files from [directory]; missing cues are skipped. */
+        internal fun loadFromCacheDirectory(
+            directory: File,
+            sampleRate: Int = ASSET_RATE,
+        ): ChartSfxSampleBank {
             val loaded = HashMap<ChartSfxKind, SfxSample>()
             val byIndex = HashMap<Int, SfxSample>()
             for (kind in ChartSfxKind.entries) {
                 try {
                     val sample = byIndex.getOrPut(kind.index) {
-                        val bytes = open("chart/sfx/${kind.index}.pcm").use { it.readBytes() }
-                        val shorts = ShortArray(bytes.size / 2)
-                        ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(shorts)
+                        val shorts = ChartSfxCache.readPcm(directory, kind.index)
                         val samples = if (sampleRate == ASSET_RATE) shorts else {
                             resample(shorts, ASSET_CHANNELS, ASSET_RATE, sampleRate)
                         }

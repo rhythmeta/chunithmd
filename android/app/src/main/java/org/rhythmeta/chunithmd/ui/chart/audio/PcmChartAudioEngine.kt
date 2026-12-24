@@ -12,7 +12,10 @@ import android.util.Log
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -120,7 +123,13 @@ class PcmChartAudioEngine(context: Context) {
         var createdTrack: AudioTrack? = null
         var createdMixer: ChartMixer? = null
         var createdTrackSource: ChartTrackSource? = null
+        var bankDeferred: Deferred<ChartSfxSampleBank>? = null
         return try {
+            // Decode the bundled FLAC cues into the persistent PCM cache alongside the song
+            // download/decode; it is joined only once the track has a usable preroll.
+            bankDeferred = CoroutineScope(kotlin.coroutines.coroutineContext).async(Dispatchers.IO) {
+                ChartSfxSampleBank.load(appContext, ChartSfxSampleBank.ASSET_RATE)
+            }
             createdTrackSource = trackSource
             trackSource.start()
             val ready = withContext(Dispatchers.IO) { trackSource.awaitReady() }
@@ -128,9 +137,7 @@ class PcmChartAudioEngine(context: Context) {
                 trackSource.close()
                 return false
             }
-            val bank = withContext(Dispatchers.IO) {
-                ChartSfxSampleBank.load(appContext.assets, trackSource.sampleRate)
-            }
+            val bank = bankDeferred.await().resampledTo(trackSource.sampleRate)
             if (generation != prepareGeneration) {
                 trackSource.close()
                 return false
@@ -173,6 +180,7 @@ class PcmChartAudioEngine(context: Context) {
             }
             false
         } finally {
+            bankDeferred?.cancel()
             if (createdTrack != null && track !== createdTrack) runCatching { createdTrack.release() }
             if (createdMixer != null && mixer !== createdMixer) createdMixer.release()
             if (source !== createdTrackSource) createdTrackSource?.close()

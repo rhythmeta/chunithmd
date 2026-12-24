@@ -3,7 +3,8 @@ package org.rhythmeta.chunithmd.ui.chart.audio
 /**
  * A cue voice sample from the reference `chunithm-sfx` table.
  *
- * [index] is the CHUNPACK sample id (`assets/chart/sfx/<index>.pcm`). The remaining fields mirror
+ * [index] is the CHUNPACK sample id (`assets/chart/sfx/<index>.flac`; decoded to persistent PCM
+ * on first preview). The remaining fields mirror
  * the reference cue program: release envelope used when the cue is stopped, optional channel
  * group that limits how many voices of the group may sound, and per-start delayed variants for
  * chorded hold/slide/air loops (the reference picks them within a 30 ms reset window).

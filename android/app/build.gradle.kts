@@ -49,7 +49,7 @@ val releaseSigningConfigured = listOf(
 ).all { provider -> provider.orNull?.isNotBlank() == true }
 
 android {
-    androidResources { noCompress += "pcm" }
+    androidResources { noCompress += "flac" }
     testOptions { unitTests.isIncludeAndroidResources = true }
     namespace = "org.rhythmeta.chunithmd"
     buildFeatures { buildConfig = true }
@@ -169,6 +169,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation("com.googlecode.soundlibs:jorbis:0.0.17.4")
+    implementation("org.jflac:jflac-codec:1.5.2")
     implementation(libs.kotlinx.serialization.json)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)

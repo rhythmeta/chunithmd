@@ -31,7 +31,7 @@ internal class ChartArt private constructor(
         const val BAR = -2
         const val GOAL = -3
         const val WALL = -4
-        const val STAGE = "chart/1001.png"
+        const val STAGE = "chart/1001.jpg"
 
         fun load(jacketPath: String? = null, open: (String) -> InputStream): ChartArt {
             // Every chart shares the shrine backdrop and stone field, including charts without a stage ID.

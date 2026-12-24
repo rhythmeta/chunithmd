@@ -19,6 +19,7 @@
 - 只有谱面解析完成后才显示难度切换器、主舞台、播放控制、节奏时间线和全部设置（不再先用 skeleton 占位）；音乐仍可在谱面就绪后继续流式加载，舞台左下角显示下载进度。
 - 音乐按 `audio/...ogg` 边下载边解码为 PCM，并与打击音效在同一个 `AudioTrack` 中按采样帧混音；`AudioTrack.getTimestamp()` 外推的时钟同时驱动谱面与判定，所以暂停、拖动进度条和长按加速不会让音画或打击音效脱节。mapping 的谱面与音乐都从同一站点获取，不依赖 LXNS。
 - 音效合成对齐参考 `chunithm-sfx` cue 表：每个声部按 `PLAYER_GAIN = 1` 线性叠加（不做 `1/√声部数` 归一化），最终输出硬削波到满刻度而不是软限幅；Tap 的两个子声部在 50 ms 后按各自 500 ms 释放包络（pcm5 使用 curve 2）淡出；Hold/Slide/AIR 循环只在样本的 loopStart..loopEnd 区间内循环，并按参考的 500/350 ms 释放包络停止；同组合唱式循环声部在 30 ms 内按 0/10/20/30 ms 的延迟变体轮换；Ex、AIR up/down、AIR head/element、flick、CRUSH 和尾音按参考的 channel/category 分组上限互相停止后再释放。
+- 打击音效不预转换为 PCM 打包：APK 只携带 CHUNPACK 原始 `assets/chart/sfx/<index>.flac`。第一次打开谱面预览时，音效转换与歌曲下载/解码同时开始，用纯 JVM 的 JFLAC 解码为 48 kHz 立体声 16 位小端 PCM，写入应用持久目录 `filesDir/chart-sfx/<index>.pcm` 和 `manifest.txt`。全部音效解码完成后才发布清单；取消、退出预览或失败会清理临时目录，下次重新转换。清单与文件长度校验通过后，后续预览（包括首次之后重启应用）直接读取持久化 PCM 缓存，不再打开或解码 FLAC。若更换包内 FLAC 资源，需要递增 `ChartSfxCache.CACHE_VERSION` 使旧缓存失效。
 - 音乐缓存对齐 maimaid 的 chart-audio 策略：保存在应用持久文件目录 `filesDir/chart-audio/<音频编号>.ogg`（例如 `filesDir/chart-audio/2999.ogg`），最多保留 5 首。按歌曲编号成组管理 `.ogg`、`.ogg.part` 以及旧格式残留；复用缓存或下载完成都会更新最近使用时间并清理旧 `.pcm/.meta`，正在准备的那一首不会被淘汰，旧版 `cacheDir/chart-audio` 会在升级后清除。完整写入后才原子替换为缓存文件，同一首音乐在重启应用或切换难度后直接以本地文件解码。下载中的字节会立即送入 Vorbis 解码器，前 400 ms 解码完成后即可开始播放。
 - 地雷 note 的模型 145–130 保留参考模型的全部 5 个 material pass：静态本体之外，蓝色电流边框和火花 pass 使用 `uvc/ntt_dmg` 的 UV 动画，并按参考 mine 时钟（49 帧循环）在谱面步进中逐帧采样；电光/火花 pass 整体下移 4 个模型单位，压进 note 本体上半部。
 - AIR HOLD/SLIDE 元素命中的灰色 beam（参考特效资源 48）使用与 EX 长条相同的 32 倍量化精度打包，避免它的 `-235..165` 世界深度在 int16 中溢出被截断；最后一个 AIR SLIDE 元素按参考 PLAYER_ORDER 先画 burst 45、再画 section 与 beam 48，使灰色条能覆盖爆炸并飞到轨道尽头。
@@ -83,7 +84,7 @@ playwright-cli --session chart close
 
 ### 本地资源与当前覆盖范围
 
-资源包已随 Android 源码提供，日常构建不需要重新生成。转换时在仓库根目录设置 `LXNS_ENGINE` 指向上文的参考引擎，并准备 tsx、Playwright、Chrome 和 ffmpeg。若 Playwright 位于其他目录，设置 `PLAYWRIGHT_MODULE` 为其 index.mjs 的绝对路径。
+资源包已随 Android 源码提供，日常构建不需要重新生成。转换时在仓库根目录设置 `LXNS_ENGINE` 指向上文的参考引擎，并准备 tsx、Playwright 和 Chrome。若 Playwright 位于其他目录，设置 `PLAYWRIGHT_MODULE` 为其 index.mjs 的绝对路径。
 
 ```sh
 export LXNS_ENGINE=/path/to/packages/chunithm-chart-engine
@@ -93,7 +94,7 @@ node --import tsx scripts/pack-chart-effects.mjs "$PACK"
 node scripts/pack-chart-stage.mjs "$PACK"
 ```
 
-输入目录需包含 chunithm.bin、chunithm-hud.bin、textures 下的 RGBA8 纹理、stages.json、remote/chunithm/engine/stage-objects 下的 1001 号舞台 core 与 rgba8 文件，以及 effects/resources.json 所列的本地特效包。输出位于 `android/app/src/main/assets/chart`。play.cha 保存音符网格、贴图、动画曲线采样和 HUD，1001.png 保存舞台背景和轨道，hit.cha 保存打击特效的世界坐标顶点、颜色和贴图，sfx/*.pcm 是 48 kHz 立体声 16 位 PCM 打击音效（由 CHUNPACK 的 FLAC 采样经 ffmpeg 离线转换为 PCM，供统一混音器直接读取）。离线转换用参考引擎读取素材并在空白页中采样粒子顶点，Android 运行时由 Kotlin 负责调度、投影、Vorbis 流式解码、PCM 混音和绘制。
+输入目录需包含 chunithm.bin、chunithm-hud.bin、textures 下的 RGBA8 纹理、stages.json、remote/chunithm/engine/stage-objects 下的 1001 号舞台 core 与 rgba8 文件，以及 effects/resources.json 所列的本地特效包。输出位于 `android/app/src/main/assets/chart`。play.cha 保存音符网格、贴图、动画曲线采样和 HUD，1001.jpg 保存舞台背景和轨道，hit.cha 保存打击特效的世界坐标顶点、颜色和贴图，sfx/*.flac 直接保留 CHUNPACK 的原始 FLAC 打击音效，运行时再由 Android 首次预览时解码并持久化 PCM（离线转换不需要 ffmpeg）。离线转换用参考引擎读取素材并在空白页中采样粒子顶点，Android 运行时由 Kotlin 负责调度、投影、Vorbis 流式解码、FLAC 音效首次转换与持久化缓存、PCM 混音和绘制。
 
 切换到固定舞台前的历史对照使用资源版本 `20261121-tap-miss`，曲目 100，MASTER，流速 8.0，画布 768×432，时间 8500 ms。将本机原生 Canvas 输出与已捕获的 LXNS 画布 PNG 对比，331776 个像素中有 226665 个 RGB 值不同，平均 RGB 通道绝对误差为 20.44（加入舞台动画前为 23.86）。未通过逐像素测试。
 
