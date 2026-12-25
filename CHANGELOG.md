@@ -1,13 +1,59 @@
 # Changelog
 
+## 0.6
+
+### 中文
+
+#### 谱面预览
+
+- Android 和 iOS 均可从歌曲详情打开谱面预览，切换难度，调整流速、播放速度、镜像、判定位置和音量。
+- 支持横屏全屏播放。单击舞台显示或隐藏密度进度条，双击播放或暂停，长按以 1.5 倍速播放。左右拖动舞台可快进或快退，点击进度条可直接跳转。「杂项」中可禁用全屏手势。
+- 节奏时间线显示 BPM、松手和 AIR 判定区间。密度与节奏统计会排除装饰性的 AIR-CRUSH 轨迹。
+
+#### 成绩与进度
+
+- 新增 OVER POWER 统计，可查看已获得 OP、理论 OP、OP 率和距离下一档还差多少 OP，并按剩余 OP 等条件排序。
+- 首页可直接切换档案。成绩查询支持按 CLEAR 类型筛选，并可按评级、CLEAR、Full Combo 或 Full Chain 查看成绩分布。
+- 新增彩 FC 和 Forever 版本牌子。牌子进度的版本选项按完成度排序，筛选设置可保存并随备份跨端恢复。
+- 更新 Best 表和定数表的图片导出模板，修正吃分推荐的候选谱面显示逻辑。
+- Android 国服档案新增「从 NET 导入」。在微信中打开链接并授权后，应用会自动导入个人最佳成绩。导入期间的临时本地 VPN 仅作用于微信。
+
+#### 其他改进
+
+- 曲库与成绩查询支持简体、繁体和异体字混合搜索。收藏夹歌曲卡片显示所有难度的进度点，进度点可反映 975,000 至 1,000,000 分之间的进度。
+- 有审核权限的用户可直接通过或拒绝社区别名。Android 新增已通过别名列表。
+- Android 手动录分时会预填历史最佳成绩和状态。优化顶部栏模糊、底部导航反馈和曲绘转场，缩小谱面预览资源的安装体积。
+- iOS 统一了 WORLD'S END 曲名和星级的显示方式，牌子进度与 OVER POWER 记录筛选改用下拉菜单。
+
+### English
+
+#### Chart preview
+
+- Open a chart from song details on Android or iOS. Switch difficulties and adjust scroll speed, playback speed, mirroring, judgment position, and volume.
+- In landscape fullscreen, tap the stage to show or hide the density timeline, double-tap to play or pause, and hold for 1.5× playback. Drag horizontally to seek or tap the timeline to jump to a specific point. Fullscreen gestures can be disabled under Miscellaneous.
+- The rhythm timeline shows BPM, release windows, and AIR timing windows. Rhythm and density calculations now exclude decorative AIR-CRUSH paths.
+
+#### Scores and progress
+
+- The new OVER POWER page shows earned and maximum OP, your OP percentage, and the points needed for the next tier. Sort charts by remaining OP and other criteria.
+- Switch profiles directly from Home. Filter scores by CLEAR type and explore score distributions by rank, CLEAR, Full Combo, or Full Chain.
+- Added Rainbow FC and Forever plates. Plate Progress now sorts versions by completion and saves filter preferences for cross-platform backup and restore.
+- Updated the Best Table and Constant Table image export templates and fixed which charts appear in rating recommendations.
+- Android users with a CN profile can import personal bests from NET by opening a link in WeChat and authorizing the import. The temporary local VPN applies only to WeChat.
+
+#### Other improvements
+
+- Catalog and score searches now match simplified, traditional, and variant Chinese characters. Collection cards show progress dots for every difficulty, with finer progress between 975,000 and 1,000,000 points.
+- Moderators can approve or reject community aliases directly. Android also lists approved aliases.
+- Android now prefills manual score entries with your personal best and status. Improved top bar blur, tab feedback, and jacket transitions, and reduced the size of bundled chart preview assets.
+- iOS now matches Android's WORLD'S END titles and star ratings. Plate Progress and OVER POWER record filters now use drop-down menus.
+
 ## 0.5
 
 ### 中文
 
 #### 变更与修复
 
-- iOS 新增「谱面预览」：参考 maimaid iOS 的页面设计，移植 Android 的 CHUNITHM 舞台渲染、谱面与音乐下载解码、密度与节奏时间线、四组设置和全屏播放。
-- Android 国服档案新增「从 NET 导入」。在微信中授权并查看导入进度，导入后返回 chunithmd。临时本地 VPN 仅限微信使用。
 - `d9d0ed4` 修复 Android 启动恢复后未显示应用内更新提示的问题。
 - `9441c49` 修复 Android 在设置中手动检查更新时未弹出更新底部面板的问题，并补充对应本地化文案和更新状态处理。
 - `912f7f0` 移除 Android 更新流程中的无用日志，调整页面缩放设置中输入框与按钮的间距。
@@ -31,7 +77,6 @@
 
 #### Changes and Fixes
 
-- Added the iOS chart preview: maimaid iOS page design with the Android CHUNITHM stage renderer, chart/audio download and decoding, density and rhythm timelines, four settings panels and the fullscreen player.
 - `d9d0ed4` Fixed the Android in-app update prompt not appearing after startup recovery.
 - `9441c49` Fixed Android manual update checks in Settings failing to show the update bottom sheet, and completed the related localization and update-state handling.
 - `912f7f0` Removed unused logging from the Android update flow and adjusted spacing between the page-scale input and button.
