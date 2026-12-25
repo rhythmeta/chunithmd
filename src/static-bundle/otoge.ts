@@ -144,7 +144,7 @@ function enrichSheet(song: PrimarySong, sheet: PrimarySheet, row: OtogeRow, regi
 	mergeNotes(song, sheet, row, `${prefix}_notes`, report);
 }
 
-export function enrichFromOtoge(primary: PrimaryData, jp: OtogeRow[], intl: OtogeRow[]) {
+export function enrichFromOtoge(primary: PrimaryData, jp: OtogeRow[], intl: OtogeRow[], deleted: OtogeRow[] = []) {
 	const songs = structuredClone(primary.songs);
 	const targets = new Map<string, Target[]>();
 	for (const song of songs) {
@@ -157,17 +157,35 @@ export function enrichFromOtoge(primary: PrimaryData, jp: OtogeRow[], intl: Otog
 	const versions = new Map<string, string>();
 	for (const { version, abbr } of primary.versions) {
 		if (typeof version !== "string") continue;
-		versions.set(version, version);
-		if (typeof abbr === "string") versions.set(abbr, version);
+		versions.set(version.toUpperCase(), version);
+		if (typeof abbr === "string") versions.set(abbr.toUpperCase(), version);
 	}
+	// The primary feed can list new JP songs before OTOGE has indexed them.
+	const asOf = primary.updateTime?.slice(0, 10);
+	const current = primary.versions
+		.filter(v => typeof v.version === "string" && typeof v.releaseDate === "string" && asOf && v.releaseDate <= asOf)
+		.sort((a, b) => String(b.releaseDate).localeCompare(String(a.releaseDate)))[0]?.version;
 	const report = {
 		jp: applyRows(targets, versions, jp, "jp"),
 		intl: applyRows(targets, versions, intl, "intl"),
+		deleted: applyRows(targets, versions, deleted, "deleted"),
+		inferredVersions: [] as string[],
+		missingVersions: [] as string[],
 	};
+	for (const song of songs) {
+		if (song.version) continue;
+		if (song.isNew && !song.releaseDate && song.sheets.some(sheet => sheet.type === "std" && sheet.regions?.jp)
+			&& typeof current === "string") {
+			song.version = current;
+			report.inferredVersions.push(song.songId);
+		} else {
+			report.missingVersions.push(song.songId);
+		}
+	}
 	return { primary: { ...primary, songs }, report };
 }
 
-function applyRows(targets: Map<string, Target[]>, versions: Map<string, string>, rows: OtogeRow[], region: "jp" | "intl") {
+function applyRows(targets: Map<string, Target[]>, versions: Map<string, string>, rows: OtogeRow[], region: "jp" | "intl" | "deleted") {
 	const bySong = new Map<string, OtogeRow[]>();
 	for (const row of rows) {
 		if (row.we_kanji) {
@@ -196,13 +214,14 @@ function applyRows(targets: Map<string, Target[]>, versions: Map<string, string>
 		if (!row.we_kanji || song.sheets.length === 1) {
 			const fill = fieldMerger(report, song, row);
 			const bpm = numeric(row.bpm);
-			if (bpm !== null && bpm > 0 && fill("bpm", song.bpm, bpm)) song.bpm = bpm;
+			if (region !== "deleted" && bpm !== null && bpm > 0 && fill("bpm", song.bpm, bpm)) song.bpm = bpm;
 			const date = releaseDate(row.date_added);
 			if (date && fill("releaseDate", song.releaseDate, date)) song.releaseDate = date;
-			const name = row.version ?? "";
+			const name = row.version?.trim().toUpperCase() ?? "";
 			const version = versions.get(versionNames[name] ?? name);
 			if (version && fill("version", song.version, version)) song.version = version;
 		}
+		if (region === "deleted") continue;
 		for (const sheet of sheets) enrichSheet(song, sheet, row, region, report);
 	}
 	return report;

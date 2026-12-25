@@ -53,8 +53,8 @@ async function fetchOtogeSongs(pinnedRevision?: string) {
 		const { value, hash } = await fetchJson(url);
 		return { songs: validateOtogeSongs(value), source: { url, revision, contentSha256: hash } };
 	};
-	const [jp, intl] = await Promise.all([load("music-ex.json"), load("music-ex-intl.json")]);
-	return { jp, intl };
+	const [jp, intl, deleted] = await Promise.all([load("music-ex.json"), load("music-ex-intl.json"), load("music-ex-deleted.json")]);
+	return { jp, intl, deleted };
 }
 
 const downloadImage = async (url: string, timeoutMs = 60_000): Promise<Uint8Array> => {
@@ -136,7 +136,7 @@ export const buildStaticBundle = async (options: BuildOptions) => {
 	const primaryValue = validatePrimaryData(primary.value);
 	const lxnsCatalogValue = validateLxnsSongList(lxnsCatalog.value);
 	const lxnsAliasesValue = validateLxnsAliasList(lxnsAliases.value);
-	const enriched = enrichFromOtoge(primaryValue, otoge.jp.songs, otoge.intl.songs);
+	const enriched = enrichFromOtoge(primaryValue, otoge.jp.songs, otoge.intl.songs, otoge.deleted.songs);
 	const { payload, report: mapping } = mergeSources(enriched.primary, lxnsCatalogValue, lxnsAliasesValue);
 	const report = { ...mapping, otoge: enriched.report };
 	if (report.ambiguousSongCount > 0) throw new Error("Bundle contains ambiguous song matches.");
@@ -160,6 +160,7 @@ export const buildStaticBundle = async (options: BuildOptions) => {
 			lxnsAliases: { url: lxnsAliasUrl, contentSha256: lxnsAliases.hash },
 			otogeJp: otoge.jp.source,
 			otogeIntl: otoge.intl.source,
+			otogeDeleted: otoge.deleted.source,
 		},
 		mapping: {
 			primarySongCount: report.primarySongCount,

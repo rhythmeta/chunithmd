@@ -86,3 +86,32 @@ test("validates source identity fields and ignores missing optional values", () 
 	assert.throws(() => validateOtogeSongs([{ ...row, we_kanji: null }]));
 	assert.deepEqual(validateOtogeSongs([{ ...row, bpm: null }]), [{ ...row, bpm: null }]);
 });
+
+test("matches OTOGE version casing while preserving the primary spelling", () => {
+	const base = primary(song("new", master));
+	base.versions.push({ version: "Mate Plus", abbr: "Mate+" });
+	const result = enrichFromOtoge(base, [{ ...row, version: "Mate PLUS" }], []);
+	assert.equal(result.primary.songs[0]?.version, "Mate Plus");
+});
+
+test("deleted rows supply debut metadata without restoring availability or changing charts", () => {
+	const removed = { ...master, regions: { jp: false, intl: false } };
+	const archived = { ...row, version: "SUN+", date_added: "20230511", lev_mas: "14", lev_mas_i: "14.4" };
+	const result = enrichFromOtoge(primary(song("old", removed)), [], [], [archived]);
+	assert.deepEqual(result.primary.songs[0], { ...song("old", removed), version: "SUN PLUS", releaseDate: "2023-05-11" });
+	assert.equal(result.report.deleted.filled.song.version, 1);
+});
+
+test("only new JP standard songs use the latest released version at feed update time", () => {
+	const base = primary({ ...song("new", master), isNew: true }, song("old", master), { ...song("we", we), isNew: true });
+	base.updateTime = "2026-12-25T03:49:58.734Z";
+	base.versions = [
+		{ version: "Future", releaseDate: "2027-01-01" },
+		{ version: "Mate Plus", releaseDate: "2026-12-10" },
+		{ version: "Mate", releaseDate: "2026-07-02" },
+	];
+	const result = enrichFromOtoge(base, [], []);
+	assert.deepEqual(result.primary.songs.map(s => s.version), ["Mate Plus", null, null]);
+	assert.deepEqual(result.report.inferredVersions, ["new"]);
+	assert.deepEqual(result.report.missingVersions, ["old", "we"]);
+});

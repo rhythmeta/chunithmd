@@ -21,6 +21,7 @@ export type PrimarySong = {
 	category: string;
 	bpm: number | null;
 	imageName: string;
+	isNew?: boolean;
 	version: string | null;
 	releaseDate: string | null;
 	sheets: PrimarySheet[];
