@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Fullscreen-stage gestures on the chart stage:
-/// - tap: reveal the fullscreen density timeline for 2.5 seconds (via `onSingleTap` / `reveal`),
+/// - tap: toggle the fullscreen density timeline via `onSingleTap`,
 /// - double-tap: play/pause,
 /// - long-press (0.35 s): hold a 1.5× speed boost while the chart is playing,
 /// - horizontal drag: seek proportional to the stage width, restoring the prior play state on

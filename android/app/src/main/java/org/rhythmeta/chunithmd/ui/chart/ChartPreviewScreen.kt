@@ -472,7 +472,11 @@ internal fun PreviewStage(
                 .pointerInput(clock, waitingForAudio, gesturesDisabled, fullscreen) {
                     if (gesturesDisabled) return@pointerInput
                     detectTapGestures(
-                        onTap = { showProgress() },
+                        onTap = {
+                            if (showTimeline && !waitingForAudio && !clock.isScrubbing) {
+                                reveal = if (reveal == 0) 1 else 0
+                            }
+                        },
                         onDoubleTap = {
                             showProgress()
                             togglePlay()

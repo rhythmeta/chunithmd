@@ -62,7 +62,7 @@ struct ChartFullscreenView: View {
                     toggle: toggle,
                     boost: boost,
                     reveal: reveal,
-                    onSingleTap: reveal,
+                    onSingleTap: toggleTimeline,
                     seekWidth: stageSize.width
                 ))
             }
@@ -170,6 +170,13 @@ struct ChartFullscreenView: View {
                 )
                 .allowsHitTesting(false)
             }
+        }
+    }
+
+    private func toggleTimeline() {
+        guard canInteract, !controller.isScrubbing else { return }
+        withAnimation(.easeOut(duration: 0.2)) {
+            revealCount = revealCount == 0 ? 1 : 0
         }
     }
 
