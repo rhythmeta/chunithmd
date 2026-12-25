@@ -17,6 +17,7 @@ SwiftUI 原生客户端，最低支持 iOS 26。沿用项目的 Kotlin Multiplat
 - `Services/`：KMP 状态桥接、原生存储适配和封面取色。
 - `Utils/`：本地化、主题及跨页面使用的样式工具。
 - `Views/`：按功能划分为 `Home`、`Catalog`、`Song`、`Best`、`Collections`、`Community`、`ConstantTable`、`Plate`、`Random`、`Recommendation`、`Scanner`、`Score`、`ScoreQuery` 和 `Settings`。设置目录包含档案、静态数据、云端账户和成绩导入页面。
+- `Chart/`：谱面预览引擎。`Core/` 读取随包的 `play.cha`（音符模型、UV 动画、HUD 贴图）、`hit.cha`（打击特效逐帧顶点）和 `1001.jpg` 舞台；`Render/` 用 Metal 绘制舞台、音符、长条和打击特效，再用 SwiftUI Canvas 叠加 HUD；`Audio/` 用 `AVAudioEngine` 的单源节点混合曲目与打击音效，并复用共享层下发的节拍时钟。`Views/ChartPreview/` 是页面、时间线、设置面板和全屏播放器。
 - `Views/Components/`：跨页面复用的头像、封面网格、徽章、筛选控件和分享图片组件。
 - `Views/Navigation/`：底部导航、页面路由及歌曲转场。
 
@@ -32,6 +33,8 @@ Xcode 使用同步文件夹自动收录这些目录中的源文件。UI 测试�
 - 歌曲详情使用单张封面连续插值移动；支持按钮返回、可取消的边缘返回，以及系统“减弱动态效果”。各个列表、网格和成绩入口独立保存封面来源。
 - 网格沿用 Android 的居中方格布局、2 点间距、连续双指缩放及 3/5 列吸附。只创建可见区域附近的单元格，并保持缩放中心附近的歌曲位置。
 - 支持玩家档案和头像、成绩录入及历史、Best 50、成绩查询、定数表、随机选曲、推分推荐、牌子进度、歌曲收藏和谱面收藏夹。
+- 歌曲详情右上角的「谱面预览」打开 Android 同款谱面预览：按曲目、难度从 `chusandump.rhythmeta.org` 的 mapping 下载 c2s 谱面与 `audio/...ogg` 音乐，解析后显示 16:9 舞台、难度切换、播放/暂停、上下小节跳转、打击音效静音、可拖动密度时间线、带 BPM 与松手区间的节奏解析，以及速度、显示、音频、杂项四组设置。支持镜像、流速、播放速度、节奏解析速度、判定位置、轨道分割线、挡板位置、打击特效开关、长按 1.5× 加速、横向拖动定位和全屏播放器（隐藏系统栏、16:9 适配、手势显示密度时间线；可禁用全屏手势）。设置保存在 `UserDefaults`，字段与 Android `PreviewSettings` 共用同一个 KMP 值类型和 JSON schema。
+- 谱面音频首次打开时把随包的 FLAC 打击音效转换为 48 kHz 立体声 PCM 缓存，并把下载的 `.ogg` 留在 `Application Support/chart-audio`（最多 5 首 LRU）。宿主 macOS 27.4 与 iOS 27 模拟器的行为不同：前者用 AVFoundation 可以直接读取 `.ogg`，后者运行时没有 Vorbis 解码器（真机路径未验证），因此另外内置了公有领域的 `stb_vorbis` 作为回退，模拟器上也能出声。下载与解码期间舞台显示进度，失败则按 Android 行为退回静音谱面预览。
 - Best 50 和定数表都可生成 PNG 并通过系统分享面板导出：点击导出后直接出图、直接打开分享面板（没有预览页）；Best 50 版式与 Android 端一致（玩家信息头部、B/N 分区卡片网格与版本页脚，`Views/Best/BestTablePosterView.swift` 对应 Android `BestTableImageExporter`），定数表整表导出为一张长图、不按页拆分。收藏夹支持 Android/dashboard 兼容的 CHMD1 分享链接。
 - 支持 Rhythmeta 账号、社区别名、云备份，以及水鱼、落雪和 Otogame 成绩导入。Otogame 登录使用独立的临时 WKWebView 会话。
 
@@ -70,6 +73,8 @@ cd android
 ```
 
 在 Xcode 中用 Product → Test 运行 `chunithmdUITests`。测试覆盖底部搜索、封面详情往返、双指缩放、边缘返回取消/完成，以及定数表图片生成。UI 测试还覆盖搜索键盘收起、谱面卡片展开、设置入口和筛选选项；生成的界面截图供人工对照检查。测试使用模拟器数据，首次运行需要网络下载曲库。
+
+谱面预览的端到端用例是 `ChartPreviewUITests.testOpenChartPreviewFromSongDetail`：从歌曲详情打开预览，等待 mapping、谱面、舞台和音乐就绪，暂停/继续、进入全屏、点按显示全屏密度时间线并退出返回。模拟器首次打开预览要转换 17 个 FLAC 音效并解码曲目，可能等待数十秒；之后直接命中缓存。`docs/ios-chart-preview-port.md` 记录共享层边界、渲染与音频移植细节及验证结果。
 
 已有验证环境为 iPhone 17 Pro / iOS 26.4。第三方真实账号授权、实际成绩导入和云端备份往返需要使用对应账号验证；自动化测试不提交社区投票，也不修改远端账号数据。
 

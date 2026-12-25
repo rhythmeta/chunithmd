@@ -6,6 +6,7 @@
 
 #### 变更与修复
 
+- iOS 新增「谱面预览」：参考 maimaid iOS 的页面设计，移植 Android 的 CHUNITHM 舞台渲染、谱面与音乐下载解码、密度与节奏时间线、四组设置和全屏播放。
 - Android 国服档案新增「从 NET 导入」。在微信中授权并查看导入进度，导入后返回 chunithmd。临时本地 VPN 仅限微信使用。
 - `d9d0ed4` 修复 Android 启动恢复后未显示应用内更新提示的问题。
 - `9441c49` 修复 Android 在设置中手动检查更新时未弹出更新底部面板的问题，并补充对应本地化文案和更新状态处理。
@@ -30,6 +31,7 @@
 
 #### Changes and Fixes
 
+- Added the iOS chart preview: maimaid iOS page design with the Android CHUNITHM stage renderer, chart/audio download and decoding, density and rhythm timelines, four settings panels and the fullscreen player.
 - `d9d0ed4` Fixed the Android in-app update prompt not appearing after startup recovery.
 - `9441c49` Fixed Android manual update checks in Settings failing to show the update bottom sheet, and completed the related localization and update-state handling.
 - `912f7f0` Removed unused logging from the Android update flow and adjusted spacing between the page-scale input and button.

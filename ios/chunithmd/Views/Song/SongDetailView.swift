@@ -11,6 +11,7 @@ struct SongDetailView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copyEvent: UUID?
     @State private var ambient: Color?
+    @State private var previewing = false
 
     var body: some View {
         let sheets = song.sheets.reversed()
@@ -38,12 +39,23 @@ struct SongDetailView: View {
                     .labelStyle(.iconOnly).accessibilityIdentifier("song-detail-back")
             }
             ToolbarItem(placement: .topBarTrailing) {
+                Button(tr("谱面预览"), systemImage: "eye") { previewing = true }
+                    .labelStyle(.iconOnly)
+                    .accessibilityLabel(tr("谱面预览"))
+                    .accessibilityIdentifier("song-chart-preview")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button(tr("收藏"), systemImage: personal.snapshot.favoriteSongIds.contains(song.id) ? "heart.fill" : "heart") {
                     personal.perform(catalog: catalog) { try personal.bridge.toggleFavorite(songId: song.id) }
                 }.labelStyle(.iconOnly)
             }
         }
         .tint(.primary)
+        .fullScreenCover(isPresented: $previewing) {
+            NavigationStack {
+                ChartPreviewView(song: song, catalog: catalog, personal: personal)
+            }
+        }
         .overlay(alignment: .bottom) {
             if copyEvent != nil {
                 Text(tr("已复制"))

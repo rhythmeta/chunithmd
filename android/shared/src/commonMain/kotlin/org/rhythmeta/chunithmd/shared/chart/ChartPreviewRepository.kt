@@ -236,19 +236,35 @@ internal class ChartPreviewAssets(
 object ChartPreviewRepository {
     private val assets = ChartPreviewAssets()
 
+    // Explicit @Throws is required for the Swift bridge: without it Kotlin/Native only converts
+    // CancellationException and treats a missing chart (ChartUnavailable) as a fatal error.
+    @Throws(Exception::class)
     suspend fun options(song: CatalogSong, type: String): List<PreviewOption> = assets.options(song, type)
 
+    /** Swift-friendly variant: `null` means the song has no chart of this type. */
+    @Throws(Exception::class)
+    suspend fun optionsOrNull(song: CatalogSong, type: String): List<PreviewOption>? =
+        try {
+            options(song, type)
+        } catch (_: ChartUnavailable) {
+            null
+        }
+
+    @Throws(Exception::class)
     suspend fun load(option: PreviewOption): ChartPreview = assets.load(option)
 
+    @Throws(Exception::class)
     suspend fun audioFile(audioPath: String, cacheDirectory: String): String =
         assets.audioFile(audioPath, cacheDirectory)
 
+    @Throws(Exception::class)
     fun cachedAudioFile(
         audioPath: String,
         cacheDirectory: String,
         cacheFileName: String? = null,
     ): String? = assets.cachedAudioFile(audioPath, cacheDirectory, cacheFileName)
 
+    @Throws(Exception::class)
     suspend fun streamAudio(
         audioPath: String,
         cacheDirectory: String,

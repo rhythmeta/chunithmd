@@ -151,3 +151,7 @@ CHART_TEST_LEVEL=3 CHART_TEST_WIDTH=768 CHART_TEST_TIMES=31900,32000,32200,77000
 - 77292 ms 对应 1077 连击，检查两条变宽 SLIDE 的叠加亮度、边缘和中央线。
 - 140760 ms 对应 2167 连击，检查斜向 AIR、EX 光束和 CRUSH 紫色拖尾。140758 ms 还在上一判定步。
 - 默认测试使用合成短谱验证穿线、亮度叠加、无色 CRUSH 与有色 CRUSH 的差别，以及 HUD 曲绘槽。
+
+## iOS 移植
+
+iOS 端已按 maimaid iOS 的页面设计移植同一套谱面预览能力，业务规则继续复用 `shared/chart`，平台层使用 Metal 渲染和 `AVAudioEngine` 混音；详细架构、与 Android 的差异和验证记录见 [ios-chart-preview-port.md](ios-chart-preview-port.md)。iOS 目前没有与 Android 相同的逐像素参考测试，只有离屏 Metal 夹具和模拟器端到端 UI 测试（`ChartPreviewUITests`）。
