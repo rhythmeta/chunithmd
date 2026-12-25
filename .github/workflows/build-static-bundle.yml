@@ -64,4 +64,7 @@ jobs:
       - name: Verify public static assets
         env:
           CHUNITHMD_STATIC_BASE_URL: https://chunithmd-assets.rhythmeta.org
-        run: pnpm run verify:static-bundle
+        run: |
+          export STATIC_BUNDLE_EXPECTED_SHA256
+          STATIC_BUNDLE_EXPECTED_SHA256=$(jq -er '.sha256' static-worker/public/manifest.json)
+          pnpm run verify:static-bundle

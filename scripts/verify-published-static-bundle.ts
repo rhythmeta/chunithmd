@@ -1,20 +1,27 @@
+import { setTimeout as delay } from "node:timers/promises";
+import { fetchRequired } from "../src/static-bundle/fetch.js";
 import { createHash } from "node:crypto";
 
 const baseUrl = (process.env.CHUNITHMD_STATIC_BASE_URL ?? "https://chunithmd-assets.rhythmeta.org").replace(/\/+$/u, "");
-const fetchRequired = async (url: string, accept: string) => {
-	const response = await fetch(url, { headers: { accept, "user-agent": "chunithmd-static-bundle-verifier/1" } });
-	if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
-	return response;
-};
-
-const manifestResponse = await fetchRequired(`${baseUrl}/manifest.json`, "application/json");
-const manifest = (await manifestResponse.json()) as {
+type Manifest = {
 	schemaVersion: number;
 	product: string;
 	sha256: string;
 	bundle: string;
 	sizes?: { bundleBytes?: number; imageBytes?: number; totalBytes?: number };
 };
+async function loadManifest(expectedHash?: string): Promise<Manifest> {
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetchRequired(`${baseUrl}/manifest.json`, "application/json");
+		const manifest = await response.json() as Manifest;
+		if (!expectedHash || manifest.sha256 === expectedHash) return manifest;
+		if (attempt >= 12) throw new Error(`Published manifest still points to ${manifest.sha256}, expected ${expectedHash}`);
+		console.warn(`[static-bundle] waiting for manifest update (${attempt + 1}/12)`);
+		await delay(10_000);
+	}
+}
+
+const manifest = await loadManifest(process.env.STATIC_BUNDLE_EXPECTED_SHA256);
 if (manifest.schemaVersion !== 1 || manifest.product !== "chunithmd") throw new Error("Published manifest has an invalid product or schema.");
 const bundleResponse = await fetchRequired(new URL(manifest.bundle, `${baseUrl}/`).toString(), "application/json");
 const bundleBytes = new Uint8Array(await bundleResponse.arrayBuffer());
@@ -36,7 +43,8 @@ const verifyWorker = async () => {
 	while (cursor < imageNames.length) {
 		const imageName = imageNames[cursor++];
 		if (!imageName) continue;
-		await fetchRequired(`${baseUrl}/jackets/${encodeURIComponent(imageName)}`, "image/*");
+		const response = await fetchRequired(`${baseUrl}/jackets/${encodeURIComponent(imageName)}`, "image/*");
+		await response.body?.cancel();
 	}
 };
 await Promise.all(Array.from({ length: Math.min(16, imageNames.length) }, verifyWorker));

@@ -1,3 +1,4 @@
+import { fetchRequired } from "./fetch.js";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -29,8 +30,7 @@ export const STATIC_BUNDLE_HEADERS = `/*
 `;
 
 export const fetchJson = async (url: string, timeoutMs = 60_000): Promise<{ value: unknown; bytes: Uint8Array; hash: string }> => {
-	const response = await fetch(url, { headers: { accept: "application/json", "user-agent": "chunithmd-static-bundle-builder/1" }, signal: AbortSignal.timeout(timeoutMs) });
-	if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
+	const response = await fetchRequired(url, "application/json", timeoutMs);
 	const bytes = new Uint8Array(await response.arrayBuffer());
 	if (bytes.byteLength === 0) throw new Error(`${url} returned an empty response`);
 	let value: unknown;
@@ -58,8 +58,7 @@ async function fetchOtogeSongs(pinnedRevision?: string) {
 }
 
 const downloadImage = async (url: string, timeoutMs = 60_000): Promise<Uint8Array> => {
-	const response = await fetch(url, { headers: { accept: "image/*", "user-agent": "chunithmd-static-bundle-builder/1" }, signal: AbortSignal.timeout(timeoutMs) });
-	if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
+	const response = await fetchRequired(url, "image/*", timeoutMs);
 	const contentType = response.headers.get("content-type")?.toLocaleLowerCase() ?? "";
 	if (!contentType.startsWith("image/")) throw new Error(`${url} returned non-image content type ${contentType || "unknown"}`);
 	const bytes = new Uint8Array(await response.arrayBuffer());
