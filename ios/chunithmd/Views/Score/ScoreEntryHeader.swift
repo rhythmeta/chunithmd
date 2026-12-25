@@ -10,7 +10,7 @@ struct ScoreEntryHeader: View {
         HStack(spacing: 16) {
             RoundedRectangle(cornerRadius: 3).fill(tint).frame(width: 5, height: accentHeight)
             VStack(alignment: .leading, spacing: 6) {
-                Text(song.title).font(.headline.bold()).foregroundStyle(.primary).lineLimit(2)
+                Text(song.displayTitle).font(.headline.bold()).foregroundStyle(.primary).lineLimit(2)
                 HStack(spacing: 6) {
                     Text(sheet.type.uppercased()).font(.caption.bold()).foregroundStyle(.white)
                         .padding(.horizontal, 6).padding(.vertical, 3)

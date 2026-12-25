@@ -17,6 +17,10 @@ struct ChartCard: View {
     }
 
     var body: some View {
+        let isWorldsEnd = sheet.type.lowercased() == "we"
+        let levelLabel = isWorldsEnd
+            ? CatalogSongFormatter.shared.worldsEndLabel(level: sheet.level)
+            : (sheet.internalLevelValue ?? sheet.levelValue).map { $0.formatted(.number.precision(.fractionLength(1))) } ?? sheet.level
         let color = difficultyStyle(sheet.difficulty, type: sheet.type)
         let best = personal.best.first { $0.chartId == song.id + ":" + sheet.id }
         VStack(spacing: 0) {
@@ -41,7 +45,11 @@ struct ChartCard: View {
                                 ScoreStatusBadges(clear: best.clear, combo: best.fullCombo, chain: best.fullChain, tint: color, showClear: false)
                             }
                         }
-                        Text((sheet.internalLevelValue ?? sheet.levelValue).map { $0.formatted(.number.precision(.fractionLength(1))) } ?? sheet.level).font(.system(size: 28, weight: .black, design: .rounded)).foregroundStyle(color.opacity(0.85)).frame(minWidth: 44)
+                        Text(levelLabel)
+                            .font(.system(size: isWorldsEnd ? 18 : 28, weight: .black, design: .rounded))
+                            .foregroundStyle(color.opacity(0.85))
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                            .frame(minWidth: 44)
                         Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
                             .foregroundStyle(.secondary.opacity(0.4)).rotationEffect(.degrees(expanded ? 180 : 0))
                     }.padding(.leading, 12).padding(.trailing, 16)

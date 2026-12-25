@@ -42,7 +42,7 @@ struct PlateChartTile: View {
         .buttonStyle(.plain).disabled(song == nil)
         .modifier(SongTransitionSource(id: identity))
         .accessibilityIdentifier("plate-tile-" + entry.sheetKey)
-        .accessibilityLabel([song?.title ?? entry.song.title, entry.sheet.difficulty.uppercased()].joined(separator: ", "))
+        .accessibilityLabel([song?.displayTitle ?? CatalogSongFormatter.shared.displayTitle(song: entry.song), entry.sheet.difficulty.uppercased()].joined(separator: ", "))
         .accessibilityValue([entry.achieved ? tr("已完成") : tr("未完成"), entry.achievementLabel.map { tr($0) } ?? ""].joined(separator: " "))
     }
 }

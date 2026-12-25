@@ -193,7 +193,9 @@ fun CatalogSong.highestJpWorldsEndStars(): Int? = sheets
     .mapNotNull(CatalogSheet::worldsEndStars)
     .maxOrNull()
 
-fun CatalogSheet.worldsEndStars(): Int? {
+fun CatalogSheet.worldsEndStars(): Int? = worldsEndStarCount(level)
+
+internal fun worldsEndStarCount(level: String): Int? {
     val stars = level.count { it == '☆' }
     return stars.takeIf { it > 0 }
 }

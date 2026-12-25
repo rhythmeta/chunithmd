@@ -31,7 +31,7 @@ struct SongDetailView: View {
             }
         }
         .background((ambient ?? AppTheme.page).ignoresSafeArea())
-        .navigationTitle(song.title)
+        .navigationTitle(song.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

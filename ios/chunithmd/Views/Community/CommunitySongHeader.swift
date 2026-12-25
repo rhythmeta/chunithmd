@@ -17,7 +17,7 @@ struct CommunitySongHeader: View {
                 JacketImage(url: song.flatMap { catalog.jacketURL(for: $0.imageName) })
                     .frame(width: 46, height: 46).clipShape(.rect(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(song?.title ?? songID).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+                    Text(song?.displayTitle ?? songID).font(.system(size: 14, weight: .semibold)).lineLimit(1)
                         .foregroundStyle(.primary)
                     Text(tr("{0} 个候选别名", count)).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
                 }

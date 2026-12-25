@@ -1,4 +1,5 @@
 import Foundation
+import Shared
 
 nonisolated struct CatalogSongViewData: Decodable, Identifiable, Hashable, Sendable {
     struct Sheet: Decodable, Hashable, Identifiable {
@@ -25,6 +26,12 @@ nonisolated struct CatalogSongViewData: Decodable, Identifiable, Hashable, Senda
     let releaseDate: String?
     let version: String?
     let sheets: [Sheet]
+
+    var displayTitle: String {
+        let markers = sheets.compactMap { $0.type.lowercased() == "we" ? $0.difficulty : nil }
+        guard !markers.isEmpty else { return title }
+        return CatalogSongFormatter.shared.titleWithMarkers(title: title, difficulties: markers)
+    }
 
     var id: String { songId }
 }

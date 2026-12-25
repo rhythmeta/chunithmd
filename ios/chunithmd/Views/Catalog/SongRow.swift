@@ -24,10 +24,10 @@ struct SongRow: View {
                         .clipShape(.rect(cornerRadius: card ? 12 : 10))
                     VStack(alignment: .leading, spacing: 3) {
                         if scrollsText {
-                            SongDetailText(text: song.title, font: .system(size: 15, weight: .semibold), lineHeight: 20, alignment: .leading)
+                            SongDetailText(text: song.displayTitle, font: .system(size: 15, weight: .semibold), lineHeight: 20, alignment: .leading)
                             SongDetailText(text: subtitle ?? song.artist, font: .system(size: 12), color: .secondary, lineHeight: 16, alignment: .leading)
                         } else {
-                            Text(song.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                            Text(song.displayTitle).font(.system(size: 15, weight: .semibold)).lineLimit(1)
                             Text(subtitle ?? song.artist).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(subtitle == nil ? 1 : 2)
                         }
                     }

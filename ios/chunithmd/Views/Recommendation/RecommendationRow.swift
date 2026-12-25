@@ -22,7 +22,7 @@ struct RecommendationRow: View {
             }
         } label: {
             ScoreEntryRowLabel(
-                title: entry.song.title,
+                title: CatalogSongFormatter.shared.displayTitle(song: entry.song),
                 jacket: catalog.jacketURL(for: entry.song.imageName),
                 tint: tint,
                 rank: entry.currentScore.map { ChunithmScoreRules.shared.rank(score: $0.int32Value) },

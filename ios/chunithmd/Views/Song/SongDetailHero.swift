@@ -15,8 +15,8 @@ struct SongDetailHero: View {
                 .frame(width: 220, height: 220).clipShape(.rect(cornerRadius: 28))
                 .shadow(color: .black.opacity(0.3), radius: 24, y: 12)
             VStack(spacing: 6) {
-                SongDetailText(text: song.title, font: .title2.bold())
-                    .modifier(SongDetailCopyAction(text: song.title, onCopy: onCopy))
+                SongDetailText(text: song.displayTitle, font: .title2.bold())
+                    .modifier(SongDetailCopyAction(text: song.displayTitle, onCopy: onCopy))
                     .accessibilityIdentifier("song-copy-title").padding(.horizontal, 32)
                 SongDetailText(text: song.artist, font: .subheadline, color: .secondary, lineHeight: 20)
                     .modifier(SongDetailCopyAction(text: song.artist, onCopy: onCopy))

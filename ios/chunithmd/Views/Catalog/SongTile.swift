@@ -37,6 +37,6 @@ struct SongTile: View {
         .buttonStyle(.plain)
         .modifier(SongTransitionSource(id: identity))
         .accessibilityIdentifier("song-tile-" + song.id)
-        .accessibilityLabel(song.title + (caption.map { ", " + $0 } ?? ""))
+        .accessibilityLabel(song.displayTitle + (caption.map { ", " + $0 } ?? ""))
     }
 }

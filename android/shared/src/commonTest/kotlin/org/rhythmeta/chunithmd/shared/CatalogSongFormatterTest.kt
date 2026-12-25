@@ -5,6 +5,13 @@ import kotlin.test.assertEquals
 
 class CatalogSongFormatterTest {
     @Test
+    fun formatsWorldsEndStarsWithoutUsingConstants() {
+        assertEquals("★★★☆☆", CatalogSongFormatter.worldsEndLabel("☆☆☆"))
+        assertEquals("★★★★★", CatalogSongFormatter.worldsEndLabel("☆☆☆☆☆☆"))
+        assertEquals("-", CatalogSongFormatter.worldsEndLabel(""))
+    }
+
+    @Test
     fun prefixesWorldsEndMarkerAndKeepsSongTitle() {
         val sheets = listOf(CatalogSheet(type = "we", difficulty = "【蔵】"))
         assertEquals("[蔵] sølips", CatalogSongFormatter.displayTitle("sølips", sheets))
