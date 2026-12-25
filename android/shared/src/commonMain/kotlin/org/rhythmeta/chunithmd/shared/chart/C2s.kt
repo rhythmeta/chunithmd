@@ -21,6 +21,7 @@ data class ChartNote(
     val attachedAir: Boolean = false,
     val samples: List<ChartPoint> = emptyList(),
     val ncl: Boolean = false,
+    val airOnTap: Boolean = false,
 )
 
 /** Discrete autoplay clock shared by the HUD, note visibility and hit effects. */
@@ -76,7 +77,7 @@ class PreviewChart internal constructor(
 
     val durationMs = notes.maxOf { it.points.last().ms }.toInt() + 1500
     val bars = timeline.measureTicks(durationMs).map(timeline::timeAt)
-    fun analysis(duration: Float) = ChartAnalysis(notes, timeline, duration)
+    fun analysis(duration: Float) = ChartAnalysis(notes, judgments, timeline, duration)
     fun distanceAt(ms: Float) = timeline.adjust(0f, ms, 0)
     fun motion() = ChartMotion(timeline)
 
@@ -231,7 +232,8 @@ object C2s {
                 if (parent !in attachments.indices) continue
                 attachments[parent] = notes.size
                 notes[parent] = source.copy(attachedAir = true)
-                notes.add(ChartNote(kind, listOfNotNull(start, end), direction = directions[row.name].orEmpty(),
+                notes.add(ChartNote(kind, listOfNotNull(start, end), airOnTap = source.kind == NoteKind.Tap,
+                    direction = directions[row.name].orEmpty(),
                     color = colors[row.fields.last()].orEmpty()))
                 notes.lastIndex
             }

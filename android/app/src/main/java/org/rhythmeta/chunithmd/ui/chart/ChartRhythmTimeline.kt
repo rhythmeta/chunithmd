@@ -11,10 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import org.rhythmeta.chunithmd.ui.components.NoteColors
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -43,9 +40,7 @@ private fun RhythmStepKind.color(): Color = when (this) {
  *
  * The lane is a zoomed look-ahead window rather than a whole-song overview: at full width a dense
  * chart puts several notes on the same pixel, which would make the divisors unreadable. Judged
- * heads are dropped and the space they leave shows the live BPM, but a hold or slide keeps its
- * duration line until the tail passes, so the line runs its full length instead of vanishing with
- * the head. Holds trail above the dot with the last stretch dashed, slides below it with solid travel.
+ * heads are dropped while the independent input windows continue scrolling.
  */
 @Composable
 internal fun ChartRhythmTimeline(
@@ -70,21 +65,14 @@ internal fun ChartRhythmTimeline(
     val ringWidth = with(density) { 1.5.dp.toPx() }
     val chordRingWidth = with(density) { 2.dp.toPx() }
     val currentRingWidth = with(density) { 2.8.dp.toPx() }
-    val durationLineWidth = with(density) { 3.dp.toPx() }
+    val durationLineWidth = with(density) { 2.5.dp.toPx() }
     val dotCenterY = with(density) { 21.dp.toPx() }
-    val holdLineY = with(density) { 6.dp.toPx() }
-    val slideLineY = with(density) { 36.dp.toPx() }
     // Keep the numbers from touching once the dots get close; follows the font scale.
     val numberGap = with(density) { 12.dp.toPx() }.coerceAtLeast(numberSize * 1.4f)
     val bpmCaptionBaseline = with(density) { 16.dp.toPx() }
     val bpmValueBaseline = with(density) { 36.dp.toPx() }
     val bpmGap = with(density) { 16.dp.toPx() }
     val bpmFlash = remember(data) { BpmChangeFlash() }
-    val dashEffect = remember(density) {
-        PathEffect.dashPathEffect(
-            with(density) { floatArrayOf(4.dp.toPx(), 3.dp.toPx()) },
-        )
-    }
     val numberPaint = remember(numberSize) {
         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             textSize = numberSize
@@ -124,6 +112,42 @@ internal fun ChartRhythmTimeline(
         }
         drawLine(primary, Offset(anchorX, 0f), Offset(anchorX, size.height), 2.dp.toPx())
 
+        // Clip after laying out the dashes, so crossing the playhead never
+        // resets their phase. Separate rows keep simultaneous inputs readable.
+        clipRect(left = anchorX, right = width) {
+            for (line in data.lines) {
+                if (line.endMs <= position) continue
+                val start = xAt(line.startMs)
+                if (start >= width) break
+                val y = when (line.lane) {
+                    RhythmLane.ACTION -> 1.5.dp
+                    RhythmLane.HOLD -> 5.dp
+                    RhythmLane.AIR_HOLD -> 8.5.dp
+                    RhythmLane.SLIDE -> 35.dp
+                    RhythmLane.AIR_SLIDE -> 39.dp
+                }.toPx()
+                val color = line.lane.kind.color()
+                val split = xAt(line.dashMs)
+                val end = xAt(line.endMs)
+                if (split > start) {
+                    drawLine(color.copy(alpha = .65f), Offset(start, y), Offset(split, y), durationLineWidth)
+                }
+                if (end <= split) continue
+                // Fit at least two marks into a short release. Align the last
+                // mark with the actual endpoint even when the view clips it.
+                val length = ((line.endMs - line.dashMs) * pxPerMs).toFloat()
+                val count = (length / 5.dp.toPx()).roundToInt().coerceAtLeast(2)
+                val unit = length / (count * 2 - 1)
+                val dashColor = color.copy(alpha = .85f)
+                val first = ((anchorX - split) / (2 * unit)).toInt().coerceAtLeast(0)
+                for (i in first until count) {
+                    val x = split + i * 2 * unit
+                    if (x >= width) break
+                    drawLine(dashColor, Offset(x, y), Offset(x + unit, y), durationLineWidth)
+                }
+            }
+        }
+
         drawIntoCanvas { canvas ->
             val native = canvas.nativeCanvas
 
@@ -147,30 +171,10 @@ internal fun ChartRhythmTimeline(
             var lastNumberX = Float.NEGATIVE_INFINITY
             var currentTaken = false
             for (step in data.steps) {
-                val tailMs = step.timeMs + step.durationMs
-                // Keep the step around until its tail passes so the line runs to completion.
-                if (tailMs < position) continue
-                if (xAt(step.timeMs) > width + chordRingRadius) break
-                val color = step.kind.color()
-
-                if (step.durationMs > 0.0 && step.lineSide != DurationLineSide.NONE) {
-                    val lineY = if (step.lineSide == DurationLineSide.ABOVE) holdLineY else slideLineY
-                    drawDurationLine(
-                        step = step,
-                        position = position,
-                        lineY = lineY,
-                        color = color.copy(alpha = 0.55f),
-                        strokeWidth = durationLineWidth,
-                        dashEffect = dashEffect,
-                        xAt = ::xAt,
-                        clipLeft = anchorX,
-                        clipRight = width,
-                    )
-                }
-
-                // The dot belongs to the head only; once judged, just the line is left.
                 if (step.timeMs < position) continue
                 val x = xAt(step.timeMs)
+                if (x > width + chordRingRadius) break
+                val color = step.kind.color()
                 val isCurrent = !currentTaken
                 if (isCurrent) currentTaken = true
 
@@ -207,83 +211,6 @@ internal fun ChartRhythmTimeline(
     }
 }
 
-/**
- * Draws the duration line of one step, clipped to the playhead and to the lane edge.
- *
- * Holds are solid and end with a dashed tail; slides have no launch delay.
- */
-private fun DrawScope.drawDurationLine(
-    step: RhythmStep,
-    position: Double,
-    lineY: Float,
-    color: Color,
-    strokeWidth: Float,
-    dashEffect: PathEffect,
-    xAt: (Double) -> Float,
-    clipLeft: Float,
-    clipRight: Float,
-) {
-    val startMs = step.timeMs.coerceAtLeast(position)
-    val endMs = step.timeMs + step.durationMs
-    if (endMs <= startMs) return
-
-    when (step.lineSide) {
-        // Hold: solid body, dashed release.
-        DurationLineSide.ABOVE -> {
-            val splitMs = (endMs - HOLD_TAIL_DASH_MS).coerceAtLeast(step.timeMs)
-            drawSegment(xAt(startMs), xAt(splitMs), lineY, color, strokeWidth, clipLeft, clipRight)
-            drawSegment(
-                xAt(splitMs),
-                xAt(endMs),
-                lineY,
-                color,
-                strokeWidth,
-                clipLeft,
-                clipRight,
-                dashEffect,
-            )
-        }
-        DurationLineSide.BELOW ->
-            drawSegment(xAt(startMs), xAt(endMs), lineY, color, strokeWidth, clipLeft, clipRight)
-        DurationLineSide.NONE -> Unit
-    }
-}
-
-/** One horizontal piece of a duration line; a non-null [dashEffect] draws it dashed. */
-private fun DrawScope.drawSegment(
-    startX: Float,
-    endX: Float,
-    lineY: Float,
-    color: Color,
-    strokeWidth: Float,
-    clipLeft: Float,
-    clipRight: Float,
-    dashEffect: PathEffect? = null,
-) {
-    val from = startX.coerceAtLeast(clipLeft)
-    val to = endX.coerceAtMost(clipRight)
-    if (to <= from) return
-    if (dashEffect == null) {
-        drawLine(
-            color = color,
-            start = Offset(from, lineY),
-            end = Offset(to, lineY),
-            strokeWidth = strokeWidth,
-            cap = StrokeCap.Round,
-        )
-        return
-    }
-    val path = Path().apply {
-        moveTo(from, lineY)
-        lineTo(to, lineY)
-    }
-    drawPath(
-        path = path,
-        color = color,
-        style = Stroke(width = strokeWidth, cap = StrokeCap.Butt, pathEffect = dashEffect),
-    )
-}
-
 /** Dark numerals on light fills, white on dark ones, so every note colour stays readable. */
 private fun contrastOn(background: Color): Color {
     val luminance = 0.299f * background.red + 0.587f * background.green + 0.114f * background.blue
@@ -311,10 +238,6 @@ private const val RHYTHM_WINDOW_MS = 2_000.0
 
 /** Fraction of the lane width that sits at the playhead; the rest of the left side is BPM. */
 private const val RHYTHM_ANCHOR_FRACTION = 0.15f
-
-/** The last stretch of a hold is dashed so its release point is readable. */
-private const val HOLD_TAIL_DASH_MS = 200.0
-
 
 /** Latin acronym, matching the stage HUD; not localized on purpose. */
 private const val BPM_CAPTION = "BPM"

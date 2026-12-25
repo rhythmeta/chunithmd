@@ -5,6 +5,24 @@ import org.rhythmeta.chunithmd.shared.CatalogSheet
 import org.rhythmeta.chunithmd.shared.CatalogSong
 
 class C2sTest {
+    @Test fun decorativeCrushPathsDoNotAffectRhythmOrDensity() {
+        val playable = """
+            BPM 0 0 142
+            TAP 0 96 4 2
+            ALD 0 192 2 2 38400 5 1 2 2 1 NON DEF
+        """.trimIndent()
+        val decorated = C2s.parse(playable + "\n" + """
+            ALD 0 4 7 1 0 1 270 7 1 1 BLK DEF
+            ALD 0 96 7 2 0 1 274 7 2 1 RED DEF
+        """.trimIndent(), 3)
+        assertEquals(2, decorated.notes.count { it.kind == NoteKind.Crush && it.samples.isEmpty() })
+        val analysis = decorated.analysis(2000f)
+        assertEquals(C2s.parse(playable, 3).analysis(2000f).steps, analysis.steps)
+        assertEquals(listOf(RhythmStepKind.TAP, RhythmStepKind.AIR), analysis.steps.map { it.kind })
+        assertEquals(1, analysis.density.buckets.sumOf { it.air })
+        assertEquals(2, analysis.density.buckets.sumOf { it.total })
+    }
+
     private val chart = """
         BPM 0 0 120
         BPM 0 192 60
