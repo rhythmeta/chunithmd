@@ -42,6 +42,10 @@ nonisolated struct ChartDrawState: Equatable {
     var clampTexture: Bool
     /// Half stroke width in pixels for `.solidCoverage` lines.
     var halfWidth: Float
+    /// Material LOD bias for authored mip chains (AIR HOLD belts use -1.5 / 0).
+    var lodBias: Float = 0
+    /// Normalised `GREATER` alpha-test reference, or 0 when alpha test is disabled.
+    var alphaRef: Float = 0
 }
 
 nonisolated struct ChartDrawCommand {
@@ -185,7 +189,7 @@ nonisolated final class ChartMeshes {
         }
     }
 
-    /// Draws one CHA4 model at lane-space center / world depth.
+    /// Draws one CHA5 model at lane-space center / world depth.
     func draw(
         id: Int, center: Float, z: Float, width: Float, lift: Float = 0,
         depthScale: Float = 1, heightScale: Float = 1, clockOverride: Float? = nil
@@ -208,7 +212,9 @@ nonisolated final class ChartMeshes {
                 texture: .art(part.texture), mask: nil,
                 blend: part.additive ? .plus : .sourceOver,
                 mode: .textured, premultipliedTexture: false,
-                clampTexture: clampTexture, halfWidth: 0
+                clampTexture: clampTexture, halfWidth: 0,
+                lodBias: art.textures[part.texture].lodBias,
+                alphaRef: Float(art.textures[part.texture].alphaRef) / 255
             )
 
             // Positive world Y is up on screen: subtract so the mine electric/spark passes sit a
@@ -296,7 +302,9 @@ nonisolated final class ChartMeshes {
             let depthScale = (near - far) * 0.25
             let state = ChartDrawState(
                 texture: .art(part.texture), mask: nil, blend: .sourceOver, mode: .textured,
-                premultipliedTexture: false, clampTexture: false, halfWidth: 0
+                premultipliedTexture: false, clampTexture: false, halfWidth: 0,
+                lodBias: art.textures[part.texture].lodBias,
+                alphaRef: Float(art.textures[part.texture].alphaRef) / 255
             )
             let colors = part.colors
             let hasColors = (colors?.count ?? 0) >= count * 4
@@ -446,10 +454,25 @@ nonisolated final class ChartMeshes {
         let p3 = builder.project(worldX: l, z: z, lift: h)
         let a = min(max(Float(alpha) / 255, 0), 1)
         builder.ensure(state)
-        let c0 = builder.makeVertex(px: p0.x, py: p0.y, u: uL2, v: v2, a: a)
-        let c1 = builder.makeVertex(px: p1.x, py: p1.y, u: uR2, v: v2, a: a)
-        let c2 = builder.makeVertex(px: p2.x, py: p2.y, u: uR, v: vEnd, a: a)
-        let c3 = builder.makeVertex(px: p3.x, py: p3.y, u: uL, v: vEnd, a: a)
-        builder.vertices.append(contentsOf: [c0, c1, c2, c0, c2, c3])
+        let air = (2...4).contains(id) || (7...10).contains(id)
+        let w0 = air ? builder.camera.w(z, lift: h) : 1
+        let w1 = air ? builder.camera.w(z2, lift: h2) : 1
+        let c0 = builder.makeVertex(px: p0.x, py: p0.y, clipW: w1, u: uL2, v: v2, a: a)
+        let c1 = builder.makeVertex(px: p1.x, py: p1.y, clipW: w1, u: uR2, v: v2, a: a)
+        let c2 = builder.makeVertex(px: p2.x, py: p2.y, clipW: w0, u: uR, v: vEnd, a: a)
+        let c3 = builder.makeVertex(px: p3.x, py: p3.y, clipW: w0, u: uL, v: vEnd, a: a)
+        if air {
+            // Reference airBand ordering: the edge layer is submitted with both
+            // triangulations; body and ground layers pick the order from the depth slope.
+            let forward = [c3, c0, c1, c3, c1, c2]
+            let reverse = [c3, c1, c0, c3, c2, c1]
+            if (7...9).contains(id) {
+                builder.vertices.append(contentsOf: forward + reverse)
+            } else {
+                builder.vertices.append(contentsOf: z2 > z ? forward : reverse)
+            }
+        } else {
+            builder.vertices.append(contentsOf: [c0, c1, c2, c0, c2, c3])
+        }
     }
 }

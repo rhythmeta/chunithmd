@@ -412,12 +412,28 @@ nonisolated final class ChartStageRenderer {
         let active = !piece.through && now > a.ms
         let start = active ? judge : motion.depth(point: a, kind: kind)
         let end = motion.depth(point: b, kind: kind)
-        if max(start, end) < wallZ || min(start, end) > 50 { return }
+        if kind === NoteKind.airslide && now > a.ms && now < b.ms {
+            let cut = (now - a.ms) / (b.ms - a.ms)
+            ribbonPart(piece, now, wallZ, start, judge, 0, cut)
+            ribbonPart(piece, now, wallZ, judge, end, cut, 1)
+            return
+        }
         let t: Float = (active && b.ms > a.ms) ? (now - a.ms) / (b.ms - a.ms) : 0
+        ribbonPart(piece, now, wallZ, start, end, t, 1)
+    }
+
+    private func ribbonPart(_ piece: ChartNotePiece, _ now: Float, _ wallZ: Float,
+                            _ start: Float, _ end: Float, _ t: Float, _ through: Float) {
+        if max(start, end) < wallZ || min(start, end) > 50 { return }
+        let note = piece.note
+        let points = piece.points
+        let a = points[piece.index - 1]
+        let b = piece.point
+        let kind = note.kind
         var z0 = min(max(start, wallZ), 50)
         var z1 = min(max(end, wallZ), 50)
-        var u: Float = (start == z0) ? t : lerp(t, 1, (z0 - start) / (end - start))
-        var v: Float = (end == z1) ? 1 : lerp(t, 1, (z1 - start) / (end - start))
+        var u: Float = (start == z0) ? t : lerp(t, through, (z0 - start) / (end - start))
+        var v: Float = (end == z1) ? through : lerp(t, through, (z1 - start) / (end - start))
         var h: Float = piece.through
             ? (lerp(a.height, b.height, u) - 1) * 3.8934999
             : lift(kind: kind, p: a)
@@ -620,8 +636,8 @@ final class ChartMetalRenderer {
     private struct Uniforms {
         var flags: Int32
         var halfWidth: Float
-        var pad0: Float
-        var pad1: Float
+        var lodBias: Float
+        var alphaRef: Float
     }
 
     let device: MTLDevice
@@ -683,7 +699,8 @@ final class ChartMetalRenderer {
         alphaPipeline = alpha
         plusPipeline = plus
 
-        // CHA4 raw RGBA8 textures are uploaded straight (the shader premultiplies).
+        // CHA5 raw RGBA8 textures are uploaded straight (the shader premultiplies).
+        // AIR HOLD belts carry their authored mip levels; every other texture keeps level zero.
         var uploadedArt: [MTLTexture] = []
         uploadedArt.reserveCapacity(art.textures.count)
         let textureBytes = art.textureBytes
@@ -691,13 +708,9 @@ final class ChartMetalRenderer {
             let base = raw.baseAddress
             for texture in art.textures {
                 var result: MTLTexture? = nil
-                if let base, texture.offset >= 0, texture.length > 0,
-                   texture.offset + texture.length <= raw.count,
-                   texture.width > 0, texture.height > 0 {
-                    let pointer = base.advanced(by: texture.offset)
-                    result = ChartMetalRenderer.makeTexture(
-                        device: device, width: texture.width, height: texture.height,
-                        bytes: pointer, bytesPerRow: texture.width * 4
+                if let base {
+                    result = ChartMetalRenderer.makeArtTexture(
+                        device: device, texture: texture, bytes: base, available: raw.count
                     )
                 }
                 uploadedArt.append(result ?? white)
@@ -737,8 +750,8 @@ final class ChartMetalRenderer {
     struct ChartUniforms {
         int flags;
         float halfWidth;
-        float pad0;
-        float pad1;
+        float lodBias;
+        float alphaRef;
     };
 
     vertex ChartVarying chart_vertex(uint vid [[vertex_id]],
@@ -754,8 +767,8 @@ final class ChartMetalRenderer {
         return o;
     }
 
-    constexpr sampler chartRepeatSampler(coord::normalized, address::repeat, filter::linear, mip_filter::none);
-    constexpr sampler chartClampSampler(coord::normalized, address::clamp_to_edge, filter::linear, mip_filter::none);
+    constexpr sampler chartRepeatSampler(coord::normalized, address::repeat, filter::linear, mip_filter::linear);
+    constexpr sampler chartClampSampler(coord::normalized, address::clamp_to_edge, filter::linear, mip_filter::linear);
 
     fragment float4 chart_fragment(ChartVarying in [[stage_in]],
                                    constant ChartUniforms& uniforms [[buffer(0)]],
@@ -769,9 +782,9 @@ final class ChartMetalRenderer {
         }
         float4 t;
         if ((flags & 8) != 0) {
-            t = primaryTexture.sample(chartClampSampler, in.uv);
+            t = primaryTexture.sample(chartClampSampler, in.uv, uniforms.lodBias);
         } else {
-            t = primaryTexture.sample(chartRepeatSampler, in.uv);
+            t = primaryTexture.sample(chartRepeatSampler, in.uv, uniforms.lodBias);
         }
         if ((flags & 1) == 0) {
             t.rgb *= t.a;
@@ -781,11 +794,44 @@ final class ChartMetalRenderer {
             float4 m = maskTexture.sample(chartClampSampler, in.uv1);
             c *= m;
         }
+        // D3D9 fixed-function alpha test: GREATER 25/255 on the final fragment alpha.
+        if ((flags & 16) != 0 && !(c.a > uniforms.alphaRef)) {
+            discard_fragment();
+        }
         return c;
     }
     """
 
     // MARK: Texture helpers
+
+    private static func makeArtTexture(
+        device: MTLDevice, texture: ChartArt.Texture, bytes: UnsafeRawPointer, available: Int
+    ) -> MTLTexture? {
+        guard texture.width > 0, texture.height > 0, texture.levels > 0,
+              texture.levelOffsets.count == texture.levels else { return nil }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .rgba8Unorm, width: texture.width, height: texture.height,
+            mipmapped: texture.levels > 1
+        )
+        if texture.levels > 1 { descriptor.mipmapLevelCount = texture.levels }
+        descriptor.usage = .shaderRead
+        descriptor.storageMode = .shared
+        guard let result = device.makeTexture(descriptor: descriptor) else { return nil }
+        for level in 0..<texture.levels {
+            let width = texture.width >> level
+            let height = texture.height >> level
+            let offset = texture.levelOffsets[level]
+            let length = width * height * 4
+            guard width > 0, height > 0, offset >= 0, offset + length <= available else { return nil }
+            result.replace(
+                region: MTLRegionMake2D(0, 0, width, height),
+                mipmapLevel: level,
+                withBytes: bytes.advanced(by: offset),
+                bytesPerRow: width * 4
+            )
+        }
+        return result
+    }
 
     private static func makeTexture(
         device: MTLDevice, width: Int, height: Int, bytes: UnsafeRawPointer, bytesPerRow: Int
@@ -857,6 +903,7 @@ final class ChartMetalRenderer {
         if state.mode == .masked || state.mask != nil { flags |= 2 }
         if state.mode == .solidCoverage { flags |= 4 }
         if state.clampTexture { flags |= 8 }
+        if state.alphaRef > 0 { flags |= 16 }
         return flags
     }
 
@@ -921,7 +968,9 @@ final class ChartMetalRenderer {
                 let state = command.state
                 var uniforms = Uniforms(
                     flags: ChartMetalRenderer.flags(for: state),
-                    halfWidth: state.halfWidth, pad0: 0, pad1: 0
+                    halfWidth: state.halfWidth,
+                    lodBias: state.lodBias,
+                    alphaRef: state.alphaRef
                 )
                 encoder.setRenderPipelineState(state.blend == .plus ? plusPipeline : alphaPipeline)
                 encoder.setVertexBuffer(buffer, offset: command.vertexStart * stride, index: 0)

@@ -185,6 +185,25 @@ class ChartRasterTest {
         }
     }
 
+    @Test fun airHoldBeltsKeepAuthoredMipsAndMaterialState() {
+        val art = ChartArt.load { File("src/main/assets", it).inputStream() }
+        assertEquals(2, art.chains.size)
+        val roof = art.chains.values.first { it.lodBias < 0f }
+        assertEquals(-1.5f, roof.lodBias, 0f)
+        assertEquals(25, roof.alphaRef)
+        assertEquals(listOf(64, 32, 16), roof.levels.map { it.width })
+        assertEquals(listOf(8, 4, 2), roof.levels.map { it.height })
+        val line = art.chains.values.first { it.lodBias == 0f }
+        assertEquals(0f, line.lodBias, 0f)
+        assertEquals(25, line.alphaRef)
+        assertEquals(listOf(64, 32, 16), line.levels.map { it.width })
+        assertEquals(listOf(64, 32, 16), line.levels.map { it.height })
+        // AIR SLIDE has no authored levels in the pack and must not gain system-generated mips.
+        for (id in listOf(2, 3, 4, 7, 8, 9, 10)) {
+            assertFalse("band $id", art.bands[id].hasMipMap())
+        }
+    }
+
     @Test fun ribbonLayersAndLocalJacket() {
         val jacket = File.createTempFile("chart-jacket", ".png")
         val color = 0xff0c5291.toInt()

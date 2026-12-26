@@ -230,12 +230,27 @@ internal class ChartRenderer(
         val active = !piece.through && now > a.ms
         val start = if (active) JUDGE else motion.depth(a, kind)
         val end = motion.depth(b, kind)
-        if (maxOf(start, end) < wallZ || minOf(start, end) > 50f) return
+        if (kind == NoteKind.AirSlide && now > a.ms && now < b.ms) {
+            // The current contact stays on the judgment line even across scroll changes.
+            val cut = (now - a.ms) / (b.ms - a.ms)
+            ribbonPart(c, piece, now, wallZ, start, JUDGE, 0f, cut)
+            ribbonPart(c, piece, now, wallZ, JUDGE, end, cut, 1f)
+            return
+        }
         val t = if (active && b.ms > a.ms) (now - a.ms) / (b.ms - a.ms) else 0f
+        ribbonPart(c, piece, now, wallZ, start, end, t, 1f)
+    }
+
+    private fun ribbonPart(c: Canvas, piece: Piece, now: Float, wallZ: Float,
+                           start: Float, end: Float, t: Float, through: Float) {
+        val a = piece.note.points[piece.index - 1]
+        val b = piece.point
+        val kind = piece.note.kind
+        if (maxOf(start, end) < wallZ || minOf(start, end) > 50f) return
         var z0 = start.coerceIn(wallZ, 50f)
         var z1 = end.coerceIn(wallZ, 50f)
-        var u = if (start == z0) t else lerp(t, 1f, (z0 - start) / (end - start))
-        var v = if (end == z1) 1f else lerp(t, 1f, (z1 - start) / (end - start))
+        var u = if (start == z0) t else lerp(t, through, (z0 - start) / (end - start))
+        var v = if (end == z1) through else lerp(t, through, (z1 - start) / (end - start))
         var h = if (piece.through) (lerp(a.height, b.height, u) - 1f) * 3.8934999f else lift(kind, a)
         var h2 = if (piece.through) (lerp(a.height, b.height, v) - 1f) * 3.8934999f else lift(kind, b)
         // The depth window alone cannot clip tall AIR paths. Intersect the camera

@@ -7,6 +7,8 @@ package org.rhythmeta.chunithmd.ui.chart
 internal class PlayCamera(val width: Float, val height: Float) {
     private val focal = 4.08685112f / (width / height).coerceAtLeast(1f)
 
+    val horizontalScale = width * .5f * focal
+
     fun worldX(lane: Float) = (lane - 8f) * 4f
 
     fun w(z: Float, lift: Float) = -.27271944f * lift - .96209365f * z + 57.87713f

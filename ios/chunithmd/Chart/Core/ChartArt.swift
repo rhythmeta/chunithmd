@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import zlib
 
-// CHA4 play-asset reader (see scripts/pack-chart-art.mjs and the Android ChartArt.kt).
+// CHA5 play-asset reader (see scripts/pack-chart-art.mjs and the Android ChartArt.kt).
 // Holds immutable decoded data only; all GPU work happens in ChartMetalRenderer.
 
 nonisolated enum ChartArtError: Error, CustomStringConvertible {
@@ -20,7 +20,7 @@ nonisolated enum ChartArtError: Error, CustomStringConvertible {
     }
 }
 
-/// Big-endian scalar reader mirroring java.io.DataInputStream over the inflated CHA4 payload.
+/// Big-endian scalar reader mirroring java.io.DataInputStream over the inflated CHA5 payload.
 nonisolated struct ChartBinaryReader {
     let data: Data
     var offset: Int = 0
@@ -130,7 +130,7 @@ nonisolated enum ChartCompression {
     }
 }
 
-/// ImageIO helpers shared by the CHA4 and HIT3 readers.
+/// ImageIO helpers shared by the CHA5 and HIT3 readers.
 nonisolated enum ChartImageDecoder {
     static func decode(_ data: Data) -> CGImage? {
         guard !data.isEmpty, let source = CGImageSourceCreateWithData(data as CFData, nil) else {
@@ -365,9 +365,14 @@ nonisolated final class ChartArt: @unchecked Sendable {
     nonisolated struct Texture {
         let width: Int
         let height: Int
-        /// Byte offset into `textureBytes`; straight RGBA8, row-major, row 0 at the top.
-        let offset: Int
-        let length: Int
+        /// Authored mip levels (`1` or `3`). Only the AIR HOLD belts ship the full chain.
+        let levels: Int
+        /// Byte offsets into `textureBytes`; straight RGBA8, row-major, row 0 at the top.
+        let levelOffsets: [Int]
+        /// Material `uLodBias` (-1.5 on the AIR HOLD roof belt, 0 otherwise).
+        let lodBias: Float
+        /// Material alpha-test reference in 0...255, or 0 when alpha test is disabled.
+        let alphaRef: Int
     }
 
     nonisolated final class Model {
@@ -405,7 +410,7 @@ nonisolated final class ChartArt: @unchecked Sendable {
     let jacket: CGImage?
     let hud: HudArt
     let hit: HitArt
-    /// Inflated CHA4 payload backing `textures[].offset`.
+    /// Inflated CHA5 payload backing `textures[].levelOffsets`.
     let textureBytes: Data
 
     private init(
@@ -454,8 +459,8 @@ nonisolated final class ChartArt: @unchecked Sendable {
         let inflated = try ChartCompression.gunzip(playData)
         var reader = ChartBinaryReader(inflated)
         let magic = try reader.readUInt32()
-        guard magic == 0x43484134 else {
-            throw ChartArtError.invalidData("CHA4 magic \(String(magic, radix: 16))")
+        guard magic == 0x43484135 else {
+            throw ChartArtError.invalidData("CHA5 magic \(String(magic, radix: 16))")
         }
 
         let textureCount = Int(try reader.readInt32())
@@ -468,9 +473,27 @@ nonisolated final class ChartArt: @unchecked Sendable {
             guard width > 0, height > 0, width <= 16384, height <= 16384 else {
                 throw ChartArtError.invalidData("texture size \(width)x\(height)")
             }
-            let length = width * height * 4
+            let levels = Int(try reader.readInt32())
+            let lodBias = try reader.readFloat()
+            let alphaRef = Int(try reader.readInt32())
+            guard lodBias.isFinite, (0...255).contains(alphaRef),
+                  levels == 1 || (levels == 3 && alphaRef > 0 && min(width, height) >= 4) else {
+                throw ChartArtError.invalidData("texture levels")
+            }
+            var levelOffsets: [Int] = []
+            levelOffsets.reserveCapacity(levels)
+            var length = 0
+            for level in 0..<levels {
+                levelOffsets.append(reader.offset + length)
+                length += (width >> level) * (height >> level) * 4
+            }
             try reader.require(length)
-            textures.append(Texture(width: width, height: height, offset: reader.offset, length: length))
+            textures.append(
+                Texture(
+                    width: width, height: height, levels: levels, levelOffsets: levelOffsets,
+                    lodBias: lodBias, alphaRef: alphaRef
+                )
+            )
             reader.offset += length
         }
 
@@ -568,7 +591,7 @@ nonisolated final class ChartArt: @unchecked Sendable {
 
         // DataInputStream.read() == -1 in Kotlin means end of stream.
         guard reader.remaining == 0 else {
-            throw ChartArtError.invalidData("CHA4 trailing bytes: \(reader.remaining)")
+            throw ChartArtError.invalidData("CHA5 trailing bytes: \(reader.remaining)")
         }
 
         return ChartArt(

@@ -130,7 +130,7 @@ const bands = ['hold', 'slide/4/1', 'slide/3/7', 'slide/3/9', 'slide/3/11', 'sli
   .map(key => use(core('note/band/' + key).meta.texture))
 
 // Big-endian scalars for DataInputStream. Preserve straight RGBA texels and UVs.
-const chunks = [Buffer.from('CHA4')]
+const chunks = [Buffer.from('CHA5')]
 function int(n) { const b = Buffer.alloc(4); b.writeInt32BE(n); chunks.push(b) }
 function float(n) { assert(Number.isFinite(n)); const b = Buffer.alloc(4); b.writeFloatBE(n); chunks.push(b) }
 int(textures.size)
@@ -139,12 +139,26 @@ for (const name of textures.keys()) {
   assert.equal(bytes.readUInt32LE(12), 37) // VK_FORMAT_R8G8B8A8_UNORM
   assert.equal(bytes.readUInt32LE(44), 0)
   const width = bytes.readUInt32LE(20), height = bytes.readUInt32LE(24)
-  const offset = Number(bytes.readBigUInt64LE(80)), length = Number(bytes.readBigUInt64LE(88))
-  assert.equal(length, width * height * 4)
-  assert(offset + length <= bytes.length)
+  // Only the AIR HOLD belt materials keep the authored mip chain and their LOD/alpha-test
+  // state (models 306-323: `uLodBias` -1.5 on the roof, AlphaTest GREATER 25/255 on both).
+  // Every other asset stays at level zero with no bias or alpha test.
+  const belt = /^chu_notes_airhold_belt_(roof|line)_v110$/.exec(name)
+  const levels = belt ? 3 : 1
+  const lodBias = belt?.[1] === 'roof' ? -1.5 : 0
+  const alphaRef = belt ? 25 : 0
+  assert(bytes.readUInt32LE(40) >= levels)
   int(width)
   int(height)
-  chunks.push(bytes.subarray(offset, offset + length))
+  int(levels)
+  float(lodBias)
+  int(alphaRef)
+  for (let level = 0; level < levels; level++) {
+    const offset = Number(bytes.readBigUInt64LE(80 + 24 * level))
+    const length = Number(bytes.readBigUInt64LE(88 + 24 * level))
+    assert.equal(length, (width >> level) * (height >> level) * 4)
+    assert(offset + length <= bytes.length)
+    chunks.push(bytes.subarray(offset, offset + length))
+  }
 }
 int(animations.size)
 for (const { samples } of animations.values()) {

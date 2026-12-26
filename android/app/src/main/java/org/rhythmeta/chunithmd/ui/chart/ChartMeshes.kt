@@ -4,12 +4,17 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.BlendMode
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Shader
+import android.os.Build
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Per-viewport scratch space. Decoded bitmaps and source vertices stay read-only. */
 private const val MINE_FIRE_DROP = 2f
+private const val AIR_MAX_VERTICES = 256
 
 internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCamera) {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -19,7 +24,27 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
     var frame = 0f
     private val source = FloatArray(8)
     private val bandColors = IntArray(8)
+    // Reference airBand orders: body/ground pick the triangulation from the depth slope,
+    // the edge layer is submitted with both triangulations (twelve indices per quad).
+    private val airForward = shortArrayOf(3, 0, 1, 3, 1, 2)
+    private val airReverse = shortArrayOf(3, 1, 0, 3, 2, 1)
+    private val airEdge = shortArrayOf(3, 0, 1, 3, 1, 2, 3, 1, 0, 3, 2, 1)
+    private val bandPlane = Matrix()
+    private val transform = FloatArray(9)
     private val quad = shortArrayOf(0, 1, 2, 0, 2, 3)
+    private val airLift = art.models.getValue(307).parts.first().xyz[1]
+    private val airXy = FloatArray(AIR_MAX_VERTICES * 2)
+    private val airUv = FloatArray(AIR_MAX_VERTICES * 2)
+    private val airColors = IntArray(AIR_MAX_VERTICES)
+    private val airShaders = mutableMapOf<Bitmap, AirHoldShader?>()
+    private val airCut = mutableMapOf<Pair<Bitmap, Int>, Bitmap>()
+    private val airU = FloatArray(4)
+    private val airPersp = floatArrayOf(
+        .96209365f, 57.87713f - .27271944f * airLift,
+        1.1145637f, 175.07939f - 3.9319334f * airLift,
+    )
+    private val airScale = floatArrayOf(camera.horizontalScale, camera.height * .5f)
+    private val airStyle = FloatArray(4)
 
     fun draw(c: Canvas, id: Int, center: Float, z: Float, width: Float, lift: Float = 0f, depthScale: Float = 1f,
              heightScale: Float = 1f, clockOverride: Float? = null) {
@@ -40,7 +65,16 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
                 xy[j++] = camera.y(depth, y)
             }
             paint.blendMode = if (part.additive) BlendMode.PLUS else BlendMode.SRC_OVER
-            val bitmap = part.bitmap
+            val sourceBitmap = part.bitmap
+            // The AIR HOLD top cap (model 306) shares the belt line material. Its vertex alpha is
+            // applied by drawVertices, so only the texture-alpha part of the test is approximated
+            // here; the belt strips below evaluate the full material in AirHoldShader.
+            val chain = art.chains[sourceBitmap]
+            val bitmap = if (chain != null && chain.alphaRef > 0) {
+                cutBitmap(sourceBitmap, 255, chain.alphaRef)
+            } else {
+                sourceBitmap
+            }
             paint.shader = shaders.getOrPut(bitmap) {
                 val mode = if (id != ChartArt.WALL) Shader.TileMode.REPEAT else Shader.TileMode.CLAMP
                 BitmapShader(bitmap, mode, mode)
@@ -65,7 +99,7 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
     // Project the whole horizontal AIR HOLD plane, so Skia interpolates the narrow
     // repeating stripes in world space instead of stretching each screen triangle.
     private val airPlane by lazy {
-        val lift = art.models.getValue(307).parts.first().xyz[1]
+        val lift = airLift
         val plane = floatArrayOf(-32f, -460f, 32f, -460f, 32f, 0f, -32f, 0f)
         val screen = FloatArray(8)
         for (i in plane.indices step 2) {
@@ -83,24 +117,221 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
             val model = art.models.getValue(id)
             val part = model.parts.single()
             val sx = units / model.units
-            // Both textures have identical rows. Clip each depth row separately
-            // to keep the model's faded end from following the camera clip plane.
-            var j = 0
-            for (i in part.xyz.indices step 3) {
-                xy[j++] = center + part.xyz[i] * sx
-                xy[j++] = (near + part.xyz[i + 2] * depthScale).coerceIn(wallZ, 50f)
+            val chain = art.chains[part.bitmap]
+            val vertices = buildAirStrip(
+                part, center, sx, near, depthScale, wallZ, alpha, chain?.alphaRef ?: 0,
+            )
+            if (vertices == 0) return
+            val shader = chain?.let { chainFor(part.bitmap, it) }
+            if (shader != null && chain != null && c.isHardwareAccelerated) {
+                fitAirUv(part, center, sx, near, depthScale, airU)
+                airStyle[0] = alpha / 255f
+                airStyle[1] = chain.lodBias
+                airStyle[2] = chain.alphaRef / 255f
+                airStyle[3] = 0f
+                shader.bind(airU, airPersp, airScale, airStyle)
+                // The runtime shader receives the plane coordinates through the vertex
+                // texture array; Skia evaluates it per fragment and still applies vertex colour.
+                try {
+                    c.drawVertices(Canvas.VertexMode.TRIANGLES, vertices * 2, airXy, 0, airXy, 0,
+                        airColors, 0, null, 0, 0, shader.paint)
+                    return
+                } catch (_: RuntimeException) {
+                    // A software Canvas rejects RuntimeShader. Remember that and use the
+                    // bitmap fallback for the rest of this renderer's lifetime.
+                    airShaders[part.bitmap] = null
+                }
             }
-            paint.shader = shaders.getOrPut(part.bitmap) {
-                BitmapShader(part.bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+            // Pre-AGSL hosts keep the hardware Canvas path with a thresholded copy of the
+            // level-zero texture. It approximates the alpha test but has no LOD bias.
+            val bitmap = if (chain != null) cutBitmap(part.bitmap, alpha, chain.alphaRef) else part.bitmap
+            paint.shader = shaders.getOrPut(bitmap) {
+                BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
             }
             paint.blendMode = BlendMode.SRC_OVER
             paint.alpha = alpha
-            c.drawVertices(Canvas.VertexMode.TRIANGLES, j, xy, 0, part.uv, 0, part.colors, 0,
-                part.indices, 0, part.indices.size, paint)
+            c.drawVertices(Canvas.VertexMode.TRIANGLES, vertices * 2, airXy, 0, airUv, 0,
+                airColors, 0, null, 0, 0, paint)
+            paint.alpha = 255
         }
         strip(324 - width.toInt().coerceIn(1, 16), width, if (held) 80 else 27)
         strip(307, 1f, 255)
         c.restore()
+    }
+
+    private fun chainFor(bitmap: Bitmap, chain: ChartArt.Chain): AirHoldShader? {
+        if (Build.VERSION.SDK_INT < 33) return null
+        if (airShaders.containsKey(bitmap)) return airShaders[bitmap]
+        val created = AirHoldShader.create(chain.levels)
+        airShaders[bitmap] = created
+        return created
+    }
+
+    private fun cutBitmap(bitmap: Bitmap, stripAlpha: Int, alphaRef: Int): Bitmap =
+        airCut.getOrPut(bitmap to stripAlpha) {
+            val copy = bitmap.copy(Bitmap.Config.ARGB_8888, true)
+            val w = copy.width
+            val h = copy.height
+            val pixels = IntArray(w * h)
+            copy.getPixels(pixels, 0, w, 0, 0, w, h)
+            var changed = false
+            for (i in pixels.indices) {
+                val alpha = pixels[i] ushr 24
+                if (alpha * stripAlpha <= alphaRef * 255) {
+                    pixels[i] = 0
+                    changed = true
+                }
+            }
+            if (changed) copy.setPixels(pixels, 0, w, 0, 0, w, h)
+            copy.setHasMipMap(false)
+            copy
+        }
+
+    /** Fits the linear texel-per-world mapping of a belt mesh: u = u0 + du·X, v = v0 + dv·Z. */
+    private fun fitAirUv(
+        part: ChartArt.Part, center: Float, sx: Float, near: Float, depthScale: Float, out: FloatArray,
+    ) {
+        val xyz = part.xyz
+        val uv = part.uv
+        val count = uv.size / 2
+        var a = 0
+        var b = -1
+        for (i in 1 until count) {
+            if (abs(xyz[i * 3] - xyz[a * 3]) > .00001f) {
+                b = i
+                break
+            }
+        }
+        if (b < 0) {
+            out[0] = uv[0]
+            out[1] = 0f
+        } else {
+            val xa = center + xyz[a * 3] * sx
+            val xb = center + xyz[b * 3] * sx
+            val ua = uv[a * 2]
+            val ub = uv[b * 2]
+            val du = (ub - ua) / (xb - xa)
+            out[0] = ua - du * xa
+            out[1] = du
+        }
+        a = 0
+        b = -1
+        for (i in 1 until count) {
+            if (abs(xyz[i * 3 + 2] - xyz[a * 3 + 2]) > .00001f) {
+                b = i
+                break
+            }
+        }
+        if (b < 0) {
+            out[2] = uv[1]
+            out[3] = 0f
+        } else {
+            val za = near + xyz[a * 3 + 2] * depthScale
+            val zb = near + xyz[b * 3 + 2] * depthScale
+            val va = uv[a * 2 + 1]
+            val vb = uv[b * 2 + 1]
+            val dv = (vb - va) / (zb - za)
+            out[2] = va - dv * za
+            out[3] = dv
+        }
+    }
+
+    /**
+     * Builds the belt triangles in plane coordinates (world X, world Z), clipping each triangle
+     * against the vertex-alpha part of `vertexAlpha · stripAlpha > alphaRef`. The texture alpha
+     * part of the test is evaluated in the shader for the gradient line texture.
+     */
+    private fun buildAirStrip(
+        part: ChartArt.Part, center: Float, sx: Float, near: Float, depthScale: Float, wallZ: Float,
+        stripAlpha: Int, alphaRef: Int,
+    ): Int {
+        val xyz = part.xyz
+        val uv = part.uv
+        val colors = part.colors
+        val indices = part.indices
+        val threshold = alphaRef / 255f
+        val strip = stripAlpha / 255f
+        var out = 0
+        val vx = FloatArray(3)
+        val vz = FloatArray(3)
+        val vu = FloatArray(3)
+        val vv = FloatArray(3)
+        val vc = IntArray(3)
+        val va = FloatArray(3)
+        val ox = FloatArray(4)
+        val oz = FloatArray(4)
+        val ou = FloatArray(4)
+        val ov = FloatArray(4)
+        val oc = IntArray(4)
+        fun emit(x: Float, z: Float, u: Float, v: Float, color: Int) {
+            if (out >= AIR_MAX_VERTICES) return
+            airXy[out * 2] = x
+            airXy[out * 2 + 1] = z
+            airUv[out * 2] = u
+            airUv[out * 2 + 1] = v
+            airColors[out] = color
+            out++
+        }
+        var k = 0
+        while (k + 2 < indices.size) {
+            for (n in 0..2) {
+                val index = indices[k + n].toInt()
+                vx[n] = center + xyz[index * 3] * sx
+                vz[n] = (near + xyz[index * 3 + 2] * depthScale).coerceIn(wallZ, 50f)
+                vu[n] = uv[index * 2]
+                vv[n] = uv[index * 2 + 1]
+                vc[n] = colors?.getOrNull(index) ?: -1
+                va[n] = (Color.alpha(vc[n]) / 255f) * strip
+            }
+            k += 3
+            if (alphaRef <= 0) {
+                for (n in 0..2) emit(vx[n], vz[n], vu[n], vv[n], vc[n])
+                continue
+            }
+            val inside = BooleanArray(3) { va[it] > threshold }
+            if (inside[0] && inside[1] && inside[2]) {
+                for (n in 0..2) emit(vx[n], vz[n], vu[n], vv[n], vc[n])
+                continue
+            }
+            if (!inside[0] && !inside[1] && !inside[2]) continue
+            var count = 0
+            for (i in 0..2) {
+                val prev = (i + 2) % 3
+                if (inside[prev] != inside[i]) {
+                    val t = ((threshold - va[prev]) / (va[i] - va[prev])).coerceIn(0f, 1f)
+                    ox[count] = vx[prev] + (vx[i] - vx[prev]) * t
+                    oz[count] = vz[prev] + (vz[i] - vz[prev]) * t
+                    ou[count] = vu[prev] + (vu[i] - vu[prev]) * t
+                    ov[count] = vv[prev] + (vv[i] - vv[prev]) * t
+                    oc[count] = mixColor(vc[prev], vc[i], t)
+                    count++
+                }
+                if (inside[i]) {
+                    ox[count] = vx[i]
+                    oz[count] = vz[i]
+                    ou[count] = vu[i]
+                    ov[count] = vv[i]
+                    oc[count] = vc[i]
+                    count++
+                }
+            }
+            for (i in 1 until count - 1) {
+                emit(ox[0], oz[0], ou[0], ov[0], oc[0])
+                emit(ox[i], oz[i], ou[i], ov[i], oc[i])
+                emit(ox[i + 1], oz[i + 1], ou[i + 1], ov[i + 1], oc[i + 1])
+            }
+        }
+        return out
+    }
+
+    private fun mixColor(a: Int, b: Int, t: Float): Int {
+        fun mix(x: Int, y: Int) = (x + (y - x) * t).roundToInt().coerceIn(0, 255)
+        return Color.argb(
+            mix(Color.alpha(a), Color.alpha(b)),
+            mix(Color.red(a), Color.red(b)),
+            mix(Color.green(a), Color.green(b)),
+            mix(Color.blue(a), Color.blue(b)),
+        )
     }
 
     // Split the inner 70% from the two faded edges on changing-width slides.
@@ -162,19 +393,56 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
         source[5] = if (v == v2) source[1] + 1f / 1024f else v * bitmap.height
         source[6] = uL * bitmap.width
         source[7] = source[5]
-        xy[0] = camera.x(l2, z2, h2)
-        xy[1] = camera.y(z2, h2)
-        xy[2] = camera.x(r2, z2, h2)
-        xy[3] = xy[1]
-        xy[4] = camera.x(r, z, h)
-        xy[5] = camera.y(z, h)
-        xy[6] = camera.x(l, z, h)
-        xy[7] = xy[5]
+        val air = id in 2..4 || id in 7..10
+        if (air) {
+            // Parameterize the sloping plane by (world X, segment fraction). The third
+            // matrix row restores clip W, so Skia interpolates U in perspective.
+            val w0 = camera.w(z, h)
+            val w1 = camera.w(z2, h2)
+            val y0 = camera.y(z, h) * w0
+            val y1 = camera.y(z2, h2) * w1
+            transform[0] = camera.horizontalScale
+            transform[1] = camera.width * .5f * (w1 - w0)
+            transform[2] = camera.width * .5f * w0
+            transform[3] = 0f
+            transform[4] = y1 - y0
+            transform[5] = y0
+            transform[6] = 0f
+            transform[7] = w1 - w0
+            transform[8] = w0
+            bandPlane.setValues(transform)
+            xy[0] = l2
+            xy[1] = 1f
+            xy[2] = r2
+            xy[3] = 1f
+            xy[4] = r
+            xy[5] = 0f
+            xy[6] = l
+            xy[7] = 0f
+            c.save()
+            c.concat(bandPlane)
+        } else {
+            xy[0] = camera.x(l2, z2, h2)
+            xy[1] = camera.y(z2, h2)
+            xy[2] = camera.x(r2, z2, h2)
+            xy[3] = xy[1]
+            xy[4] = camera.x(r, z, h)
+            xy[5] = camera.y(z, h)
+            xy[6] = camera.x(l, z, h)
+            xy[7] = xy[5]
+        }
         paint.shader = shaders.getOrPut(bitmap) {
             BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
         }
         paint.blendMode = if (additive) BlendMode.PLUS else BlendMode.SRC_OVER
         bandColors.fill((alpha shl 24) or 0xffffff)
-        c.drawVertices(Canvas.VertexMode.TRIANGLES, 8, xy, 0, source, 0, bandColors, 0, quad, 0, 6, paint)
+        val indexArray = when {
+            id in 7..9 -> airEdge
+            air -> if (z2 > z) airForward else airReverse
+            else -> quad
+        }
+        c.drawVertices(Canvas.VertexMode.TRIANGLES, 8, xy, 0, source, 0, bandColors, 0,
+            indexArray, 0, indexArray.size, paint)
+        if (air) c.restore()
     }
 }

@@ -179,7 +179,7 @@ Swift 6 + `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`。后台/音频线程类�
 - **音频文件差异**：Android 边下载边 Vorbis 解码；iOS 先通过共享 `ChartPreviewRepository.streamAudio` 完整下载 `.ogg` 到 `Application Support/chart-audio/<id>.ogg`（最多 5 首 LRU），再解码。下载期间显示百分比与速度，解码期间显示「正在加载音乐…」。宿主 macOS 27.4 的 AVFoundation 能直接读 Ogg Vorbis；iOS 27 模拟器运行时没有 Vorbis，会自动回退到随包的 `stb_vorbis` 全文件解码（两种解码器输出相差最多 128 个 priming 帧 ≈ 2.7 ms，时钟均按解码后的真实帧数计算）。设备上的原生 Vorbis 路径未在真机验证；模拟器路径已由 UI 测试实测可播放。
 - **全屏**：沿用 maimaid iOS 的「页面内旋转播放器」而不是 Android 的 sensor-landscape 对话框：竖持时把 16:9 舞台旋转 90° 铺满，横持时正向铺满；隐藏状态栏、导航栏和 home indicator，退出即恢复，音频与页面状态不中断。
 - **难度入口**：iOS 歌曲详情没有 Android 的类型切换 tab，因此预览页一次列出该曲所有类型（STD / WE）的可预览谱面，用带类型前缀的标签区分；初始选中最后一个（最难）选项。Android 从歌曲详情当前选中的类型进入。Android 的「保持谱面流速」「节奏解析速度」「禁用全屏手势」等设置都保留。
-- **未做像素级对照**：Android 有整帧/LXNS 参考测试；iOS 目前只有离屏 Metal 夹具和模拟器端到端截图，没有与 Android 或参考引擎逐像素比较。SwiftUI/字体（SF Pro vs Roboto）、Metal 采样与无 mipmap 等会造成可见的细微差别。HUD 的 `NEW COMER`、`JUSTICE CRITICAL` 文字沿用参考游戏术语。
+- **未做像素级对照**：Android 有整帧/LXNS 参考测试；iOS 目前只有离屏 Metal 夹具和模拟器端到端截图，没有与 Android 或参考引擎逐像素比较。SwiftUI/字体（SF Pro vs Roboto）、Metal 采样等仍可能造成细微差别；AIR HOLD 原始 mip、LOD bias 和 alpha test 已按 CHA5 材质记录接入 Metal。HUD 的 `NEW COMER`、`JUSTICE CRITICAL` 文字沿用参考游戏术语。
 
 ## 验证记录
 
@@ -187,5 +187,5 @@ Swift 6 + `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`。后台/音频线程类�
 - `xcodebuild test ... -only-testing:chunithmdUITests/ChartPreviewUITests/testOpenChartPreviewFromSongDetail`：**TEST SUCCEEDED**（约 57 秒）。覆盖歌曲详情入口 → 等待 mapping/谱面/资产/音乐 → 自动播放到 0:06（连击/分数/HUD/打击特效随时间推进）→ 暂停（冻结帧仍正常绘制）→ 继续 → 全屏（舞台、HUD、点按显示密度时间线）→ 退出全屏 → 返回歌曲详情。附件截图包含暂停帧、全屏与退出后的界面。
 - `python3 scripts/generate-localization.py --check`、`python3 scripts/ios-localization.py`：通过。
 - `cd android && ./gradlew :shared:testAndroidHostTest`：通过（共享层 `@Throws`/`optionsOrNull` 改动未影响 Android）。
-- 子代理的独立夹具：CHA4 解析出 151 张贴图 / 329 个模型 / 12 条 band；HIT3 解析出 35 张贴图 / 41 个非空 clip；离屏 Metal 夹具在 960×540 与 1920×1080 下渲染 projection/timing 测试谱（含镜像、挡板、各判定位置、禁特效、各类音符/特效）无 GPU 错误；音频 116 条断言通过（混音、包络、循环、LRU、SFX 缓存、Ogg 解码、时钟/变速/seek）；时间线 149 条数值断言通过。
+- 子代理的独立夹具：CHA4 解析出 151 张贴图 / 329 个模型 / 12 条 band；HIT3 解析出 35 张贴图 / 41 个非空 clip；离屏 Metal 夹具在 960×540 与 1920×1080 下渲染 projection/timing 测试谱（含镜像、挡板、各判定位置、禁特效、各类音符/特效）无 GPU 错误；音频 116 条断言通过（混音、包络、循环、LRU、SFX 缓存、Ogg 解码、时钟/变速/seek）；时间线 149 条数值断言通过。CHA5 的 AIR HOLD mip/LOD bias/alpha test 变更后重新构建模拟器目标并运行 `ChartPreviewUITests.testOpenChartPreviewFromSongDetail` 通过。
 - 真机未验证的事项：AVAudioFile 的原生 Ogg Vorbis 路径、真实设备 GPU/Metal 性能、传感器横屏下的全屏布局（当前全屏按截图竖屏旋转验证，横持逻辑与 maimaid 相同）。
