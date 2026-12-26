@@ -39,11 +39,11 @@ data class PlayerRatingSummary(
     }
 }
 
-/** Round the B/N average half-up using the exact hundredths of its constituent chart Ratings. */
+/** Recover whole hundredths before integer division so the displayed average truncates cleanly. */
 internal fun displayedPlayerRating(total: Double, slots: Int): Double {
     val capacity = slots.coerceAtLeast(1)
     val totalHundredths = (total * 100).roundToLong()
-    return ((totalHundredths + capacity / 2) / capacity) / 100.0
+    return (totalHundredths / capacity) / 100.0
 }
 
 /**

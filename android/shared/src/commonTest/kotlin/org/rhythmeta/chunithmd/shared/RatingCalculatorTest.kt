@@ -6,6 +6,14 @@ import kotlin.test.assertTrue
 
 class RatingCalculatorTest {
     @Test
+    fun playerRatingTruncatesUntilTheNextFullHundredth() {
+        assertEquals(16.68, displayedPlayerRating(834.25, 50))
+        assertEquals(16.68, displayedPlayerRating(834.49, 50))
+        assertEquals(16.69, displayedPlayerRating(834.50, 50))
+        assertEquals(16.99, displayedPlayerRating(849.99, 50))
+    }
+
+    @Test
     fun followsPostVerseScoreBandsAndCapsAtSssPlus() {
         val constant = 13.0
 

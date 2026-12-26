@@ -50,7 +50,7 @@ extension BestTablePosterCanvas {
     }
 
     /// Section headline: mean chart Rating over the section's slots (empty slots count as zero),
-    /// rounded half-up on the integer hundredths of the sum exactly like `displayedPlayerRating`.
+    /// rounded half-up independently of the truncated player Rating.
     func sectionAverage(_ section: BestTablePosterDocument.Section) -> Double {
         guard !section.entries.isEmpty else { return 0 }
         let slots = max(section.slots, 1)

@@ -74,9 +74,9 @@ class RecommendationCalculatorTest {
         fun recommend(vararg records: ScoreRecord) = RecommendationCalculator.calculate(
             bundle, records.toList(), ProfileServer.Jp, bestSlotCount = 1, newSlotCount = 49)
 
-        // 0.300 -> 0.301 still displays 0.30. With the new chart, 0.584 -> 0.585 displays 0.59.
-        assertTrue(recommend(old).old.none { it.song.songId == "target" })
-        val response = recommend(old, new)
+        // 0.584 -> 0.585 stays at 0.58, but 0.589 -> 0.590 reaches 0.59.
+        assertTrue(recommend(old, new).old.none { it.song.songId == "target" })
+        val response = recommend(old, new.copy(score = 981_250))
         val target = response.old.single { it.song.songId == "target" }
         assertEquals("SSS+", target.targetRank)
         assertEquals(15.05, target.potentialRating)
