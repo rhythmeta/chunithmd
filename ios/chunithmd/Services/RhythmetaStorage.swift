@@ -78,7 +78,7 @@ nonisolated final class RhythmetaSnapshotFiles: SnapshotFiles {
         Self.generation.withLock { $0 }
     }
 
-    func stageProfileSwitch(_ bytes: KotlinByteArray) throws -> URL {
+    func stageSnapshot(_ bytes: KotlinByteArray) throws -> URL {
         let stagingDirectory = try FileManager.default.url(
             for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: url("personal.pb.gz"), create: true
         )
@@ -93,7 +93,7 @@ nonisolated final class RhythmetaSnapshotFiles: SnapshotFiles {
     }
 
     /// Runs on the main actor, alongside existing synchronous read-modify-write calls.
-    @MainActor func commitProfileSwitch(_ staged: URL, replacing generation: UInt64) throws -> Bool {
+    @MainActor func commitSnapshot(_ staged: URL, replacing generation: UInt64) throws -> Bool {
         let target = try url("personal.pb.gz")
         let rollback = try url("restore-pending.pb.gz")
         return try Self.generation.withLockIfAvailable { current in

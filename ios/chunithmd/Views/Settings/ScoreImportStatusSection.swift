@@ -3,10 +3,12 @@ import SwiftUI
 struct ScoreImportStatusSection: View {
     let state: ScoreImportStore.Provider
     let error: String?
+    let isArchive: Bool
     let cancel: () -> Void
 
     private var progressMessage: String {
         switch state.phase {
+        case "Importing": tr("正在导入…")
         case "Authorizing": tr("正在获取授权码…")
         case "Waiting": tr("在浏览器完成授权后，返回此页即可自动导入。")
         default: tr("正在同步…")
@@ -18,7 +20,14 @@ struct ScoreImportStatusSection: View {
             Section(tr("状态")) {
                 VStack(alignment: .leading, spacing: 12) {
                     if state.busy {
-                        ProgressView(progressMessage).foregroundStyle(.secondary)
+                        if isArchive {
+                            HStack {
+                                ProgressView().tint(.secondary)
+                                Text(progressMessage).foregroundStyle(.secondary)
+                            }
+                        } else {
+                            ProgressView(progressMessage).foregroundStyle(.secondary)
+                        }
                         if state.totalPages > 0 {
                             ProgressView(value: Double(state.page), total: Double(state.totalPages))
                             Text(tr("正在读取第 {0} / {1} 页", String(state.page), String(state.totalPages)))
@@ -41,7 +50,7 @@ struct ScoreImportStatusSection: View {
                     }
                 }
                 .padding(.vertical, 4)
-                if state.busy {
+                if state.busy && !isArchive {
                     Button(tr("取消"), systemImage: "xmark", role: .cancel, action: cancel)
                 }
             }

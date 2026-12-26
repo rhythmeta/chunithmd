@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import org.rhythmeta.chunithmd.ui.components.FishIcon
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.BugReport
@@ -54,6 +55,7 @@ fun SettingsHome(
     accountClient: RhythmetaClient,
     onSendLogs: () -> Unit,
     onCheckUpdates: (() -> Unit)?,
+    onArchive: () -> Unit,
     onDivingFish: () -> Unit,
     onLxns: () -> Unit,
     onOtogame: (() -> Unit)?,
@@ -128,6 +130,12 @@ fun SettingsHome(
                         onClick = onWahlap,
                     )
                 }
+                SettingsRow(
+                    icon = Icons.Rounded.FileOpen,
+                    title = tr("存档导入"),
+                    summary = tr("导入游玩记录和最高成绩"),
+                    onClick = onArchive,
+                )
             }
         }
         item {

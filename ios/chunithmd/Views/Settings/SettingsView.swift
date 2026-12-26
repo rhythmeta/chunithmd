@@ -33,6 +33,10 @@ struct SettingsView: View {
                         SettingsRowLabel(title: tr("从 Otogame 导入"), icon: "clock.arrow.trianglehead.counterclockwise.rotate.90", color: .orange)
                     }
                 }
+                NavigationLink { ScoreImportView(provider: "archive") } label: {
+                    SettingsRowLabel(title: tr("存档导入"), icon: "archivebox.fill", color: .teal)
+                }
+                .accessibilityIdentifier("settings-archive-import")
             } header: { Text(tr("成绩同步")) } footer: { Text(tr("导入至当前档案，已有成绩会保留。")) }
             Section(tr("外观")) {
                 Picker(selection: $appearance) {

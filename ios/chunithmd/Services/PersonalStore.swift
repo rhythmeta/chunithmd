@@ -49,7 +49,7 @@ final class PersonalStore {
             guard catalog.bundleJson == catalogJSON, catalog.profileQuery == query else { continue }
 
             let files = RhythmetaSnapshotFiles()
-            guard try files.commitProfileSwitch(prepared.stagedSnapshot, replacing: prepared.generation) else { continue }
+            guard try files.commitSnapshot(prepared.stagedSnapshot, replacing: prepared.generation) else { continue }
             snapshot = prepared.snapshot
             playRecords = prepared.playRecords
             chartProgress = prepared.chartProgress

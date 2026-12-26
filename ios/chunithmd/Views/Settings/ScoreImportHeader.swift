@@ -5,6 +5,8 @@ struct ScoreImportHeader: View {
 
     private var details: (symbol: String, title: String, summary: String) {
         switch provider {
+        case "archive":
+            ("archivebox.fill", tr("存档导入"), tr("将 JSON 存档中的游玩记录和最高成绩导入当前档案。"))
         case "fish":
             ("fish.fill", tr("水鱼查分器"), tr("授权水鱼账号并导入中二节奏成绩"))
         case "lxns":

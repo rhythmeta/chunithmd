@@ -61,6 +61,7 @@ internal class PreviewIndex(songs: List<Track>) {
 
     private val whitespace = Regex("""\s+""")
     private fun String.normalized() = trim().lowercase().replace(whitespace, " ")
+    val byId = songs.associateBy { it.id }
     private val byTitle = songs.groupBy { it.title.normalized() }
 
     fun options(song: CatalogSong, type: String): List<PreviewOption> {
@@ -128,11 +129,13 @@ internal class ChartPreviewAssets(
         return response.bodyAsText()
     }
 
+    suspend fun songIndex(): PreviewIndex = textMutex.withLock {
+        index ?: PreviewIndex.parse(download("$assets/mapping.json")).also { index = it }
+    }
+
     suspend fun options(song: CatalogSong, type: String): List<PreviewOption> =
         withContext(Dispatchers.Default) {
-            val catalog = textMutex.withLock {
-                index ?: PreviewIndex.parse(download("$assets/mapping.json")).also { index = it }
-            }
+            val catalog = songIndex()
             catalog.options(song, type).ifEmpty { throw ChartUnavailable() }
         }
 
@@ -235,6 +238,8 @@ internal class ChartPreviewAssets(
 
 object ChartPreviewRepository {
     private val assets = ChartPreviewAssets()
+
+    internal suspend fun songIndex(): PreviewIndex = assets.songIndex()
 
     // Explicit @Throws is required for the Swift bridge: without it Kotlin/Native only converts
     // CancellationException and treats a missing chart (ChartUnavailable) as a fatal error.

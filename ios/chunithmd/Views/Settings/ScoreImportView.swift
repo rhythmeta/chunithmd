@@ -7,13 +7,17 @@ struct ScoreImportView: View {
     @Environment(PersonalStore.self) private var personal
     @Environment(\.openURL) private var openURL
     @State private var store = ScoreImportStore()
+    @State private var archive = ArchiveImportStore()
     @State private var code = ""
     @State private var showOtogame = false
     @State private var awaitingBrowser = false
 
-    private var state: ScoreImportStore.Provider { store.states[provider] ?? .init() }
+    private var state: ScoreImportStore.Provider {
+        provider == "archive" ? archive.state : store.states[provider] ?? .init()
+    }
     private var title: String {
         switch provider {
+        case "archive": tr("存档导入")
         case "fish": tr("从水鱼查分器导入")
         case "lxns": tr("从落雪咖啡屋导入")
         default: tr("从 Otogame 导入")
@@ -53,6 +57,8 @@ struct ScoreImportView: View {
 
             Group {
                 switch provider {
+                case "archive":
+                    ArchiveImportSections(store: archive)
                 case "fish":
                     DivingFishImportSections(state: state, authorize: authorize, sync: synchronize) {
                         store.bridge?.disconnect(provider: provider)
@@ -67,8 +73,8 @@ struct ScoreImportView: View {
                     otogameSections
                 }
             }
-            .disabled(store.bridge == nil)
-            ScoreImportStatusSection(state: state, error: store.error) {
+            .disabled(provider != "archive" && store.bridge == nil)
+            ScoreImportStatusSection(state: state, error: store.error, isArchive: provider == "archive") {
                 awaitingBrowser = false
                 store.bridge?.cancel()
             }
@@ -88,6 +94,10 @@ struct ScoreImportView: View {
             }
         }
         .task(id: sessionID) {
+            if provider == "archive" {
+                archive.cancel()
+                return
+            }
             guard let bundle = catalog.bundle, let profile = personal.snapshot.activeProfile else {
                 store.close()
                 return
@@ -107,6 +117,10 @@ struct ScoreImportView: View {
             if error != nil { awaitingBrowser = false }
         }
         .onDisappear {
+            if provider == "archive" {
+                archive.cancel()
+                return
+            }
             if !showOtogame { store.close() }
             personal.reload(catalog: catalog)
         }

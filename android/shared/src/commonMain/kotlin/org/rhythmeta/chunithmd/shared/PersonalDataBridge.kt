@@ -216,6 +216,23 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
         return value.name
     }
 
+    /** The native client commits this snapshot only if personal data has not changed during preparation. */
+    @Throws(Exception::class)
+    suspend fun prepareArchiveImport(bundle: CatalogBundle, profileId: String, text: String): PreparedArchiveImport? =
+        withContext(Dispatchers.Default) {
+            val payload = try {
+                ArchiveImportPolicy.decode(text)
+            } catch (_: InvalidArchive) {
+                return@withContext null
+            }
+            val state = readForImport(profileId)
+            val plan = ArchiveImportPolicy.plan(payload, bundle, profileId, records(state), Clock.System.now().toEpochMilliseconds())
+            val snapshot = if (plan.records.isEmpty()) null else BackupCodec.encode(
+                state.copy(playRecords = state.playRecords + plan.records.map { it.toBackup() })
+            )
+            PreparedArchiveImport(snapshot, plan.result)
+        }
+
     fun importDivingFish(bundle: CatalogBundle, profileId: String, payload: DivingFishPayload): ScoreImportResult {
         val state = readForImport(profileId)
         val plan = DivingFishImportPolicy.plan(payload, bundle, profileId, records(state), Clock.System.now().toEpochMilliseconds())
@@ -420,3 +437,5 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
         return "${hex.take(8)}-${hex.substring(8,12)}-${hex.substring(12,16)}-${hex.substring(16,20)}-${hex.substring(20)}"
     }
 }
+
+data class PreparedArchiveImport(val encodedSnapshot: ByteArray?, val result: ScoreImportResult)

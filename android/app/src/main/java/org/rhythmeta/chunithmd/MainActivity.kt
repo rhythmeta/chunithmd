@@ -231,6 +231,7 @@ internal sealed interface AppRoute : NavKey {
     @Serializable data object Otogame : AppRoute
     @Serializable data object OtogameLogin : AppRoute
     @Serializable data object Wahlap : AppRoute
+    @Serializable data object Archive : AppRoute
     @Serializable data object DivingFish : AppRoute
     @Serializable data object Account : AppRoute
     @Serializable data object CommunityAliases : AppRoute
@@ -1084,7 +1085,7 @@ private fun CatalogApp(
             else -> false
         }
         AppPageScaffold(
-            title = titleOverride ?: when (page) { 21 -> tr("从 NET 导入"); 20 -> tr("登录 Otogame"); 19 -> tr("Otogame 游玩记录"); 18 -> tr("LXNS 成绩导入"); 17 -> tr("水鱼成绩导入"); 16 -> tr("社区别名"); 15 -> tr("云端账户"); 14, 13 -> tr("收藏夹"); 12 -> tr("牌子进度"); 11 -> tr("定数表"); 10 -> tr("成绩查询"); 9 -> tr("吃分推荐"); 8 -> tr("随机歌曲"); 7 -> tr("Best 表"); 6 -> tr("用户档案"); 5 -> tr("静态数据"); 4 -> tr("主题"); 3 -> tr("设置"); 0 -> tr("主页"); 1 -> tr("扫描"); else -> tr("歌曲") },
+            title = titleOverride ?: when (page) { 22 -> tr("存档导入"); 21 -> tr("从 NET 导入"); 20 -> tr("登录 Otogame"); 19 -> tr("Otogame 游玩记录"); 18 -> tr("LXNS 成绩导入"); 17 -> tr("水鱼成绩导入"); 16 -> tr("社区别名"); 15 -> tr("云端账户"); 14, 13 -> tr("收藏夹"); 12 -> tr("牌子进度"); 11 -> tr("定数表"); 10 -> tr("成绩查询"); 9 -> tr("吃分推荐"); 8 -> tr("随机歌曲"); 7 -> tr("Best 表"); 6 -> tr("用户档案"); 5 -> tr("静态数据"); 4 -> tr("主题"); 3 -> tr("设置"); 0 -> tr("主页"); 1 -> tr("扫描"); else -> tr("歌曲") },
             largeTitle = page != 20,
             titleBarVisible = (!searching).takeIf { page == 2 || page == 10 },
             pageBackground = pageBackground,
@@ -1437,6 +1438,7 @@ private fun CatalogApp(
                     { pushRoute(AppRoute.Account) },
                     accountClient = accountClient,
                     onSendLogs = onSendLogs,
+                    onArchive = { pushRoute(AppRoute.Archive) },
                     onDivingFish = { pushRoute(AppRoute.DivingFish) },
                     onLxns = { pushRoute(AppRoute.Lxns) },
                     onOtogame = if (org.rhythmeta.chunithmd.shared.importing.OtogameImportPolicy.isEligible(activeProfile?.server)) {
@@ -1554,7 +1556,7 @@ private fun CatalogApp(
                 cancelScoreQuerySearch()
                 return@NavDisplay
             }
-            if (navBackStack.lastOrNull() == AppRoute.Wahlap || navBackStack.lastOrNull() == AppRoute.Otogame || navBackStack.lastOrNull() == AppRoute.OtogameLogin || navBackStack.lastOrNull() == AppRoute.Lxns || navBackStack.lastOrNull() == AppRoute.DivingFish || navBackStack.lastOrNull() == AppRoute.CommunityAliases || navBackStack.lastOrNull() == AppRoute.Account || navBackStack.lastOrNull() == AppRoute.Theme || navBackStack.lastOrNull() == AppRoute.Resources || navBackStack.lastOrNull() == AppRoute.Profiles || navBackStack.lastOrNull() == AppRoute.BestTable || navBackStack.lastOrNull() == AppRoute.RandomSong || navBackStack.lastOrNull() == AppRoute.Recommendations || navBackStack.lastOrNull() == AppRoute.ScoreQuery || navBackStack.lastOrNull() == AppRoute.ConstantTable || navBackStack.lastOrNull() == AppRoute.PlateProgress) {
+            if (navBackStack.lastOrNull() == AppRoute.Archive || navBackStack.lastOrNull() == AppRoute.Wahlap || navBackStack.lastOrNull() == AppRoute.Otogame || navBackStack.lastOrNull() == AppRoute.OtogameLogin || navBackStack.lastOrNull() == AppRoute.Lxns || navBackStack.lastOrNull() == AppRoute.DivingFish || navBackStack.lastOrNull() == AppRoute.CommunityAliases || navBackStack.lastOrNull() == AppRoute.Account || navBackStack.lastOrNull() == AppRoute.Theme || navBackStack.lastOrNull() == AppRoute.Resources || navBackStack.lastOrNull() == AppRoute.Profiles || navBackStack.lastOrNull() == AppRoute.BestTable || navBackStack.lastOrNull() == AppRoute.RandomSong || navBackStack.lastOrNull() == AppRoute.Recommendations || navBackStack.lastOrNull() == AppRoute.ScoreQuery || navBackStack.lastOrNull() == AppRoute.ConstantTable || navBackStack.lastOrNull() == AppRoute.PlateProgress) {
                 navBackStack.removeLastOrNull()
             } else if (currentRoute == AppRoute.Dan || currentRoute is AppRoute.DanDetail || currentRoute is AppRoute.ChartPreview || currentRoute == AppRoute.OverPower || currentRoute is AppRoute.OverPowerLevel || navBackStack.lastOrNull() is AppRoute.SongDetail || navBackStack.lastOrNull() is AppRoute.CatalogSongDetail || navBackStack.lastOrNull() == AppRoute.Collections || navBackStack.lastOrNull() is AppRoute.CollectionDetail) {
                 navBackStack.removeLastOrNull()
@@ -1654,6 +1656,17 @@ private fun CatalogApp(
                     switcherScrollConnection = communityAliasSwitcherScrollConnection,
                     onOpenSong = { pushRoute(AppRoute.SongDetail(it)) },
                     onLogin = { pushRoute(AppRoute.Account) },
+                )
+            }
+        }
+        entry<AppRoute.Archive>(
+            transition = SettingsDetailTransition,
+            swipeDismiss = if (predictiveBackEnabled) NavSwipeDirection.LeftToRight else NavSwipeDirection.None,
+        ) {
+            AppFrame(22, resourcesTopBarScrollBehavior) { padding, connection ->
+                org.rhythmeta.chunithmd.ui.settings.ArchiveImportScreen(
+                    activeProfile, profileRating, scoreRepository, bundle, Modifier.nestedScroll(connection),
+                    contentTopPadding = padding.calculateTopPadding(),
                 )
             }
         }

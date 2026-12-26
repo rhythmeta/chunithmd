@@ -48,6 +48,21 @@ class ScoreRepository(
             }
         }
 
+    suspend fun importArchive(
+        profileId: String,
+        payload: org.rhythmeta.chunithmd.shared.importing.ArchivePayload,
+        catalog: org.rhythmeta.chunithmd.shared.CatalogBundle,
+    ): org.rhythmeta.chunithmd.shared.importing.ScoreImportResult =
+        profileRepository.withActiveProfile(profileId) {
+            database.withTransaction {
+                val plan = org.rhythmeta.chunithmd.shared.importing.ArchiveImportPolicy.plan(
+                    payload, catalog, profileId, dao.forProfile(profileId).map { it.toDomain() }, clock(),
+                )
+                plan.records.forEach { dao.insert(ScoreRecordEntity.fromDomain(it)) }
+                plan.result
+            }
+        }
+
     suspend fun importLxns(
         profileId: String,
         payload: org.rhythmeta.chunithmd.shared.importing.LxnsPayload,

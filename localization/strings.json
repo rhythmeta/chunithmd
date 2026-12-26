@@ -1721,6 +1721,12 @@
     "zh-Hans": "服务器",
     "zh-Hant": "伺服器"
   },
+  "服务器 & 版本": {
+    "en": "Server & Version",
+    "ja": "サーバー＆バージョン",
+    "zh-Hans": "服务器 & 版本",
+    "zh-Hant": "伺服器 & 版本"
+  },
   "未完成": {
     "en": "Incomplete",
     "ja": "未達成",
@@ -6286,5 +6292,53 @@
     "ja": "コースを表示するには静的データを更新してください。",
     "zh-Hans": "请更新静态数据以查看段位。",
     "zh-Hant": "請更新靜態資料以查看段位。"
+  },
+  "存档导入": {
+    "en": "Import save data",
+    "ja": "セーブデータのインポート",
+    "zh-Hans": "存档导入",
+    "zh-Hant": "存檔匯入"
+  },
+  "导入游玩记录和最高成绩": {
+    "en": "Import play history and best scores",
+    "ja": "プレイ履歴とハイスコアをインポート",
+    "zh-Hans": "导入游玩记录和最高成绩",
+    "zh-Hant": "匯入遊玩紀錄和最高成績"
+  },
+  "将 JSON 存档中的游玩记录和最高成绩导入当前档案。": {
+    "en": "Import play history and best scores into the current profile.",
+    "ja": "JSON のプレイ履歴とハイスコアを現在のプロフィールに取り込みます。",
+    "zh-Hans": "将 JSON 存档中的游玩记录和最高成绩导入当前档案。",
+    "zh-Hant": "將 JSON 存檔中的遊玩紀錄和最高成績匯入目前的檔案。"
+  },
+  "选择 JSON 文件": {
+    "en": "Choose JSON file",
+    "ja": "JSON ファイルを選択",
+    "zh-Hans": "选择 JSON 文件",
+    "zh-Hant": "選擇 JSON 檔案"
+  },
+  "步骤 1 · 选择 JSON 文件": {
+    "en": "Step 1 · Choose JSON file",
+    "ja": "ステップ 1 · JSON ファイルを選択",
+    "zh-Hans": "步骤 1 · 选择 JSON 文件",
+    "zh-Hant": "步驟 1 · 選擇 JSON 檔案"
+  },
+  "请选择有效的 CHUNITHM 存档 JSON 文件。": {
+    "en": "Choose a valid CHUNITHM JSON save file.",
+    "ja": "有効な CHUNITHM のセーブデータ（JSON）を選択してください。",
+    "zh-Hans": "请选择有效的 CHUNITHM 存档 JSON 文件。",
+    "zh-Hant": "請選擇有效的 CHUNITHM 存檔 JSON 檔案。"
+  },
+  "存档导入失败，请检查文件和网络连接。": {
+    "en": "Import failed. Check the file and your connection.",
+    "ja": "インポートに失敗しました。ファイルとネットワーク接続を確認してください。",
+    "zh-Hans": "存档导入失败，请检查文件和网络连接。",
+    "zh-Hant": "存檔匯入失敗，請檢查檔案和網路連線。"
+  },
+  "确定退出当前账号吗？本机档案和成绩会保留。": {
+    "en": "Sign out of this account? Profiles and scores on this device will be kept.",
+    "ja": "現在のアカウントからログアウトしますか？端末内のプロフィールとスコアは保持されます。",
+    "zh-Hans": "确定退出当前账号吗？本机档案和成绩会保留。",
+    "zh-Hant": "確定要登出目前的帳號嗎？本機的檔案和成績會保留。"
   }
 }

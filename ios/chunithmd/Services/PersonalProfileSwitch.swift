@@ -27,7 +27,7 @@ nonisolated struct PersonalProfileSwitch {
         try Task.checkCancellation()
         return PersonalProfileSwitch(
             generation: generation,
-            stagedSnapshot: try files.stageProfileSwitch(prepared.encodedSnapshot),
+            stagedSnapshot: try files.stageSnapshot(prepared.encodedSnapshot),
             snapshot: snapshot,
             playRecords: prepared.playRecords,
             chartProgress: prepared.chartProgress,
