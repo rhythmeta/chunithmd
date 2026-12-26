@@ -182,9 +182,9 @@ internal class ChartRenderer(
     private fun field(c: Canvas, now: Float, limit: Float, settings: PreviewSettings, wallZ: Float) {
         drawDividers(c, settings.divider, wallZ)
         meshes.draw(c, ChartArt.WALL, 0f, wallZ, 1f, depthScale = 0f)
-        for (ms in chart.bars) {
+        for (i in chart.firstBarAfter(now) until chart.bars.size) {
+            val ms = chart.bars[i]
             if (ms > limit) break
-            if (ms <= now) continue
             val z = motion.barDepth(ms)
             if (z !in wallZ..40f) continue
             meshes.draw(c, ChartArt.BAR, 0f, z, 1f, .03f, camera.barScale(z))
@@ -232,16 +232,38 @@ internal class ChartRenderer(
         val end = motion.depth(b, kind)
         if (maxOf(start, end) < wallZ || minOf(start, end) > 50f) return
         val t = if (active && b.ms > a.ms) (now - a.ms) / (b.ms - a.ms) else 0f
-        val z0 = start.coerceIn(wallZ, 50f)
-        val z1 = end.coerceIn(wallZ, 50f)
-        val u = if (start == z0) t else lerp(t, 1f, (z0 - start) / (end - start))
-        val v = if (end == z1) 1f else lerp(t, 1f, (z1 - start) / (end - start))
+        var z0 = start.coerceIn(wallZ, 50f)
+        var z1 = end.coerceIn(wallZ, 50f)
+        var u = if (start == z0) t else lerp(t, 1f, (z0 - start) / (end - start))
+        var v = if (end == z1) 1f else lerp(t, 1f, (z1 - start) / (end - start))
+        var h = if (piece.through) (lerp(a.height, b.height, u) - 1f) * 3.8934999f else lift(kind, a)
+        var h2 = if (piece.through) (lerp(a.height, b.height, v) - 1f) * 3.8934999f else lift(kind, b)
+        // The depth window alone cannot clip tall AIR paths. Intersect the camera
+        // near plane (W = 1) before dividing, keeping the ground shadow independent.
+        if (piece.through && piece.layer != 28) {
+            val w0 = camera.w(z0, h)
+            val w1 = camera.w(z1, h2)
+            if (w0 < 1f && w1 < 1f) return
+            if (w0 < 1f || w1 < 1f) {
+                val fraction = (1f - w0) / (w1 - w0)
+                val cut = lerp(u, v, fraction)
+                val depth = lerp(z0, z1, fraction)
+                val height = lerp(h, h2, fraction)
+                if (w0 < 1f) {
+                    u = cut
+                    z0 = depth
+                    h = height
+                } else {
+                    v = cut
+                    z1 = depth
+                    h2 = height
+                }
+            }
+        }
         val l = camera.worldX(lerp(a.left, b.left, u))
         val r = camera.worldX(lerp(a.right, b.right, u))
         val l2 = camera.worldX(lerp(a.left, b.left, v))
         val r2 = camera.worldX(lerp(a.right, b.right, v))
-        val h = if (piece.through) (lerp(a.height, b.height, u) - 1f) * 3.8934999f else lift(kind, a)
-        val h2 = if (piece.through) (lerp(a.height, b.height, v) - 1f) * 3.8934999f else lift(kind, b)
         val nearV = lerp(piece.startV, piece.endV, u)
         val farV = lerp(piece.startV, piece.endV, v)
         if (kind == NoteKind.AirSlide) {

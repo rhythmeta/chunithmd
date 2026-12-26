@@ -3,6 +3,16 @@ package org.rhythmeta.chunithmd.shared.chart
 import kotlin.math.max
 import kotlin.math.min
 
+internal inline fun <T> List<T>.firstAfter(ms: Float, time: (T) -> Float): Int {
+    var low = 0
+    var high = size
+    while (low < high) {
+        val mid = (low + high) ushr 1
+        if (time(this[mid]) <= ms) low = mid + 1 else high = mid
+    }
+    return low
+}
+
 // C2S ticks are 1/96 beat. Keep the rounded beat duration and the accumulated
 // time at each BPM change separate, including in long songs with fractional BPM.
 internal class Timeline(lines: List<C2sRow>) {
@@ -12,7 +22,20 @@ internal class Timeline(lines: List<C2sRow>) {
             return time + beats * 60000f / bpm
         }
     }
-    private data class Span(val start: Float, val end: Float, val value: Float)
+    private data class Span(val start: Float, val end: Float, val value: Float) {
+        var latestEnd = end
+    }
+
+    // Ends need not be sorted. A prefix maximum lets us skip only fully expired
+    // ranges, preserving the original order of overlapping changes.
+    private fun MutableList<Span>.indexSpans() {
+        sortBy { it.start }
+        for (i in 1 until size) this[i].latestEnd = max(this[i - 1].latestEnd, this[i].end)
+    }
+
+    private fun List<Span>.firstCandidate(ms: Float): Int =
+        if (isEmpty() || ms < first().latestEnd) 0 else firstAfter(ms) { it.latestEnd }
+
     private val tempos = mutableListOf<Tempo>()
     private val meters = mutableMapOf(0 to 384)
     // Some charts end their meter list with a zero numerator/denominator (e.g. Melodiniq
@@ -56,8 +79,8 @@ internal class Timeline(lines: List<C2sRow>) {
                 }
             }
         }
-        for (spans in layers.values) spans.sortBy { it.start }
-        scrolls.sortBy { it.start }
+        for (spans in layers.values) spans.indexSpans()
+        scrolls.indexSpans()
     }
 
     // A future event can be closer than its audio timestamp implies. Bound the
@@ -90,7 +113,8 @@ internal class Timeline(lines: List<C2sRow>) {
         val spans = layers[layer] ?: return target
         if (target <= now) return target
         var result = target
-        for (span in spans) {
+        for (i in spans.firstCandidate(now) until spans.size) {
+            val span = spans[i]
             if (span.start >= target) break
             if (span.end <= now) continue
             val overlap = min(target, span.end) - max(now, span.start)
@@ -101,7 +125,8 @@ internal class Timeline(lines: List<C2sRow>) {
 
     fun scrollAt(ms: Float): Float {
         val query = ms + 1f
-        for (span in scrolls) {
+        for (i in scrolls.firstCandidate(query) until scrolls.size) {
+            val span = scrolls[i]
             if (span.start > query) break
             if (query < span.end) return span.value
         }

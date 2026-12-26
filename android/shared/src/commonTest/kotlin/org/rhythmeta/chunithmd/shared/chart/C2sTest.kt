@@ -5,6 +5,45 @@ import org.rhythmeta.chunithmd.shared.CatalogSheet
 import org.rhythmeta.chunithmd.shared.CatalogSong
 
 class C2sTest {
+    @Test fun motionIndexesMatchLinearScanAcrossOverlapsAndSeeks() {
+        // At 125 BPM one tick is 5 ms. Short nested changes end before the outer one.
+        val changes = listOf(
+            Triple(0, 24, 0.5f), Triple(48, 240, 1.75f),
+            Triple(60, 24, -1f), Triple(96, 48, 2f), Triple(240, 96, 0.25f),
+        )
+        val timeline = Timeline(buildList {
+            add(C2sRow(listOf("BPM", "0", "0", "125"), 384))
+            for ((start, length, rate) in changes) {
+                for (type in listOf("SFL", "DCM")) {
+                    add(C2sRow(listOf(type, "0", "$start", "$length", "$rate"), 384))
+                }
+            }
+        })
+        for (i in 1800 downTo 0) {
+            val now = i.toFloat()
+            val target = now + 321.25f
+            var expected = target
+            for ((start, length, rate) in changes) {
+                val overlap = minOf(target, (start + length) * 5f) - maxOf(now, start * 5f)
+                if (overlap > 0f) expected += overlap * (rate - 1f)
+            }
+            assertEquals(expected, timeline.adjust(now, target, 0))
+            val active = changes.firstOrNull { (start, length, _) ->
+                now >= start * 5f && now < (start + length) * 5f
+            }
+            assertEquals(active?.third ?: 1f, timeline.scrollAt(now - 1f))
+        }
+    }
+
+    @Test fun barSearchExcludesCurrentBarAfterSeeking() {
+        val chart = C2s.parse("BPM 0 0 120\nTAP 10 0 4 2", 3)
+        for (bar in chart.bars.asReversed()) {
+            for (ms in listOf(bar - 1f, bar, bar + 1f)) {
+                assertEquals(chart.bars.count { it <= ms }, chart.firstBarAfter(ms))
+            }
+        }
+    }
+
     @Test fun decorativeCrushPathsDoNotAffectRhythmOrDensity() {
         val playable = """
             BPM 0 0 142

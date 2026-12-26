@@ -77,6 +77,7 @@ class PreviewChart internal constructor(
 
     val durationMs = notes.maxOf { it.points.last().ms }.toInt() + 1500
     val bars = timeline.measureTicks(durationMs).map(timeline::timeAt)
+    fun firstBarAfter(ms: Float) = bars.firstAfter(ms) { it }
     fun analysis(duration: Float) = ChartAnalysis(notes, judgments, timeline, duration)
     fun distanceAt(ms: Float) = timeline.adjust(0f, ms, 0)
     fun motion() = ChartMotion(timeline)

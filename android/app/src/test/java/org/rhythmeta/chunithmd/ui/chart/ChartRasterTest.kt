@@ -136,6 +136,28 @@ class ChartRasterTest {
         assertTrue("Seeking should not change pixels", first.sameAs(draw(times.first().toFloat())))
     }
 
+    @Test fun tallAirLadderClipsAtCameraWithoutFlippingAcrossTheStage() {
+        val art = ChartArt.load { File("src/main/assets", it).inputStream() }
+        // A high decorative ladder descends on the right, as in 夢と希望 MASTER m.83.
+        fun renderer(color: String): ChartRenderer {
+            val chart = C2s.parse("BPM 0 0 120\nTAP 2 0 0 2\nALD 0 0 8 2 0 20 96 8 2 1 $color", 3)
+            return ChartRenderer(chart, art, 768f, 432f)
+        }
+        val ladder = renderer("LIM")
+        val control = renderer("NON")
+        fun frame(renderer: ChartRenderer, ms: Float) =
+            Bitmap.createBitmap(768, 432, Bitmap.Config.ARGB_8888).also {
+                renderer.draw(Canvas(it), ms, 28, false)
+            }
+        for (ms in listOf(150f, 200f, 250f, 300f, 350f)) {
+            val actual = frame(ladder, ms)
+            val background = frame(control, ms)
+            fun half(bitmap: Bitmap, x: Int) = Bitmap.createBitmap(bitmap, x, 0, 384, 432)
+            assertTrue("Ladder flipped at $ms", half(actual, 0).sameAs(half(background, 0)))
+            assertFalse("Visible ladder lost at $ms", half(actual, 384).sameAs(half(background, 384)))
+        }
+    }
+
     @Test fun airHoldCrossesTheLineWithoutMovingItsStripes() {
         val chart = C2s.parse("""
             BPM 0 0 180

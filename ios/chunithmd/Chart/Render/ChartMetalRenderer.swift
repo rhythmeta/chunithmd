@@ -41,6 +41,7 @@ nonisolated enum ChartRenderConstants {
 /// One note marker or ribbon segment placed in the painter's-order layer stack.
 nonisolated final class ChartNotePiece {
     let note: ChartNote
+    let points: [ChartPoint]
     let index: Int
     let ribbon: Bool
     let layer: Int
@@ -53,10 +54,12 @@ nonisolated final class ChartNotePiece {
     let order: Int
 
     init(
-        note: ChartNote, index: Int, ribbon: Bool, layer: Int,
+        note: ChartNote, points: [ChartPoint], point: ChartPoint, index: Int, ribbon: Bool, layer: Int,
         startV: Float, endV: Float, alternate: Bool, order: Int
     ) {
         self.note = note
+        self.points = points
+        self.point = point
         self.index = index
         self.ribbon = ribbon
         self.layer = layer
@@ -65,22 +68,9 @@ nonisolated final class ChartNotePiece {
         self.alternate = alternate
         self.order = order
         let kind = note.kind
-        let points = note.points
-        let samples = note.samples
-        let resolved: ChartPoint
-        if !ribbon && kind === NoteKind.crush, index >= 0, index < samples.count {
-            resolved = samples[index]
-        } else if index >= 0, index < points.count {
-            resolved = points[index]
-        } else if let last = points.last {
-            resolved = last
-        } else {
-            resolved = ChartPoint(ms: 0, left: 0, right: 0, height: 0, visible: false, layer: 0, tick: 0)
-        }
-        point = resolved
         let through = ribbon && (kind === NoteKind.airslide || kind === NoteKind.crush)
         self.through = through
-        let ms = through ? (points.last?.ms ?? resolved.ms) : resolved.ms
+        let ms = through ? (points.last?.ms ?? point.ms) : point.ms
         hideAt = Int(ChartClock.shared.judgmentStep(kind: kind, ms: ms, head: index == 0, sustain: false))
     }
 }
@@ -103,7 +93,7 @@ nonisolated final class ChartNoteLayer {
         var longest: Float = 0
         for piece in sorted {
             let value: Float
-            let points = piece.note.points
+            let points = piece.points
             if piece.ribbon && piece.note.kind === NoteKind.airhold {
                 value = piece.point.ms - (points.first?.ms ?? piece.point.ms)
             } else if piece.ribbon {
@@ -175,26 +165,27 @@ nonisolated final class ChartStageRenderer {
         var order = 0
         var exHeads = Set<ExHeadKey>()
 
-        func add(
-            _ note: ChartNote, _ index: Int, ribbon: Bool, layer: Int,
-            startV: Float = 0, endV: Float = 1, alternate: Bool = false
-        ) {
-            pieces.append(
-                ChartNotePiece(
-                    note: note, index: index, ribbon: ribbon, layer: layer,
-                    startV: startV, endV: endV, alternate: alternate, order: order
-                )
-            )
-            order += 1
-        }
-
         for note in chart.notes {
             let kind = note.kind
+            // Bridge the KMP list once and share the immutable array across pieces.
             let points = note.points
+
+            func add(
+                _ index: Int, _ point: ChartPoint, ribbon: Bool, layer: Int,
+                startV: Float = 0, endV: Float = 1, alternate: Bool = false
+            ) {
+                pieces.append(
+                    ChartNotePiece(
+                        note: note, points: points, point: point, index: index, ribbon: ribbon, layer: layer,
+                        startV: startV, endV: endV, alternate: alternate, order: order
+                    )
+                )
+                order += 1
+            }
+
             if kind === NoteKind.crush {
-                let samples = note.samples
-                for index in samples.indices {
-                    add(note, index, ribbon: false, layer: 31)
+                for (index, sample) in note.samples.enumerated() {
+                    add(index, sample, ribbon: false, layer: 31)
                 }
                 if note.color == "none" { continue }
             }
@@ -204,7 +195,7 @@ nonisolated final class ChartStageRenderer {
                 if kind === NoteKind.airhold {
                     // One continuous body; intermediate AHD points only add element markers.
                     if index == points.count - 1 {
-                        add(note, index, ribbon: true, layer: 31)
+                        add(index, point, ribbon: true, layer: 31)
                     }
                 } else if index > 0 {
                     let layer: Int
@@ -224,9 +215,9 @@ nonisolated final class ChartStageRenderer {
                     let from = (points[index - 1].ms - base) / span
                     let to = (point.ms - base) / span
                     if kind === NoteKind.airslide {
-                        add(note, index, ribbon: true, layer: 28, startV: from, endV: to)
+                        add(index, point, ribbon: true, layer: 28, startV: from, endV: to)
                     }
-                    add(note, index, ribbon: true, layer: layer, startV: from, endV: to)
+                    add(index, point, ribbon: true, layer: layer, startV: from, endV: to)
                 }
                 let last = index == points.count - 1
                 // Even a final SLC/SXC closes the slide and draws its joint.
@@ -251,7 +242,7 @@ nonisolated final class ChartStageRenderer {
                 } else if kind === NoteKind.air {
                     layer = 30
                 } else if kind === NoteKind.airhold || kind === NoteKind.airslide {
-                    if !head { add(note, index, ribbon: false, layer: 28) } // ring and shadow
+                    if !head { add(index, point, ribbon: false, layer: 28) } // ring and shadow
                     layer = head ? 30 : 31
                 } else if head {
                     layer = 20
@@ -262,7 +253,7 @@ nonisolated final class ChartStageRenderer {
                 } else {
                     layer = 18
                 }
-                add(note, index, ribbon: false, layer: layer, alternate: alternate)
+                add(index, point, ribbon: false, layer: layer, alternate: alternate)
             }
         }
 
@@ -308,7 +299,7 @@ nonisolated final class ChartStageRenderer {
                 if step >= piece.hideAt { continue }
                 if piece.ribbon {
                     if piece.note.kind === NoteKind.airhold {
-                        airHold(note: piece.note, step: step, wallZ: wallZ)
+                        airHold(piece: piece, step: step, wallZ: wallZ)
                     } else {
                         ribbon(piece: piece, now: now, wallZ: wallZ)
                     }
@@ -326,9 +317,9 @@ nonisolated final class ChartStageRenderer {
     private func drawField(now: Float, limit: Float, settings: ChartPreviewSettings, wallZ: Float) {
         drawDividers(row: settings.divider, wallZ: wallZ)
         meshes.draw(id: ChartArt.wall, center: 0, z: wallZ, width: 1, lift: 0, depthScale: 0)
-        for ms in bars {
+        for i in Int(chart.firstBarAfter(ms: now))..<bars.count {
+            let ms = bars[i]
             if ms > limit { break }
-            if ms <= now { continue }
             let z = motion.barDepth(ms: ms)
             if z < wallZ || z > 40 { continue }
             meshes.draw(
@@ -375,11 +366,11 @@ nonisolated final class ChartStageRenderer {
         a + (b - a) * t
     }
 
-    private func airHold(note: ChartNote, step: Int, wallZ: Float) {
-        let points = note.points
+    private func airHold(piece: ChartNotePiece, step: Int, wallZ: Float) {
+        let points = piece.points
         guard let head = points.first else { return }
         let judge = ChartRenderConstants.judgeLift
-        let kind = note.kind
+        let kind = piece.note.kind
         let held = step >= Int(ChartClock.shared.judgmentStep(kind: kind, ms: head.ms, head: true, sustain: false))
         // Like airHoldFrame, include both ends even after the head has passed the line.
         var near = motion.depth(point: head, kind: kind)
@@ -410,7 +401,7 @@ nonisolated final class ChartStageRenderer {
 
     private func ribbon(piece: ChartNotePiece, now: Float, wallZ: Float) {
         let note = piece.note
-        let points = note.points
+        let points = piece.points
         guard piece.index >= 1, piece.index < points.count else { return }
         let a = points[piece.index - 1]
         let b = piece.point
@@ -423,20 +414,42 @@ nonisolated final class ChartStageRenderer {
         let end = motion.depth(point: b, kind: kind)
         if max(start, end) < wallZ || min(start, end) > 50 { return }
         let t: Float = (active && b.ms > a.ms) ? (now - a.ms) / (b.ms - a.ms) : 0
-        let z0 = min(max(start, wallZ), 50)
-        let z1 = min(max(end, wallZ), 50)
-        let u: Float = (start == z0) ? t : lerp(t, 1, (z0 - start) / (end - start))
-        let v: Float = (end == z1) ? 1 : lerp(t, 1, (z1 - start) / (end - start))
+        var z0 = min(max(start, wallZ), 50)
+        var z1 = min(max(end, wallZ), 50)
+        var u: Float = (start == z0) ? t : lerp(t, 1, (z0 - start) / (end - start))
+        var v: Float = (end == z1) ? 1 : lerp(t, 1, (z1 - start) / (end - start))
+        var h: Float = piece.through
+            ? (lerp(a.height, b.height, u) - 1) * 3.8934999
+            : lift(kind: kind, p: a)
+        var h2: Float = piece.through
+            ? (lerp(a.height, b.height, v) - 1) * 3.8934999
+            : lift(kind: kind, p: b)
+        // The depth window alone cannot clip tall AIR paths. Intersect the camera
+        // near plane (W = 1) before dividing, keeping the ground shadow independent.
+        if piece.through && piece.layer != 28 {
+            let w0 = camera.w(z0, lift: h)
+            let w1 = camera.w(z1, lift: h2)
+            if w0 < 1 && w1 < 1 { return }
+            if w0 < 1 || w1 < 1 {
+                let fraction = (1 - w0) / (w1 - w0)
+                let cut = lerp(u, v, fraction)
+                let depth = lerp(z0, z1, fraction)
+                let height = lerp(h, h2, fraction)
+                if w0 < 1 {
+                    u = cut
+                    z0 = depth
+                    h = height
+                } else {
+                    v = cut
+                    z1 = depth
+                    h2 = height
+                }
+            }
+        }
         let l = camera.worldX(lerp(a.left, b.left, u))
         let r = camera.worldX(lerp(a.right, b.right, u))
         let l2 = camera.worldX(lerp(a.left, b.left, v))
         let r2 = camera.worldX(lerp(a.right, b.right, v))
-        let h: Float = piece.through
-            ? (lerp(a.height, b.height, u) - 1) * 3.8934999
-            : lift(kind: kind, p: a)
-        let h2: Float = piece.through
-            ? (lerp(a.height, b.height, v) - 1) * 3.8934999
-            : lift(kind: kind, p: b)
         let nearV = lerp(piece.startV, piece.endV, u)
         let farV = lerp(piece.startV, piece.endV, v)
 
@@ -523,7 +536,7 @@ nonisolated final class ChartStageRenderer {
         let head = piece.index == 0
         let center = camera.worldX((p.left + p.right) * 0.5)
         let width = p.right - p.left
-        let tail = piece.index == note.points.count - 1 && note.attachedAir
+        let tail = piece.index == piece.points.count - 1 && note.attachedAir
         let exFamily = piece.alternate ? 113 : 97
         let family: Int
         if kind === NoteKind.tap {
