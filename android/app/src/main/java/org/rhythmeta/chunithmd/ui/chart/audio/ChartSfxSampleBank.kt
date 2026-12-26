@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
  *
  * The APK carries the original FLAC assets; the first chart preview decodes them alongside the
  * music into the persistent [ChartSfxCache]. Subsequent previews read cached stereo PCM16
- * directly. Cues are resampled with linear interpolation when the music rate is not 48 kHz.
+ * directly. The mixer keeps the original 48 kHz loop points at every music rate.
  */
 class ChartSfxSampleBank private constructor(
     override val sampleRate: Int,

@@ -122,7 +122,6 @@ nonisolated private final class ChartAudioGraph: @unchecked Sendable {
     let sourceNode: AVAudioSourceNode
     let mixer: ChartMixer
     let track: ChartPcmTrack
-    let resampler: ChartPlaybackResampler
     let bank: ChartSfxSampleBank
     let sampleRate: Int
 
@@ -131,7 +130,6 @@ nonisolated private final class ChartAudioGraph: @unchecked Sendable {
         sourceNode: AVAudioSourceNode,
         mixer: ChartMixer,
         track: ChartPcmTrack,
-        resampler: ChartPlaybackResampler,
         bank: ChartSfxSampleBank,
         sampleRate: Int
     ) {
@@ -139,7 +137,6 @@ nonisolated private final class ChartAudioGraph: @unchecked Sendable {
         self.sourceNode = sourceNode
         self.mixer = mixer
         self.track = track
-        self.resampler = resampler
         self.bank = bank
         self.sampleRate = sampleRate
     }
@@ -172,14 +169,13 @@ nonisolated private final class ChartAudioGraph: @unchecked Sendable {
 ///
 /// The whole mix is produced by `ChartMixer` inside one `AVAudioSourceNode` render callback: the
 /// decoded music PCM and every SFX voice share the same output latency, and an SFX event starts on
-/// the exact sample frame of its event. Playback speed comes from `ChartPlaybackResampler` so the
-/// pitch follows the speed (as Android `AudioTrack.PlaybackParams` does) and the SFX timeline stays
-/// locked to the music frame axis. The chart clock is extrapolated from the render timestamps the
+/// the exact sample frame of its event. The mixer resamples music onto the 48 kHz output clock
+/// while SFX play at native speed. The chart clock is extrapolated from the render timestamps the
 /// graph reports, so the visible chart follows the audible mix.
 ///
 /// Threading: the UI thread only publishes commands (`play`/`pause`/`seek`/settings) through
 /// `ChartAudioControl` and reads `chartPositionMs`; it never touches the mixer. The render callback
-/// drains that mailbox and is the single writer of all mixer, resampler and clock state.
+/// drains that mailbox and is the single writer of all mixer and clock state.
 nonisolated final class ChartAudioRenderer: @unchecked Sendable {
     private static let outputChunkFrames = 1_024
     private static let timestampPollBuffers = 4
@@ -201,6 +197,7 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
         /// Play/pause/seek requests made before the track was ready, honoured on the first ready
         /// graph.
         var desiredPlaying = false
+        var pauseToken: UInt64 = 0
         var pendingSeek: (chartTimeMs: Double, playAfterSeek: Bool)?
     }
 
@@ -283,7 +280,7 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
         // Decode the bundled FLAC cues into the persistent PCM cache alongside the song download /
         // decode; the result is joined only once the track has a usable preroll.
         let bankTask = Task.detached(priority: .userInitiated) {
-            ChartSfxSampleBank.loadSync(sampleRate: ChartSfxSampleBank.assetRate, bundle: .main)
+            ChartSfxSampleBank.loadSync()
         }
 
         // Resolve a decodable file. A corrupt / truncated cached file is evicted and the track is
@@ -359,8 +356,7 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
             track.close()
             return false
         }
-        let resampledBank = bank.resampled(to: sampleRate)
-        guard let graph = makeGraph(track: track, bank: resampledBank, sampleRate: sampleRate) else {
+        guard let graph = makeGraph(track: track, bank: bank, sampleRate: ChartSfxSampleBank.assetRate) else {
             track.close()
             if isCurrent(generation) { setError("Unable to start the audio graph for the chart track") }
             return false
@@ -383,7 +379,7 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
 
         let initialSpeed = control.snapshot.playbackSpeed
         control.mutate { state in
-            var clock = ChartAudioClock(sampleRate: sampleRate)
+            var clock = ChartAudioClock(sampleRate: graph.sampleRate)
             // The speed may have been set while the track was still decoding; the clock has to start
             // at that rate or the chart would run at 1x against a faster music stream.
             clock.setSpeed(initialSpeed, nanoTime: ChartAudioHostTime.nowNanos())
@@ -450,20 +446,24 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
     }
 
     func pause() {
-        let graph = stateLock.withLockUnchecked { state -> ChartAudioGraph? in
+        let (graph, token) = stateLock.withLockUnchecked { state in
             state.desiredPlaying = false
-            return state.graph
+            state.pauseToken &+= 1
+            return (state.graph, state.pauseToken)
         }
         control.mutate { state in
             state.mixPlaying = false
             state.clock?.setPlaying(false, nanoTime: ChartAudioHostTime.nowNanos())
         }
         guard let graph else { return }
-        // Stopping the engine stops the render callback, so the clock is frozen here and the queued
-        // commands are applied by the first callback after the next start. Nothing is audible while
-        // paused, so deferring them is equivalent to the reference engine's idle mix thread.
-        graph.pause()
         control.mutate { $0.commands.append(.pause) }
+        // Keep the callback alive through the longest existing release (500 ms).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self, weak graph] in
+            guard let self, let graph, self.stateLock.withLockUnchecked({
+                $0.graph === graph && !$0.desiredPlaying && $0.pauseToken == token
+            }) else { return }
+            graph.pause()
+        }
     }
 
     func stopSfx() {
@@ -484,7 +484,7 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
         }
         let limit = configuration.2 > 0 ? configuration.2 : Double.greatestFiniteMagnitude
         let clampedMs = min(max(0, chartTimeMs), limit)
-        let targetFrame = ChartMixEvents.frameForMs(clampedMs, sampleRate: graph.sampleRate)
+        let targetFrame = Int64((clampedMs * Double(graph.sampleRate) / 1000).rounded())
         control.mutate { state in
             state.seekGeneration &+= 1
             state.requestedSeekPositionMs = clampedMs
@@ -565,9 +565,8 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
         return "pcm sr=\(graph.sampleRate) due=\(stats.eventsDue) mixed=\(stats.eventsMixed) "
             + "starved=\(stats.starvedBuffers) decodeDone=\(graph.track.isComplete) "
             + "muted=\(stats.eventsMuted) noSample=\(stats.eventsWithoutSamples) "
-            + "maxFrameError=\(stats.maxFrameError) maxVoices=\(stats.maxVoices) "
-            + "evictions=\(stats.voiceEvictions) hardStops=\(stats.voiceHardStops) "
-            + "sfxSamples=\(graph.bank.loadedKinds.count)/\(ChartSfxKind.allCases.count) "
+            + "maxVoices=\(stats.maxVoices) "
+            + "sfxSamples=\(graph.bank.samples.count)/\(ChartSfxCache.cueIndices.count) "
             + "speed=\(live.playbackSpeed) seekLatched=\(live.requestedSeekToken > live.appliedSeekToken)"
     }
 
@@ -578,7 +577,7 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
             (state.graph, state.chart, state.chartDurationMs)
         }
         guard let graph = configuration.0, let chart = configuration.1, graph.sampleRate > 0 else { return }
-        let events = ChartMixEvents.build(chart: chart, sampleRate: graph.sampleRate)
+        let events = ChartMixEvent.build(chart: chart)
         control.mutate { $0.commands.append(.setEvents(events)) }
     }
 
@@ -616,16 +615,14 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
             return nil
         }
         let chunkFrames = Self.outputChunkFrames
-        let mixerFrames = ChartPlaybackResampler.requiredMixerFrames(forOutputFrames: chunkFrames)
-        let mixer = ChartMixer(sampleRate: sampleRate, bank: bank, maxFramesPerBuffer: mixerFrames)
+        let mixer = ChartMixer(sampleRate: track.sampleRate, bank: bank, maxFramesPerBuffer: chunkFrames)
         mixer.setMusicSource(track)
         let live = control.snapshot
         mixer.musicVolume = live.musicVolume
         mixer.sfxVolume = live.sfxVolume
         mixer.sfxEnabled = live.sfxEnabled
 
-        let resampler = ChartPlaybackResampler(maxOutputFrames: chunkFrames)
-        resampler.setStep(Double(live.playbackSpeed))
+        mixer.setSpeed(Double(live.playbackSpeed))
         let renderState = ChartRenderThreadState(maxOutputFrames: chunkFrames)
         let pollBuffers = Self.timestampPollBuffers
         let engine = AVAudioEngine()
@@ -650,7 +647,7 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
                     }
                 case .pause:
                     playing = false
-                    mixer.stopAllVoices()
+                    mixer.pause()
                     control.mutate { state in
                         state.mixPlaying = false
                         state.clock?.setPlaying(false, nanoTime: hostNanos)
@@ -659,11 +656,11 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
                     mixer.seekToFrame(frame)
                     // If the seek lands outside what the background decoder has produced, restart
                     // the decoder there instead of leaving the music silent until it catches up.
+                    let sourceFrame = frame * Int64(track.sampleRate) / Int64(sampleRate)
                     if !track.isComplete,
-                       frame >= track.decodedFrames || frame < track.baseFrame {
-                        track.requestSeek(frame: frame)
+                       sourceFrame >= track.decodedFrames || sourceFrame < track.baseFrame {
+                        track.requestSeek(frame: sourceFrame)
                     }
-                    resampler.reset(atFrame: frame)
                     renderState.needsClockSeed = true
                     playing = playAfterSeek || playing
                     control.mutate { state in
@@ -674,24 +671,19 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
                 case let .setEvents(events):
                     mixer.setEvents(events)
                 case .stopVoices:
-                    mixer.stopAllVoices()
+                    mixer.pause()
                 }
             }
 
-            let requestedSpeed = min(
-                Double(ChartPlaybackResampler.maximumStep),
-                max(Double(ChartPlaybackResampler.minimumStep), Double(live.playbackSpeed))
-            )
-            if abs(resampler.step - requestedSpeed) > 0.000_001 {
-                resampler.setStep(requestedSpeed)
-            }
+            let requestedSpeed = Double(live.playbackSpeed)
+            mixer.setSpeed(requestedSpeed)
             if let clock = live.clock, abs(clock.playbackSpeed - requestedSpeed) > 0.000_001 {
                 control.mutate { state in
                     state.clock?.setSpeed(live.playbackSpeed, nanoTime: hostNanos)
                 }
             }
 
-            guard playing, frameCount > 0 else {
+            guard playing || mixer.hasTail, frameCount > 0 else {
                 for index in 0..<buffers.count {
                     if let data = buffers[index].mData {
                         memset(data, 0, Int(buffers[index].mDataByteSize))
@@ -710,12 +702,12 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
             var chunkIndex = 0
             while produced < Int(frameCount) {
                 let chunk = min(chunkFrames, Int(frameCount) - produced)
-                let musicFrame = resampler.render(
-                    into: &renderState.mixScratch,
-                    frames: chunk,
-                    mixer: mixer
-                )
-                if chunkIndex == 0 { firstMusicFrame = musicFrame }
+                if playing {
+                    let musicFrame = mixer.render(into: &renderState.mixScratch, frames: chunk)
+                    if chunkIndex == 0 { firstMusicFrame = musicFrame }
+                } else {
+                    mixer.renderTail(into: &renderState.mixScratch, frames: chunk)
+                }
                 if buffers.count >= 2,
                    let left = buffers[0].mData?.assumingMemoryBound(to: Float.self),
                    let right = buffers[1].mData?.assumingMemoryBound(to: Float.self) {
@@ -735,6 +727,8 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
                 chunkIndex += 1
             }
 
+            isSilence.pointee = false
+            guard playing else { return noErr }
             // Publish a (frame, host time) pair the way `AudioTrack.getTimestamp` does; the chart
             // clock extrapolates between polls.
             renderState.timestampCounter += 1
@@ -745,7 +739,6 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
                     state.clock?.onTimestamp(frame: firstMusicFrame, nanoTime: hostNanos)
                 }
             }
-            isSilence.pointee = false
             return noErr
         }
 
@@ -758,7 +751,6 @@ nonisolated final class ChartAudioRenderer: @unchecked Sendable {
             sourceNode: sourceNode,
             mixer: mixer,
             track: track,
-            resampler: resampler,
             bank: bank,
             sampleRate: sampleRate
         )

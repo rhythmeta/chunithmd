@@ -61,7 +61,10 @@ class PreviewChart internal constructor(
     val id: Int,
     val notes: List<ChartNote>,
     private val timeline: Timeline,
+    records: List<ChartNote>,
 ) {
+    val sounds: List<ChartSound> by lazy { ChartSounds.build(records, timeline) }
+
     fun comboAt(ms: Float): Int {
         val step = ChartClock.stepAt(ms)
         var low = 0
@@ -142,13 +145,20 @@ object C2s {
         val notes = mutableListOf<ChartNote>()
         val tails = mutableMapOf<Endpoint, ArrayDeque<Int>>()
         val intervals = mutableMapOf<Int, Int>()
-        // Several simultaneous paths can share an endpoint. Consume matching
-        // segments in file order, preserving parallel and crossing slides.
+        // When paths converge, the reference scans records in original head order, even
+        // if the incoming segments reached this endpoint in a different order.
+        val airOwners = mutableMapOf<Int, Int>()
+        fun owner(index: Int) = airOwners[index] ?: index
+        fun queue(key: Endpoint, index: Int) {
+            val pending = tails.getOrPut(key) { ArrayDeque() }
+            if (pending.isEmpty() || owner(pending.last()) < owner(index)) pending.addLast(index)
+            else pending.add(pending.indexOfFirst { owner(it) >= owner(index) }, index)
+        }
         fun append(note: ChartNote, group: String) {
             val index = tails[note.points.first().key(group)]?.removeFirstOrNull() ?: notes.size
             if (index == notes.size) notes.add(note)
             else notes[index] = notes[index].copy(points = notes[index].points + note.points.last())
-            tails.getOrPut(note.points.last().key(group)) { ArrayDeque() }.addLast(index)
+            queue(note.points.last().key(group), index)
         }
         for (row in rows) {
             val kind = ground[row.name] ?: continue
@@ -175,7 +185,7 @@ object C2s {
                         notes.add(ChartNote(kind, listOf(head, end), color = color))
                         if (interval > 0) intervals[index] = interval
                     } else notes[index] = notes[index].copy(points = notes[index].points + end)
-                    tails.getOrPut(end.key(group + end.height)) { ArrayDeque() }.addLast(index)
+                    queue(end.key(group + end.height), index)
                 }
                 else -> notes.add(ChartNote(kind, listOf(start), ex, direction))
             }
@@ -232,6 +242,7 @@ object C2s {
             } else {
                 if (parent !in attachments.indices) continue
                 attachments[parent] = notes.size
+                airOwners[notes.size] = parent
                 notes[parent] = source.copy(attachedAir = true)
                 notes.add(ChartNote(kind, listOfNotNull(start, end), airOnTap = source.kind == NoteKind.Tap,
                     direction = directions[row.name].orEmpty(),
@@ -240,7 +251,7 @@ object C2s {
             }
             if (end != null) {
                 val group = if (slide) "${row.name}:${end.height}" else family(row.name)
-                tails.getOrPut(end.key(group)) { ArrayDeque() }.addLast(index)
+                queue(end.key(group), index)
             }
         }
         if (notes.isEmpty()) throw ChartUnavailable()
@@ -253,7 +264,7 @@ object C2s {
             }
         }
         return PreviewChart(title, artist, level, difficulty, judgments(records, timeline), id,
-            notes.sortedByDescending { it.points.first().ms }, timeline)
+            notes.sortedByDescending { it.points.first().ms }, timeline, records)
     }
 
     // Resolve attachments against their original types before applying EX coverage.

@@ -214,7 +214,7 @@ private fun ChartPreviewContent(
     LaunchedEffect(effectiveRate) { engine.setPlaybackSpeed(effectiveRate) }
     LaunchedEffect(engine, settings.music) { engine.setMusicVolume(settings.music) }
     LaunchedEffect(engine, settings.effects, sfxMuted) {
-        engine.setSfxVolume(if (sfxMuted) 0f else settings.effects)
+        engine.setSfxVolume(settings.effects)
         engine.setSfxEnabled(!sfxMuted)
     }
 

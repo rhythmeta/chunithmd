@@ -46,7 +46,7 @@ ios/chunithmd/Chart/Render/
   ChartHudRenderer.swift       (renderer)
   ChartStageView.swift         (renderer，公开给 UI)
 ios/chunithmd/Chart/Audio/
-  ChartSfxKind.swift, ChartSfxSampleBank.swift, ChartMixEvent.swift, ChartMixer.swift,
+  ChartSfxSampleBank.swift, ChartMixEvent.swift, ChartMixer.swift,
   ChartVoicePool.swift, ChartAudioClock.swift, ChartAudioEngine.swift, ChartPlaybackController.swift,
   ChartTrackCache.swift, ChartPcmTrack.swift            (audio)
 ios/chunithmd/Views/ChartPreview/
@@ -120,7 +120,7 @@ struct ChartStageView: View {
 第一次准备时可以下载完整 `.ogg` 到 Application Support/`chart-audio/<id>.ogg`（最多 5 首 LRU），
 再解码；下载中通过 `ChartPreviewRepository.shared.streamAudio`（或 `audioFile`）写缓存，并发布
 `downloadProgress`。SFX 使用 bundle 中的 FLAC（`AVAudioFile` 解码为 48 kHz 立体声 PCM）。
-混音语义必须对齐 Android `ChartMixer` / `ChartMixEvent` / `ChartSfxKind`。
+两端使用共享的 `ChartSound` 和 `ChartSoundKind`。Swift 在渲染回调外将事件复制为 `ChartMixEvent`。
 
 ### timelines 提供
 
@@ -173,9 +173,9 @@ Swift 6 + `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`。后台/音频线程类�
 ## 实现说明与取舍
 
 - **共享层边界**：`C2s` 解析、节拍时间线、`ChartMotion`、密度/节奏分析、mapping 索引、谱面与音频下载及 `PreviewSettings` schema 全部留在 KMP `shared/chart`；iOS 只实现平台渲染、音频输出与 SwiftUI 界面。为了让 Swift 能安全接收共享层错误，`ChartPreviewRepository.options/load/audioFile/streamAudio` 标注了 `@Throws(Exception::class)`，并新增 `optionsOrNull(song:type:)` 区分「没有此类谱面」与网络/解析失败。Android 端行为不变。
-- **资产**：`play.cha`、`hit.cha`、`1001.jpg` 和 17 个 `sfx/*.flac` 从 Android assets 原样复制到 `ios/chunithmd/Resources/chart/`。Xcode 的同步文件夹把它们扁平放入 app bundle 根目录，iOS 资源加载按根目录查找。`ChartArt` 用 zlib 解 gzip，`ChartHitArt` 用 ImageIO 解码 4096 贴图；`stb_vorbis.c` 为公有领域（public domain）单文件解码器，仅作为 Vorbis 回退。
+- **资产**：`play.cha`、`hit.cha`、`1001.jpg` 和 16 个 `sfx/*.flac` 从 Android assets 原样复制到 `ios/chunithmd/Resources/chart/`。Xcode 的同步文件夹把它们扁平放入 app bundle 根目录，iOS 资源加载按根目录查找。`ChartArt` 用 zlib 解 gzip，`ChartHitArt` 用 ImageIO 解码 4096 贴图；`stb_vorbis.c` 为公有领域（public domain）单文件解码器，仅作为 Vorbis 回退。
 - **渲染**：`ChartMetalRenderer` + `ChartMeshes` + `ChartEffectsRenderer` 是 Android `ChartRenderer/ChartMeshes/ChartEffects` 的逐公式 Swift/Metal 移植（层排序、`hideAt`、挡板深度、AIR HOLD 条纹、slide 切片、mines 时钟、EX 帘幕分组与冷却等）。`ChartHudRenderer` 用 SwiftUI Canvas 重画 Android HUD（数字布局、WE 渐变标签、姓名与 Rating 渐变、封面/曲名/艺术家）。Metal 使用运行期编译的 MSL、straight-alpha CHA 贴图与 premultiplied HIT 贴图两套混合约定；EX 平面通过 `clip.w` 做透视修正。
-- **音频**：`AVAudioEngine` 的单个 `AVAudioSourceNode` 承载「音乐 + 打击音效」混音，`ChartMixer/ChartVoicePool` 逐项移植 Android 的群组上限、释放包络（含 curve 2）、combo 延迟轮换、循环区、满幅硬削波与 `PLAYER_GAIN = 1`。时钟由渲染回调产出的帧驱动，变速、暂停、拖动、1.5× 加速不会与画面脱节。SFX 首次打开时用 `AVAudioFile` 把 bundle 的 FLAC 解码为 48 kHz 立体声 PCM 缓存（`Application Support/chart-sfx`，清单校验、暂存目录、损坏重建，与 Android 一致）。
+- **音频**由 `AVAudioEngine` 的单个 48 kHz `AVAudioSourceNode` 输出。共享层计算分组上限、通道停止和 combo 延迟。原生 `ChartMixer/ChartVoicePool` 处理音乐变速、音效循环、分数采样插值、释放包络和满幅硬削波。谱面时钟由渲染回调时间戳驱动。SFX 首次打开时用 `AVAudioFile` 把 bundle 的 FLAC 解码为 48 kHz 立体声 PCM 缓存（`Application Support/chart-sfx`，清单校验、暂存目录、损坏重建，与 Android 一致）。
 - **音频文件差异**：Android 边下载边 Vorbis 解码；iOS 先通过共享 `ChartPreviewRepository.streamAudio` 完整下载 `.ogg` 到 `Application Support/chart-audio/<id>.ogg`（最多 5 首 LRU），再解码。下载期间显示百分比与速度，解码期间显示「正在加载音乐…」。宿主 macOS 27.4 的 AVFoundation 能直接读 Ogg Vorbis；iOS 27 模拟器运行时没有 Vorbis，会自动回退到随包的 `stb_vorbis` 全文件解码（两种解码器输出相差最多 128 个 priming 帧 ≈ 2.7 ms，时钟均按解码后的真实帧数计算）。设备上的原生 Vorbis 路径未在真机验证；模拟器路径已由 UI 测试实测可播放。
 - **全屏**：沿用 maimaid iOS 的「页面内旋转播放器」而不是 Android 的 sensor-landscape 对话框：竖持时把 16:9 舞台旋转 90° 铺满，横持时正向铺满；隐藏状态栏、导航栏和 home indicator，退出即恢复，音频与页面状态不中断。
 - **难度入口**：iOS 歌曲详情没有 Android 的类型切换 tab，因此预览页一次列出该曲所有类型（STD / WE）的可预览谱面，用带类型前缀的标签区分；初始选中最后一个（最难）选项。Android 从歌曲详情当前选中的类型进入。Android 的「保持谱面流速」「节奏解析速度」「禁用全屏手势」等设置都保留。

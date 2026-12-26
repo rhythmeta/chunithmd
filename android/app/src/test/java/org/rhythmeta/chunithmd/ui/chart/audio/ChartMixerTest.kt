@@ -1,6 +1,7 @@
 package org.rhythmeta.chunithmd.ui.chart.audio
 
 import kotlin.math.abs
+import org.rhythmeta.chunithmd.shared.chart.ChartSound
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,8 +24,8 @@ class ChartMixerTest {
     private fun constant(value: Short, length: Int = 4_800): SfxSample =
         SfxSample(ShortArray(length) { value }, channels = 1)
 
-    private fun event(frame: Long, kind: ChartSfxKind = ChartSfxKind.Hit, end: Long = -1L): ChartMixEvent =
-        ChartMixEvent(frame, intArrayOf(kind.ordinal), longArrayOf(end))
+    private fun event(frame: Long, kind: ChartSfxKind = ChartSfxKind.Hit, end: Long = -1L) =
+        ChartSound(frame, kind, end)
 
     private fun render(mixer: ChartMixer, frames: Int): ShortArray {
         val out = ShortArray(frames * 2)
@@ -38,8 +39,8 @@ class ChartMixerTest {
         mixer.setMusicSource(source)
         mixer.musicVolume = 0.5f
         val out = render(mixer, 256)
-        assertEquals(8_191.0, out[0].toDouble(), 2.0)
-        assertEquals(8_191.0, out[0].toDouble(), 2.0)
+        assertEquals(8192, out[0].toInt())
+        assertEquals(8192, out[1].toInt())
     }
 
     @Test fun startsVoiceAtExactSampleFrame() {
@@ -124,7 +125,7 @@ class ChartMixerTest {
             bank(ChartSfxKind.HoldLoop to constant(1_000, 100)),
         )
         mixer.setEvents(
-            listOf(ChartMixEvent(0, intArrayOf(ChartSfxKind.HoldLoop.ordinal), longArrayOf(512))),
+            listOf(event(0, ChartSfxKind.HoldLoop, 512)),
         )
         val first = render(mixer, 256)
         assertTrue("early=${first.maxOf { abs(it.toInt()) }}", first.maxOf { abs(it.toInt()) } > 900)
@@ -151,12 +152,7 @@ class ChartMixerTest {
         val short = mono(1_000, length = 48)
         val mixer = ChartMixer(rate, bank(ChartSfxKind.AirHit to short))
         val first = event(0, ChartSfxKind.AirHit, end = 48)
-        val delayed = ChartMixEvent(
-            100L,
-            intArrayOf(ChartSfxKind.AirHit.ordinal),
-            longArrayOf(-1L),
-            intArrayOf(10), // 10 ms = 480 frames delay
-        )
+        val delayed = event(580, ChartSfxKind.AirHit)
         mixer.setEvents(listOf(first, delayed))
         assertEquals(1_000, render(mixer, 256)[0].toInt())
         assertEquals(0, render(mixer, 256).maxOf { abs(it.toInt()) })
@@ -168,13 +164,15 @@ class ChartMixerTest {
 
     @Test fun loopStartingAtZeroIsNotRestoredTwiceOnInitialSetEvents() {
         val mixer = ChartMixer(rate, bank(ChartSfxKind.HoldLoop to constant(1_000, 4_800)))
-        mixer.setEvents(listOf(ChartMixEvent(0, intArrayOf(ChartSfxKind.HoldLoop.ordinal), longArrayOf(4_800))))
+        mixer.setEvents(listOf(event(0, ChartSfxKind.HoldLoop, 4_800)))
         assertEquals(1_000, render(mixer, 64)[0].toInt())
-        assertEquals(1, mixer.stats.maxVoices.coerceAtLeast(1) - 1 + 1)
-        // Restoring after an actual seek still works and does not stack with the event at frame 0.
+        assertEquals(1, mixer.stats.maxVoices)
+        // During a live seek the previous voice cuts over 10 ms. Only the restored loop remains.
         mixer.seekToFrame(100)
-        val after = render(mixer, 64)
-        assertEquals(1_000, after[0].toInt())
+        val after = render(mixer, 512)
+        assertEquals(2_000, after[0].toInt())
+        assertEquals(1_500, after[240 * 2].toInt())
+        assertEquals(1_000, after[480 * 2].toInt())
     }
 
     @Test fun mutingHitSoundsLeavesMusicAtTheSelectedLevel() {
@@ -183,14 +181,12 @@ class ChartMixerTest {
         mixer.musicVolume = .5f
         mixer.setEvents(listOf(event(0), event(300)))
         val withHit = render(mixer, 256)[0]
-        mixer.sfxVolume = 0f
         mixer.sfxEnabled = false
         val music = render(mixer, 256)
         assertTrue(music.all { it.toInt() in 3999..4001 })
         assertTrue(withHit > music[0])
         mixer.sfxEnabled = true
-        mixer.sfxVolume = 1f
-        assertEquals(withHit, render(mixer, 256)[0])
+        assertEquals(withHit.toInt() + 1000, render(mixer, 256)[0].toInt())
     }
 
     @Test fun mutedOutputStillConsumesEvents() {
@@ -211,7 +207,7 @@ class ChartMixerTest {
             bank(ChartSfxKind.HoldLoop to constant(1_000, 100)),
         )
         mixer.setEvents(
-            listOf(ChartMixEvent(0, intArrayOf(ChartSfxKind.HoldLoop.ordinal), longArrayOf(5_000))),
+            listOf(event(0, ChartSfxKind.HoldLoop, 5_000)),
         )
         mixer.seekToFrame(2_000)
         val out = render(mixer, 256)
@@ -227,10 +223,10 @@ class ChartMixerTest {
         assertEquals(1, mixer.stats.eventsWithoutSamples)
     }
 
-    @Test fun newGroupCueStopsPreviousVoiceWithItsRelease() {
+    @Test fun scheduledStopReleasesExOverOneHundredMilliseconds() {
         // Two EX cues: the second stops the first, whose Ex release is 100 ms linear.
         val mixer = ChartMixer(rate, bank(ChartSfxKind.Ex to constant(1_000, 48_000)))
-        mixer.setEvents(listOf(event(0, ChartSfxKind.Ex), event(256, ChartSfxKind.Ex)))
+        mixer.setEvents(listOf(event(0, ChartSfxKind.Ex, 256), event(256, ChartSfxKind.Ex)))
         val first = render(mixer, 256)
         assertTrue(first.maxOf { abs(it.toInt()) } > 900)
         // After the second cue starts, the old voice releases over 4 800 frames while the new
@@ -244,8 +240,6 @@ class ChartMixerTest {
         val mixer = ChartMixer(
             sampleRate = rate,
             bank = bank(ChartSfxKind.Hit to constant(500, 200)),
-            maxVoices = 8,
-            reserve = 8,
         )
         val events = (0 until 400).map { event(it * 24L) }
         mixer.setEvents(events)
@@ -253,5 +247,76 @@ class ChartMixerTest {
         assertEquals(400, mixer.stats.eventsDue)
         assertEquals(400, mixer.stats.eventsMixed)
         assertEquals(0, mixer.stats.eventsWithoutSamples)
+    }
+
+    @Test fun changingSpeedMovesTheOnsetButPreservesTheSampleAndRelease() {
+        for (rate in listOf(0.5, 1.0, 1.5, 3.0)) {
+            val mixer = ChartMixer(44_100, bank(ChartSfxKind.AirHit to constant(2400, 2000)))
+            mixer.setSpeed(rate)
+            mixer.setEvents(listOf(event(240, ChartSfxKind.AirHit, end = 300)))
+            val out = render(mixer, 1024)
+            val onset = (240 / rate).toInt()
+            val release = (300 / rate).toInt()
+            assertEquals(0, out[(onset - 1) * 2].toInt())
+            assertEquals(2400, out[onset * 2].toInt())
+            assertEquals(1200, out[(release + 120) * 2].toInt())
+            assertEquals(0, out[(release + 240) * 2].toInt())
+        }
+    }
+
+    @Test fun pauseCutsActiveLoopsWithoutAdvancingMusicOrStartingMoreNotes() {
+        val mixer = ChartMixer(rate, bank(ChartSfxKind.HoldLoop to constant(1000)))
+        mixer.setMusicSource(MemoryPcmFrameSource(ShortArray(4096) { 500 }))
+        mixer.setEvents(listOf(event(0, ChartSfxKind.HoldLoop), event(110, ChartSfxKind.HoldLoop)))
+        render(mixer, 100)
+        mixer.pause()
+        val tail = ShortArray(1024)
+        mixer.renderTail(tail, 512)
+        assertEquals(1000, tail[0].toInt())
+        assertEquals(500, tail[480].toInt())
+        assertEquals(0, tail[960].toInt())
+        assertEquals(100L, mixer.currentFrame)
+        assertTrue(!mixer.hasTail)
+    }
+
+    @Test fun fractionalOnsetInterpolatesAcrossBufferBoundary() {
+        for (speed in listOf(1.5, 3.0)) {
+            val ramp = SfxSample(shortArrayOf(0, 3000, 6000, 9000), channels = 1)
+            val mixer = ChartMixer(rate, bank(ChartSfxKind.Hit to ramp))
+            mixer.setSpeed(speed)
+            mixer.setEvents(listOf(event(if (speed == 1.5) 383 else 766)))
+            assertTrue(render(mixer, 256).all { it.toInt() == 0 })
+            val next = render(mixer, 2)
+            assertEquals(2000, next[0].toInt())
+            assertEquals(5000, next[2].toInt())
+        }
+    }
+
+    @Test fun resamplesOnlyTheMusicAndPreservesFractionalPosition() {
+        val mixer = ChartMixer(44_100, bank(ChartSfxKind.Hit to mono(500, 1)))
+        mixer.setMusicSource(MemoryPcmFrameSource(ShortArray(4096) { (it / 2 * 10).toShort() }))
+        mixer.setSpeed(1.5)
+        mixer.setEvents(listOf(event(480)))
+        render(mixer, 255)
+        val out = render(mixer, 128)
+        assertEquals(4910, out[65 * 2].toInt())
+        assertEquals(4423, out[66 * 2].toInt())
+        assertEquals(574L, mixer.currentFrame)
+    }
+
+    @Test fun pausedSeekThenPlayRestoresEachDelayedLoopOnlyOnce() {
+        val ramp = SfxSample(ShortArray(2400) { it.toShort() }, loopStartFrame = 100, loopEndFrame = 2400)
+        val mixer = ChartMixer(rate, bank(ChartSfxKind.HoldLoop to ramp))
+        mixer.setEvents(listOf(event(0, ChartSfxKind.HoldLoop, 5000), event(480, ChartSfxKind.HoldLoop, 5000)))
+        mixer.seekToFrame(1500)
+        mixer.restoreAtCurrentFrame()
+        assertEquals(2520, render(mixer, 256)[0].toInt())
+    }
+
+    @Test fun seekResumesRecentOneShotsButDropsOldOrStoppedSounds() {
+        val mixer = ChartMixer(rate, bank(ChartSfxKind.Hit to constant(1000, 10000)))
+        mixer.setEvents(listOf(event(0), event(2000, end = 2400), event(2100)))
+        mixer.seekToFrame(2500)
+        assertEquals(1000, render(mixer, 256)[0].toInt())
     }
 }

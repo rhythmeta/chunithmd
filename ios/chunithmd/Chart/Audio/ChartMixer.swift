@@ -1,310 +1,152 @@
 import Foundation
 
-/// Live counters of one mixer instance, read by the renderer's debug summary. Mirrors Android
-/// `ChartMixer.Stats`.
 nonisolated final class ChartMixerStats {
-    var eventsDue: Int64 = 0
-    var eventsMixed: Int64 = 0
-    var eventsMuted: Int64 = 0
-    var eventsWithoutSamples: Int64 = 0
-    var maxFrameError: Int = 0
-    var maxVoices: Int = 0
-    var voiceEvictions: Int64 = 0
-    var voiceHardStops: Int64 = 0
-    var starvedBuffers: Int64 = 0
+    var eventsDue = 0
+    var eventsMixed = 0
+    var eventsMuted = 0
+    var eventsWithoutSamples = 0
+    var maxVoices = 0
+    var starvedBuffers = 0
 }
 
-/// Pure, sample-accurate mixer for one decoded music stream plus the chart's SFX voices — direct
-/// port of Android `ChartMixer`.
-///
-/// The gain staging follows the reference Web Audio graph: every cue voice is summed at its full
-/// `PLAYER_GAIN = 1` (times the SFX master volume) with no normalization by the number of sounding
-/// voices, and the final mix is hard-clipped to full scale at the output instead of being compressed
-/// by a soft limiter. Release envelopes, channel groups, loop regions and combo-delay variants come
-/// from the reference cue table, so dense sections keep the reference balance and decay.
-///
-/// Like the reference implementation the class is single-threaded: the renderer drives it from the
-/// audio render callback only and publishes commands through its own mailbox, so the mixing hot path
-/// takes no locks.
+/// The chart clock advances at playback speed. Output, SFX samples and releases run at 48 kHz.
 nonisolated final class ChartMixer: @unchecked Sendable {
-    static let defaultMaxVoices = 64
-    static let defaultFadeReserve = 16
-    static let defaultEvictFadeMs = 8.0
-    static let defaultMaxFramesPerBuffer = 2_048
-    static let minReleaseMs = 5
-
-    let sampleRate: Int
-    let maxFramesPerBuffer: Int
-
-    private let bank: ChartSfxSampleProviding
-    private let voicePool: ChartVoicePool
-    private var musicBuffer: [Int16]
-    private var mixBuffer: [Float]
-
-    private var musicSource: ChartPcmFrameSource?
+    private let voices = ChartVoicePool()
+    private let bank: ChartSfxSampleBank
+    private let sourceRatio: Double
+    private var music: [Int16]
+    private var mix: [Float]
+    private var source: ChartPcmFrameSource?
     private var events: [ChartMixEvent] = []
-    private var eventCursor = 0
-
-    /// Music frame of the next `render` call; advances by the rendered frame count.
-    private(set) var currentFrame: Int64 = 0
-
+    private var cursor = 0
+    private var restoreLoopsOnly: Bool?
+    private var position: Double = 0
+    private(set) var speed: Double = 1
     var musicVolume: Float = 1
     var sfxVolume: Float = 1
-    var sfxEnabled: Bool = true
-
+    var sfxEnabled = true
+    private var musicGain = Float.nan
+    private var soundGain = Float.nan
     let stats = ChartMixerStats()
 
-    init(
-        sampleRate: Int,
-        bank: ChartSfxSampleProviding,
-        maxVoices: Int = ChartMixer.defaultMaxVoices,
-        reserve: Int = ChartMixer.defaultFadeReserve,
-        evictFadeMs: Double = ChartMixer.defaultEvictFadeMs,
-        maxFramesPerBuffer: Int = ChartMixer.defaultMaxFramesPerBuffer
-    ) {
-        let rate = max(1, sampleRate)
-        self.sampleRate = rate
+    init(sampleRate: Int, bank: ChartSfxSampleBank, maxFramesPerBuffer: Int) {
         self.bank = bank
-        voicePool = ChartVoicePool(
-            maxVoices: max(1, maxVoices),
-            reserve: max(2, reserve),
-            evictFadeFrames: max(1, Int(evictFadeMs * Double(rate) / 1000.0))
-        )
-        let frames = max(64, maxFramesPerBuffer)
-        self.maxFramesPerBuffer = frames
-        musicBuffer = [Int16](repeating: 0, count: frames * 2)
-        mixBuffer = [Float](repeating: 0, count: frames * 2)
+        sourceRatio = Double(sampleRate) / 48_000
+        music = [Int16](repeating: 0, count: (Int(ceil(Double(maxFramesPerBuffer) * sourceRatio * 3)) + 2) * 2)
+        mix = [Float](repeating: 0, count: maxFramesPerBuffer * 2)
     }
 
-    func setMusicSource(_ source: ChartPcmFrameSource?) {
-        musicSource = source
-    }
+    func setMusicSource(_ value: ChartPcmFrameSource?) { source = value }
 
-    /// Publishes a new event list (chart load / switch). The cursor is re-anchored at the current
-    /// frame so past events are not replayed; sustained loops are restored at the current frame.
     func setEvents(_ newEvents: [ChartMixEvent]) {
-        // Stable sort by frame (Kotlin's sortedBy is stable; keep equal-frame events in input order).
-        events = newEvents.enumerated()
-            .sorted { lhs, rhs in
-                if lhs.element.frame != rhs.element.frame { return lhs.element.frame < rhs.element.frame }
-                return lhs.offset < rhs.offset
-            }
-            .map(\.element)
-        reanchorCursor()
-        restoreLoops()
+        events = newEvents
+        restoreAtCurrentFrame()
     }
 
     func seekToFrame(_ frame: Int64) {
-        currentFrame = max(0, frame)
-        voicePool.stopAll()
-        reanchorCursor()
-        restoreLoops()
+        position = Double(max(0, frame))
+        voices.cut()
+        restoreLoopsOnly = false
     }
 
-    func stopAllVoices() {
-        voicePool.stopAll()
+    func setSpeed(_ value: Double) {
+        let next = min(3, max(0.1, value))
+        guard next != speed else { return }
+        speed = next
+        voices.cut()
+        restoreLoopsOnly = true
     }
 
-    /// Re-anchors after a pause: restores a sustained loop covering the current frame.
+    var hasTail: Bool { voices.count > 0 }
+
+    func pause() {
+        voices.cut()
+        restoreLoopsOnly = nil
+    }
+
+    func renderTail(into out: inout [Float], frames: Int) {
+        for i in 0..<(frames * 2) { out[i] = 0 }
+        voices.render(into: &out, frames: frames)
+        for i in 0..<(frames * 2) {
+            out[i] = sfxEnabled ? min(1, max(-1, out[i] * soundGain / 32_768)) : 0
+        }
+    }
+
     func restoreAtCurrentFrame() {
-        restoreLoops()
+        voices.clear()
+        restoreLoopsOnly = false
     }
 
-    /// Renders `frames` stereo frames into `out` and advances the timeline. Returns the music frame
-    /// of the start of the rendered buffer.
-    @discardableResult
-    func render(_ out: inout [Int16], frames: Int) -> Int64 {
-        precondition(frames >= 1 && frames <= maxFramesPerBuffer, "frames=\(frames) outside 1...\(maxFramesPerBuffer)")
-        precondition(out.count >= frames * 2, "output buffer too small")
-        let bufferStart = currentFrame
+    private func anchor(loopsOnly: Bool) {
+        cursor = 0
+        while cursor < events.count && Double(events[cursor].frame) < position {
+            let event = events[cursor]
+            cursor += 1
+            if event.stopFrame >= 0 && Double(event.stopFrame) <= position { continue }
+            let offset = (Double(event.frame) - position) / speed
+            if !event.looping && (loopsOnly || offset < -2400) { continue }
+            start(event, offset: offset)
+        }
+    }
 
-        for index in 0..<(frames * 2) { mixBuffer[index] = 0 }
+    private func start(_ event: ChartMixEvent, offset: Double) {
+        guard let sample = bank.samples[event.sampleID] else {
+            stats.eventsWithoutSamples += 1
+            return
+        }
+        let stop = event.stopFrame < 0 ? Double.infinity : (Double(event.stopFrame) - position) / speed
+        if voices.start(event, sample: sample, offset: offset, stop: stop) { stats.eventsMixed += 1 }
+    }
 
-        voicePool.updateEnds(bufferStartFrame: bufferStart, frames: frames)
-        triggerEvents(bufferStart: bufferStart, frames: frames)
-
-        // Reference cue voices are summed at full gain: no 1/sqrt(voices) normalization.
-        voicePool.render(
-            into: &mixBuffer,
-            frames: frames,
-            bufferStartFrame: bufferStart,
-            volume: sfxVolume,
-            voiceBaseGain: 1
-        )
-        addMusic(bufferStart: bufferStart, frames: frames)
-        writeOutput(&out, frames: frames)
-
-        currentFrame += Int64(frames)
-        if voicePool.audibleVoices > stats.maxVoices { stats.maxVoices = voicePool.audibleVoices }
-        stats.voiceEvictions = Int64(voicePool.evictions)
-        stats.voiceHardStops = Int64(voicePool.hardStops)
-        return bufferStart
+    func render(into out: inout [Float], frames: Int) -> Int64 {
+        if let restoreLoopsOnly { anchor(loopsOnly: restoreLoopsOnly) }
+        restoreLoopsOnly = nil
+        let first = Int64(position)
+        for i in 0..<(frames * 2) { mix[i] = 0 }
+        while cursor < events.count {
+            let event = events[cursor]
+            let offset = (Double(event.frame) - position) / speed
+            if offset > Double(frames - 1) { break }
+            cursor += 1
+            stats.eventsDue += 1
+            if !sfxEnabled { stats.eventsMuted += 1 }
+            start(event, offset: offset)
+        }
+        stats.maxVoices = max(stats.maxVoices, voices.count)
+        voices.render(into: &mix, frames: frames)
+        let step = speed * sourceRatio
+        let origin = position * sourceRatio
+        let base = Int64(origin)
+        let fraction = origin - Double(base)
+        let needed = Int(fraction + Double(frames - 1) * step) + 2
+        let read = source?.readFrames(startFrame: base, into: &music, outOffset: 0, frames: needed) ?? 0
+        if read == 0 && source?.isComplete == false { stats.starvedBuffers += 1 }
+        if musicGain.isNaN { musicGain = musicVolume }
+        if soundGain.isNaN { soundGain = sfxVolume }
+        for frame in 0..<frames {
+            musicGain += (musicVolume - musicGain) * 0.0020811647
+            soundGain += (sfxVolume - soundGain) * 0.0020811647
+            let at = fraction + Double(frame) * step
+            let index = Int(at)
+            let weight = Float(at - Double(index))
+            for channel in 0..<2 {
+                let dest = frame * 2 + channel
+                var value = sfxEnabled ? mix[dest] * soundGain : 0
+                if index < read {
+                    let a = Float(music[index * 2 + channel])
+                    let b = index + 1 < read ? Float(music[index * 2 + channel + 2]) : a
+                    value += (a + (b - a) * weight) * musicGain
+                }
+                out[dest] = min(1, max(-1, value / 32_768))
+            }
+        }
+        position += Double(frames) * speed
+        return first
     }
 
     func release() {
-        voicePool.stopAll()
-        musicSource?.close()
-        musicSource = nil
-    }
-
-    // MARK: - Events
-
-    private func triggerEvents(bufferStart: Int64, frames: Int) {
-        let bufferEnd = bufferStart + Int64(frames)
-        while eventCursor < events.count && events[eventCursor].frame < bufferEnd {
-            let event = events[eventCursor]
-            eventCursor += 1
-            stats.eventsDue += 1
-            if !sfxEnabled {
-                stats.eventsMuted += 1
-                continue
-            }
-            let offset = Int(min(max(event.frame - bufferStart, 0), Int64(frames - 1)))
-            let error = (bufferStart + Int64(offset)) - event.frame
-            if abs(error) > abs(Int64(stats.maxFrameError)) { stats.maxFrameError = Int(error) }
-
-            // Reference cue groups: stop older members before any voice of this cue starts. Like the
-            // Android LinkedHashMap this uses the first kind of each group for the group's limit.
-            if !event.kinds.isEmpty {
-                for (index, kindIndex) in event.kinds.enumerated() {
-                    guard let kind = ChartSfxKind(rawValue: Int(kindIndex)), kind.group >= 0 else { continue }
-                    var seen = false
-                    if index > 0 {
-                        for prior in 0..<index {
-                            if let earlier = ChartSfxKind(rawValue: Int(event.kinds[prior])),
-                               earlier.group == kind.group {
-                                seen = true
-                                break
-                            }
-                        }
-                    }
-                    if !seen {
-                        voicePool.prepareGroup(groupId: kind.group, limit: kind.groupLimit, delaySamples: offset)
-                    }
-                }
-            }
-
-            var started = false
-            for index in event.kinds.indices {
-                guard let kind = ChartSfxKind(rawValue: Int(event.kinds[index])) else { continue }
-                guard let sample = bank.sample(kind) else {
-                    stats.eventsWithoutSamples += 1
-                    continue
-                }
-                let end = index < event.ends.count ? event.ends[index] : -1
-                let delayMs = index < event.delaysMs.count ? Int(event.delaysMs[index]) : 0
-                let delayFrames = delayMs * sampleRate / 1000
-                // Reference: a cue whose stop lands before its (possibly delayed) onset is skipped.
-                if end >= 0 && event.frame + Int64(delayFrames) >= end { continue }
-                let releaseFrames = max(kind.releaseMs, Self.minReleaseMs) * sampleRate / 1000
-                // Note: `start(...) || started` — not `started || start(...)`, which would skip the
-                // voice start by short-circuiting.
-                started = voicePool.start(
-                    sample: sample,
-                    frame: event.frame,
-                    offsetInBuffer: offset,
-                    isLooping: kind.looping,
-                    stopFrame: end,
-                    releaseFrames: releaseFrames,
-                    releaseCurve: kind.releaseCurve,
-                    releaseAmount: kind.releaseAmount,
-                    delayFrames: delayFrames,
-                    groupId: kind.group
-                ) || started
-            }
-            if started { stats.eventsMixed += 1 }
-        }
-    }
-
-    private func reanchorCursor() {
-        eventCursor = lowerBound(frame: currentFrame)
-    }
-
-    /// Restores sustained loops when play resumes or a seek lands inside them.
-    private func restoreLoops() {
-        for event in events {
-            // An event exactly at the current frame is triggered normally by the cursor; only loops
-            // whose onset is already behind the playhead need restoring.
-            if event.frame >= currentFrame { break }
-            for index in event.kinds.indices {
-                guard let kind = ChartSfxKind(rawValue: Int(event.kinds[index])) else { continue }
-                let end = index < event.ends.count ? event.ends[index] : -1
-                if !kind.looping || end <= currentFrame { continue }
-                guard let sample = bank.sample(kind) else { continue }
-                let channels = min(max(sample.channels, 1), 2)
-                let frames = sample.samples.count / channels
-                guard frames > 0 else { continue }
-                let delta = currentFrame - event.frame
-                let elapsed = Int(min(max(delta, 0), Int64(Int32.max)))
-                let hasLoop = sample.loopEndFrame > sample.loopStartFrame
-                let offset: Int
-                if hasLoop {
-                    let start = sample.loopStartFrame
-                    let endFrame = min(sample.loopEndFrame, frames)
-                    if elapsed < endFrame {
-                        offset = elapsed
-                    } else {
-                        offset = start + ((elapsed - start) % max(1, endFrame - start))
-                    }
-                } else {
-                    offset = elapsed % max(1, frames)
-                }
-                let releaseFrames = max(kind.releaseMs, Self.minReleaseMs) * sampleRate / 1000
-                _ = voicePool.start(
-                    sample: sample,
-                    frame: currentFrame,
-                    offsetInBuffer: 0,
-                    isLooping: true,
-                    stopFrame: end,
-                    releaseFrames: releaseFrames,
-                    releaseCurve: kind.releaseCurve,
-                    releaseAmount: kind.releaseAmount,
-                    delayFrames: 0,
-                    groupId: -1,
-                    startSampleFrame: offset
-                )
-            }
-        }
-    }
-
-    private func lowerBound(frame: Int64) -> Int {
-        var low = 0
-        var high = events.count
-        while low < high {
-            let mid = (low + high) >> 1
-            if events[mid].frame < frame { low = mid + 1 } else { high = mid }
-        }
-        return low
-    }
-
-    // MARK: - Music and output
-
-    private func addMusic(bufferStart: Int64, frames: Int) {
-        guard let source = musicSource else { return }
-        let read = source.readFrames(
-            startFrame: bufferStart,
-            into: &musicBuffer,
-            outOffset: 0,
-            frames: frames
-        )
-        if read <= 0 {
-            // The decoder had not caught up yet (decode still in flight): count it so a silent gap
-            // is detectable instead of being invisible.
-            if !source.isComplete { stats.starvedBuffers += 1 }
-            return
-        }
-        let volume = musicVolume
-        if volume == 0 { return }
-        for index in 0..<(read * 2) {
-            mixBuffer[index] += Float(musicBuffer[index]) / 32_768 * volume
-        }
-    }
-
-    private func writeOutput(_ out: inout [Int16], frames: Int) {
-        for index in 0..<(frames * 2) {
-            // The reference graph clips at the destination; do not compress with a soft limiter.
-            let value = min(max(mixBuffer[index], -1), 1)
-            out[index] = Int16(clamping: Int(value * 32_768))
-        }
+        voices.clear()
+        source?.close()
+        source = nil
     }
 }

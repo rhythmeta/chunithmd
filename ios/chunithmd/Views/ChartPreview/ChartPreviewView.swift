@@ -325,8 +325,6 @@ struct ChartPreviewView: View {
     private func applySfxSettings() {
         model.audioEngine.setSfxVolume(model.settings.effects)
         model.audioEngine.setSfxEnabled(!sfxMuted)
-        // `setSfxEnabled(false)` only mutes new events; stop voices already in their release tail.
-        if sfxMuted { model.audioEngine.stopSfx() }
     }
 
     private func applyPlaybackSpeed() {

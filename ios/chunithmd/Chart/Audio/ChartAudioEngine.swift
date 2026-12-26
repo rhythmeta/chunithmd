@@ -146,14 +146,13 @@ final class ChartAudioEngine {
         renderer.setSfxVolume(clamped)
     }
 
-    /// Mutes/unmutes *scheduled* SFX events. Voices already sounding still run their release
-    /// envelope; pair with `stopSfx()` for an immediate mute.
+    /// Mute the SFX bus while its samples continue advancing with the chart.
     func setSfxEnabled(_ enabled: Bool) {
         sfxEnabled = enabled
         renderer.setSfxEnabled(enabled)
     }
 
-    /// Stops every sounding SFX voice immediately (used on pause / mute).
+    /// Stops every sounding SFX voice immediately (used on pause).
     func stopSfx() {
         renderer.stopSfx()
     }

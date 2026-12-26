@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import os
+import Shared
 
 /// Errors raised while preparing the bundled cue cache. They only ever mean "no SFX": the music
 /// path catches them and keeps playing (the Android loader degrades to an empty bank too).
@@ -42,8 +43,8 @@ nonisolated enum ChartSfxCache {
     private static let frameBytes = channels * (bitsPerSample / 8)
     private static let header = "version=\(cacheVersion)\nrate=\(sampleRate)\nchannels=\(channels)\nbits=\(bitsPerSample)"
 
-    /// 2 ... 17: every distinct CHUNPACK cue id referenced by `ChartSfxKind`.
-    static let cueIndices: [Int] = Array(Set(ChartSfxKind.allCases.map(\.index))).sorted()
+    /// 2 ... 17: every distinct CHUNPACK cue id referenced by `ChartSoundKind`.
+    static let cueIndices: [Int] = Array(Set(ChartSoundKind.entries.map { Int($0.index) })).sorted()
 
     /// Serialises cache validation / publication; only ever taken on background threads.
     private static let lock = NSLock()

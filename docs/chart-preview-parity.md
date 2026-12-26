@@ -19,7 +19,8 @@
 - 进入预览先用普通进度环检查 mapping 并下载、解析选中难度的谱面；没有谱面或谱面加载失败时显示对应的提示页和重试按钮。
 - 只有谱面解析完成后才显示难度切换器、主舞台、播放控制、节奏时间线和全部设置（不再先用 skeleton 占位）；音乐仍可在谱面就绪后继续流式加载，舞台左下角显示下载进度。
 - 音乐按 `audio/...ogg` 边下载边解码为 PCM，并与打击音效在同一个 `AudioTrack` 中按采样帧混音；`AudioTrack.getTimestamp()` 外推的时钟同时驱动谱面与判定，所以暂停、拖动进度条和长按加速不会让音画或打击音效脱节。mapping 的谱面与音乐都从同一站点获取，不依赖 LXNS。
-- 音效合成对齐参考 `chunithm-sfx` cue 表：每个声部按 `PLAYER_GAIN = 1` 线性叠加（不做 `1/√声部数` 归一化），最终输出硬削波到满刻度而不是软限幅；Tap 的两个子声部在 50 ms 后按各自 500 ms 释放包络（pcm5 使用 curve 2）淡出；Hold/Slide/AIR 循环只在样本的 loopStart..loopEnd 区间内循环，并按参考的 500/350 ms 释放包络停止；同组合唱式循环声部在 30 ms 内按 0/10/20/30 ms 的延迟变体轮换；Ex、AIR up/down、AIR head/element、flick、CRUSH 和尾音按参考的 channel/category 分组上限互相停止后再释放。
+- Android 与 iOS 共用 `PreviewChart.sounds`。共享层按 120 Hz 判定步处理同帧顺序、父子 cue、声部上限、循环通道归属和延迟变体，输出每个样本在 48 kHz 谱面时间轴上的起止帧。两端以 48 kHz 混音，倍速只改变音乐读取步长和事件间距。打击音效保持原采样速度和释放时长，分数采样起点使用线性插值。各声部满增益相加，最终输出硬削波。
+- TAP 脚本在 6 步后释放 Hit 和 Echo，Echo 按 64 点二次曲线淡出。地面长条和 AIR 各有 6 个播放器，循环声部使用原始循环区和 0/10/20/30 ms 延迟变体。暂停、定位和变速时，尚未释放的旧声部以 10 ms 淡出。定位恢复仍有效的循环和最近 50 ms 内未停止的短音，播放中变速只恢复循环。
 - 打击音效不预转换为 PCM 打包：APK 只携带 CHUNPACK 原始 `assets/chart/sfx/<index>.flac`。第一次打开谱面预览时，音效转换与歌曲下载/解码同时开始，用纯 JVM 的 JFLAC 解码为 48 kHz 立体声 16 位小端 PCM，写入应用持久目录 `filesDir/chart-sfx/<index>.pcm` 和 `manifest.txt`。全部音效解码完成后才发布清单；取消、退出预览或失败会清理临时目录，下次重新转换。清单与文件长度校验通过后，后续预览（包括首次之后重启应用）直接读取持久化 PCM 缓存，不再打开或解码 FLAC。若更换包内 FLAC 资源，需要递增 `ChartSfxCache.CACHE_VERSION` 使旧缓存失效。
 - 音乐缓存对齐 maimaid 的 chart-audio 策略：保存在应用持久文件目录 `filesDir/chart-audio/<音频编号>.ogg`（例如 `filesDir/chart-audio/2999.ogg`），最多保留 5 首。按歌曲编号成组管理 `.ogg`、`.ogg.part` 以及旧格式残留；复用缓存或下载完成都会更新最近使用时间并清理旧 `.pcm/.meta`，正在准备的那一首不会被淘汰，旧版 `cacheDir/chart-audio` 会在升级后清除。完整写入后才原子替换为缓存文件，同一首音乐在重启应用或切换难度后直接以本地文件解码。下载中的字节会立即送入 Vorbis 解码器，前 400 ms 解码完成后即可开始播放。
 - 地雷 note 的模型 145–130 保留参考模型的全部 5 个 material pass：静态本体之外，蓝色电流边框和火花 pass 使用 `uvc/ntt_dmg` 的 UV 动画，并按参考 mine 时钟（49 帧循环）在谱面步进中逐帧采样；电光/火花 pass 整体下移 4 个模型单位，压进 note 本体上半部。
@@ -31,6 +32,24 @@
 ## AIR HOLD 连续帧检查
 
 《End Time》MASTER 第 8 小节 288 tick 的两条 AIR HOLD 在 6.5 流速、12667 ms（111 combo）时应穿过判定线并延伸至画面底部。每条 AIR HOLD 只绘制一个完整条带，中间判定点单独显示。条纹和中心线在同一水平面做透视投影。单测 `airHoldCrossesTheLineWithoutMovingItsStripes` 用带中间判定点的合成谱比较底部像素，检查判定前后条纹是否跳动。
+
+## 打击音效对照
+
+`ChartMixEventsTest` 逐行对比 `timing.sounds` 与 `cue-limits.sounds`。每行依次为起始帧、PCM 编号和停止帧，-1 表示自然结束。参考脚本使用自动播放、难度 3、流速第 28 档和非镜像设置，排除引导音与开始前已取消的声部。单测可离线运行。
+
+如需重新生成基准，将 `LXNS_ENGINE` 指向上述提交的引擎目录，将 `PACK` 指向含有 `judge-timing.bin` 和 `chunithm-sfx.bin` 的本地资源目录。在仓库根目录运行以下命令。
+
+```sh
+fixtures=android/app/src/test/resources/chart
+for name in timing cue-limits
+do
+  node --import tsx scripts/chart-timing-reference.mjs "$PACK" "$fixtures/$name.c2s" 3 --sounds > "$fixtures/$name.sounds"
+done
+cd android
+./gradlew :app:testDebugUnitTest --tests '*.ui.chart.audio.*'
+```
+
+`ChartMixerTest` 使用合成采样检查循环边界、分数采样起点、释放、变速、暂停和定位。参考事件表不包含音频波形和设备输出延迟。
 
 ## 坐标测试
 

@@ -5,7 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTimestamp
 import android.media.AudioTrack
-import android.media.PlaybackParams
+import kotlin.math.roundToLong
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import org.rhythmeta.chunithmd.shared.chart.PreviewChart
+import org.rhythmeta.chunithmd.shared.chart.ChartSound
 
 /**
  * PCM music + SFX engine.
@@ -38,8 +39,7 @@ class PcmChartAudioEngine(context: Context) {
     private val appContext = context.applicationContext
     private val framesPerBuffer = FRAMES_PER_BUFFER
 
-    @Volatile
-    private var sampleRate = 48_000
+    private val sampleRate = ChartSfxSampleBank.ASSET_RATE
 
     private val mutableState = MutableStateFlow<ChartAudioState>(ChartAudioState.Idle)
     val state: StateFlow<ChartAudioState> = mutableState.asStateFlow()
@@ -84,7 +84,8 @@ class PcmChartAudioEngine(context: Context) {
     private var pendingSpeed = 1f
     @Volatile
     private var appliedSpeed = 1f
-    private var trackSpeedKnown = false
+    private var submittedFrames = 0L
+    private var speedBase = 0L
 
     @Volatile
     private var musicVolume = 1f
@@ -137,7 +138,7 @@ class PcmChartAudioEngine(context: Context) {
                 trackSource.close()
                 return false
             }
-            val bank = bankDeferred.await().resampledTo(trackSource.sampleRate)
+            val bank = bankDeferred.await()
             if (generation != prepareGeneration) {
                 trackSource.close()
                 return false
@@ -147,7 +148,7 @@ class PcmChartAudioEngine(context: Context) {
             createdMixerLocal.musicVolume = musicVolume
             createdMixerLocal.sfxVolume = sfxVolume
             createdMixerLocal.sfxEnabled = sfxEnabled
-            val createdTrackLocal = createAudioTrack(trackSource.sampleRate)
+            val createdTrackLocal = createAudioTrack(sampleRate)
             createdTrack = createdTrackLocal
             createdMixer = createdMixerLocal
             if (generation != prepareGeneration) {
@@ -158,7 +159,6 @@ class PcmChartAudioEngine(context: Context) {
                 createdMixer = null
                 return false
             }
-            sampleRate = trackSource.sampleRate
             mixer = createdMixerLocal
             source = trackSource
             sampleBank = bank
@@ -207,7 +207,6 @@ class PcmChartAudioEngine(context: Context) {
     /** Seeks the unified music+SFX timeline to a chart position. */
     fun seekTo(chartTimeMs: Double, playAfterSeek: Boolean = false) {
         if (!isReady) return
-        val targetFrame = ChartMixEvents.frameForMs(chartTimeMs, sampleRate)
         latestSeekGeneration++
         requestedSeekPositionMs = chartTimeMs.coerceIn(
             0.0,
@@ -217,7 +216,7 @@ class PcmChartAudioEngine(context: Context) {
         enqueue(
             Command(
                 type = Type.SEEK,
-                longValue = targetFrame,
+                longValue = (requestedSeekPositionMs * sampleRate / 1000).roundToLong(),
                 generation = latestSeekGeneration,
                 flag = playAfterSeek,
             ),
@@ -266,10 +265,7 @@ class PcmChartAudioEngine(context: Context) {
         val eventsMixed: Long,
         val eventsMuted: Long,
         val eventsWithoutSamples: Long,
-        val maxFrameError: Int,
         val maxVoices: Int,
-        val evictions: Int,
-        val hardStops: Int,
         val underruns: Int,
         val trackState: Int,
         val speed: Float,
@@ -277,7 +273,7 @@ class PcmChartAudioEngine(context: Context) {
     )
 
     fun stats(): EngineStats {
-        val currentMixer = mixer ?: return EngineStats(0, 0, 0, 0, 0, 0, 0, 0, -1, -1, appliedSpeed, 0)
+        val currentMixer = mixer ?: return EngineStats(0, 0, 0, 0, 0, -1, -1, appliedSpeed, 0)
         val stats = currentMixer.stats
         val currentTrack = track
         return EngineStats(
@@ -285,10 +281,7 @@ class PcmChartAudioEngine(context: Context) {
             eventsMixed = stats.eventsMixed,
             eventsMuted = stats.eventsMuted,
             eventsWithoutSamples = stats.eventsWithoutSamples,
-            maxFrameError = stats.maxFrameError,
             maxVoices = stats.maxVoices,
-            evictions = stats.voiceEvictions.toInt(),
-            hardStops = stats.voiceHardStops.toInt(),
             underruns = runCatching { currentTrack?.underrunCount ?: -1 }.getOrDefault(-1),
             trackState = runCatching { currentTrack?.state ?: -1 }.getOrDefault(-1),
             speed = appliedSpeed,
@@ -303,7 +296,7 @@ class PcmChartAudioEngine(context: Context) {
     private fun applyConfigurationToMixer() {
         if (!isReady) return
         val current = chart ?: return
-        val events = ChartMixEvents.build(current, sampleRate)
+        val events = current.sounds
         enqueue(Command(Type.SET_EVENTS, events = events))
     }
 
@@ -313,7 +306,6 @@ class PcmChartAudioEngine(context: Context) {
     }
 
     private fun createAudioTrack(rate: Int): AudioTrack {
-        val lowLatency = supportsPlaybackSpeed(rate)
         val minBytes = AudioTrack.getMinBufferSize(
             rate,
             AudioFormat.CHANNEL_OUT_STEREO,
@@ -337,57 +329,16 @@ class PcmChartAudioEngine(context: Context) {
             )
             .setBufferSizeInBytes(bufferBytes)
             .setTransferMode(AudioTrack.MODE_STREAM)
-            .setPerformanceMode(
-                if (lowLatency) AudioTrack.PERFORMANCE_MODE_LOW_LATENCY
-                else AudioTrack.PERFORMANCE_MODE_NONE,
-            )
+            .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
             .build()
     }
 
-    /** Probes whether this output accepts speed changes on a low-latency track. */
-    private fun supportsPlaybackSpeed(rate: Int): Boolean {
-        val minBytes = AudioTrack.getMinBufferSize(
-            rate,
-            AudioFormat.CHANNEL_OUT_STEREO,
-            AudioFormat.ENCODING_PCM_16BIT,
-        )
-        if (minBytes <= 0) return false
-        val probe = runCatching {
-            AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build(),
-                )
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setSampleRate(rate)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .build(),
-                )
-                .setBufferSizeInBytes(maxOf(minBytes, 4096))
-                .setTransferMode(AudioTrack.MODE_STREAM)
-                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-                .build()
-        }.getOrNull() ?: return false
-        return try {
-            probe.setVolume(0f)
-            probe.play()
-            val buffer = ShortArray(256)
-            probe.write(buffer, 0, buffer.size)
-            probe.playbackParams = PlaybackParams().setSpeed(1.5f).setPitch(1f)
-            true
-        } catch (error: Throwable) {
-            false
-        } finally {
-            runCatching { probe.pause() }
-            runCatching { probe.release() }
-        }
-    }
-
     private fun startThread(mixer: ChartMixer, track: AudioTrack) {
+        trackFrameBase = 0L
+        speedBase = 0L
+        submittedFrames = 0L
+        playheadBase = 0L
+        appliedSpeed = 1f
         running = true
         clock = ChartAudioClock(sampleRate)
         clock.reset(0.0, System.nanoTime(), playing = false)
@@ -400,17 +351,29 @@ class PcmChartAudioEngine(context: Context) {
     private fun mixLoop(mixer: ChartMixer, track: AudioTrack) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
         val buffer = ShortArray(framesPerBuffer * 2)
+        var draining = false
         while (running) {
             drainCommands(mixer, track)
             if (!running) break
-            if (!mixPlaying) {
+            if (!mixPlaying && !mixer.hasTail) {
+                if (draining) {
+                    // A streaming track drains its queue on stop and resets its playback head.
+                    runCatching { track.stop() }
+                    trackFrameBase = mixer.currentFrame
+                    submittedFrames = 0L
+                    speedBase = 0L
+                    playheadBase = 0L
+                    draining = false
+                }
                 waitForWork()
                 continue
             }
             mixer.musicVolume = musicVolume
             mixer.sfxVolume = sfxVolume
             mixer.sfxEnabled = sfxEnabled
-            mixer.render(buffer, framesPerBuffer)
+            draining = true
+            if (mixPlaying) mixer.render(buffer, framesPerBuffer)
+            else mixer.renderTail(buffer, framesPerBuffer)
             var written = 0
             while (written < buffer.size && running) {
                 val count = runCatching {
@@ -419,6 +382,7 @@ class PcmChartAudioEngine(context: Context) {
                 if (count <= 0) break
                 written += count
             }
+            submittedFrames += written / 2
             if (written < buffer.size && running) {
                 writeFailureCount++
                 if (writeFailureCount <= 5) {
@@ -430,6 +394,11 @@ class PcmChartAudioEngine(context: Context) {
                 }
             } else {
                 writeFailureCount = 0
+            }
+            if (!mixPlaying) {
+                trackFrameBase = mixer.currentFrame
+                speedBase = submittedFrames
+                continue
             }
             timestampCounter++
             if (timestampCounter >= TIMESTAMP_POLL_BUFFERS) {
@@ -446,7 +415,9 @@ class PcmChartAudioEngine(context: Context) {
         // keeps the monotonic clock extrapolating instead of snapping to a huge elapsed time.
         if (timestamp.nanoTime <= 0L) return
         val delta = (timestamp.framePosition - playheadBase) and 0xFFFF_FFFFL
-        val frame = trackFrameBase + delta
+        // Frames already queued at the previous rate still carry its old clock mapping.
+        if (delta < speedBase) return
+        val frame = trackFrameBase + ((delta - speedBase) * appliedSpeed.toDouble()).roundToLong()
         val mixedFrame = mixer?.currentFrame ?: return
         val tolerance = sampleRate / 2
         if (frame > mixedFrame + tolerance || frame < mixedFrame - tolerance) return
@@ -470,15 +441,14 @@ class PcmChartAudioEngine(context: Context) {
                         isPlaying = true
                         clock.setPlaying(true, System.nanoTime())
                         mixer.restoreAtCurrentFrame()
-                        syncPlaybackSpeed(track)
+                        syncPlaybackSpeed(mixer)
                     }
                 }
                 Type.PAUSE -> {
-                    if (mixPlaying) runCatching { track.pause() }
+                    mixer.pause()
                     mixPlaying = false
                     isPlaying = false
                     clock.setPlaying(false, System.nanoTime())
-                    mixer.stopAllVoices()
                 }
                 Type.SEEK -> {
                     if (command.generation != latestSeekGeneration) continue
@@ -487,18 +457,20 @@ class PcmChartAudioEngine(context: Context) {
                     runCatching { track.flush() }
                     playheadBase = runCatching { track.playbackHeadPosition.toLong() }.getOrDefault(0L)
                     mixer.seekToFrame(command.longValue)
+                    if (!wasPlaying && !command.flag) mixer.restoreAtCurrentFrame()
                     trackFrameBase = command.longValue
                     clock.reset(
                         command.longValue.toDouble(),
                         System.nanoTime(),
                         playing = wasPlaying || command.flag,
                     )
-                    trackSpeedKnown = false
+                    submittedFrames = 0L
+                    speedBase = 0L
                     if (command.flag || wasPlaying) {
                         runCatching { track.play() }
                         mixPlaying = true
                         isPlaying = true
-                        syncPlaybackSpeed(track)
+                        syncPlaybackSpeed(mixer)
                     } else {
                         mixPlaying = false
                         isPlaying = false
@@ -509,37 +481,21 @@ class PcmChartAudioEngine(context: Context) {
                         "seek applied frame=${command.longValue} playheadBase=$playheadBase playing=$mixPlaying",
                     )
                 }
-                Type.SPEED -> syncPlaybackSpeed(track)
+                Type.SPEED -> syncPlaybackSpeed(mixer)
                 Type.SET_EVENTS -> command.events?.let(mixer::setEvents)
-                Type.STOP_VOICES -> mixer.stopAllVoices()
+                Type.STOP_VOICES -> mixer.pause()
             }
         }
     }
 
-    private fun syncPlaybackSpeed(track: AudioTrack) {
-        if (!mixPlaying) return
+    private fun syncPlaybackSpeed(mixer: ChartMixer) {
         val target = pendingSpeed
-        if (trackSpeedKnown && target == appliedSpeed) return
-        val params = PlaybackParams().setSpeed(target).setPitch(1f)
-        var failure: Throwable? = null
-        var accepted = runCatching { track.playbackParams = params }
-            .onFailure { failure = it }
-            .isSuccess
-        if (!accepted) {
-            runCatching { track.pause() }
-            accepted = runCatching { track.playbackParams = params }
-                .onFailure { failure = it }
-                .isSuccess
-            runCatching { track.play() }
-        }
-        if (accepted) {
-            appliedSpeed = target
-            trackSpeedKnown = true
-            clock.setSpeed(target, System.nanoTime())
-        } else {
-            Log.w(TAG, "AudioTrack rejected speed=$target, keeping $appliedSpeed", failure)
-            pendingSpeed = appliedSpeed
-        }
+        if (target == appliedSpeed) return
+        trackFrameBase = mixer.currentFrame
+        speedBase = submittedFrames
+        appliedSpeed = target
+        mixer.setSpeed(target.toDouble())
+        clock.setSpeed(target, System.nanoTime())
     }
 
     private fun releaseInternal() {
@@ -568,7 +524,7 @@ class PcmChartAudioEngine(context: Context) {
     private class Command(
         val type: Type,
         val longValue: Long = 0L,
-        val events: List<ChartMixEvent>? = null,
+        val events: List<ChartSound>? = null,
         val generation: Long = 0L,
         val flag: Boolean = false,
     )
