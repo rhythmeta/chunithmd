@@ -69,6 +69,7 @@ import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import org.rhythmeta.chunithmd.ui.components.ActionConfirmationDialog
 import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
@@ -86,6 +87,7 @@ fun RhythmetaScreen(
     var working by remember { mutableStateOf(false) }
     val busy = working || coordinatorBusy
     var snapshots by remember { mutableStateOf<List<CloudBackup>>(emptyList()) }
+    var confirmLogout by remember(session?.user?.id) { mutableStateOf(false) }
     var restoreTarget by remember { mutableStateOf<CloudBackup?>(null) }
     fun message(text: String) { scope.launch { snackbar.showSnackbar(text) } }
     fun run(work: suspend () -> Unit) {
@@ -138,11 +140,24 @@ fun RhythmetaScreen(
                         CloudActionRow(Icons.Rounded.CloudDownload, tr("从云端恢复"), !busy) { restoreTarget = snapshot }
                     }
                 } }
-                item { LogoutButton(enabled = !busy) { run { client.logout() } } }
+                item { LogoutButton(enabled = !busy) { confirmLogout = true } }
             }
         }
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
+    ActionConfirmationDialog(
+        show = confirmLogout && !busy,
+        title = tr("退出登录"),
+        message = tr("确定退出当前账号吗？本机档案和成绩会保留。"),
+        confirmLabel = tr("退出登录"),
+        onDismiss = { confirmLogout = false },
+        onConfirm = {
+            if (confirmLogout) {
+                confirmLogout = false
+                run { client.logout() }
+            }
+        },
+    )
     if (busy && restoreTarget == null) WindowDialog(
         show = true,
         title = tr("数据同步"),

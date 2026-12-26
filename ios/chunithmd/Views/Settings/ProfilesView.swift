@@ -6,7 +6,7 @@ struct ProfilesView: View {
     @Environment(PersonalStore.self) private var personal
     @State private var editing: PersonalSnapshot.Profile?
     @State private var adding = false
-    @State private var deleting: PersonalSnapshot.Profile?
+    @State private var deletingID: String?
     @State private var serverVersions: [String: String] = [:]
 
     var body: some View {
@@ -28,16 +28,38 @@ struct ProfilesView: View {
                     .disabled(personal.isSwitchingProfile)
                     .accessibilityIdentifier("profile-row-" + profile.id)
                     .accessibilityValue(profile.active ? tr("当前档案") : "")
+                    .overlay(alignment: .trailing) {
+                        // Swipe actions collapse on tap, so keep the dialog anchored to the row.
+                        Color.clear
+                            .frame(width: 44, height: 44)
+                            .allowsHitTesting(false)
+                            .confirmationDialog(
+                                tr("删除档案及其成绩？"),
+                                isPresented: Binding(
+                                    get: { deletingID == profile.id },
+                                    set: { if !$0 && deletingID == profile.id { deletingID = nil } }
+                                ),
+                                titleVisibility: .visible
+                            ) {
+                                Button(tr("删除"), role: .destructive) {
+                                    personal.perform(catalog: catalog) { try personal.bridge.deleteProfile(id: profile.id) }
+                                }
+                                Button(tr("取消"), role: .cancel) {}
+                            } message: {
+                                Text(tr("删除后本地档案信息将无法恢复。"))
+                            }
+                    }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if !profile.active {
-                            Button(tr("删除"), systemImage: "trash", role: .destructive) { deleting = profile }
+                            Button(tr("删除"), systemImage: "trash") { deletingID = profile.id }
+                                .tint(.red)
                         }
                         Button(tr("编辑"), systemImage: "pencil") { editing = profile }.tint(.blue)
                     }
                     .contextMenu {
                         Button(tr("编辑"), systemImage: "pencil") { editing = profile }
                         if !profile.active {
-                            Button(tr("删除"), systemImage: "trash", role: .destructive) { deleting = profile }
+                            Button(tr("删除"), systemImage: "trash", role: .destructive) { deletingID = profile.id }
                         }
                     }
                 }
@@ -52,15 +74,6 @@ struct ProfilesView: View {
         }
         .sheet(isPresented: $adding) { ProfileEditorView(profile: nil) }
         .sheet(item: $editing) { ProfileEditorView(profile: $0) }
-        .confirmationDialog(tr("删除档案及其成绩？"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { profile in
-            Button(tr("删除"), role: .destructive) {
-                deleting = nil
-                personal.perform(catalog: catalog) { try personal.bridge.deleteProfile(id: profile.id) }
-            }
-            Button(tr("取消"), role: .cancel) { deleting = nil }
-        } message: { _ in
-            Text(tr("删除后本地档案信息将无法恢复。"))
-        }
         .task(id: catalog.bundle) {
             guard let bundle = catalog.bundle else { serverVersions = [:]; return }
             var versions: [String: String] = [:]

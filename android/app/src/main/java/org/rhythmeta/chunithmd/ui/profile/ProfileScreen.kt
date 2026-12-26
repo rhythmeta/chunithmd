@@ -26,9 +26,10 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PersonAdd
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,8 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import org.rhythmeta.chunithmd.ui.components.ActionConfirmationDialog
 import coil.compose.AsyncImage
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -69,7 +69,6 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
@@ -136,23 +135,21 @@ fun ProfileScreen(
         avatarStore = avatarStore,
         onDismiss = { editorVisible = false },
     )
-    deleteProfile?.let { target ->
-        Dialog(onDismissRequest = { deleteProfile = null }, properties = DialogProperties(usePlatformDefaultWidth = true)) {
-            Card(
-                modifier = Modifier.padding(24.dp),
-                colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                insideMargin = PaddingValues(20.dp),
-            ) {
-                Icon(Icons.Rounded.Warning, null, tint = MiuixTheme.colorScheme.error)
-                Text(tr("删除档案？"), style = MiuixTheme.textStyles.title3, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
-                Text(tr("删除后本地档案信息将无法恢复。"), color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(top = 6.dp))
-                Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TextButton(text = tr("取消"), onClick = { deleteProfile = null }, modifier = Modifier.weight(1f))
-                    Button(onClick = { scope.launch { repository.delete(target); avatarStore.deleteStored(target.avatarPath); deleteProfile = null } }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(color = MiuixTheme.colorScheme.errorContainer, contentColor = MiuixTheme.colorScheme.onErrorContainer)) { Text(tr("删除")) }
+    ActionConfirmationDialog(
+        show = deleteProfile != null,
+        title = tr("删除档案？"),
+        message = tr("删除后本地档案信息将无法恢复。"),
+        confirmLabel = tr("删除"),
+        onDismiss = { deleteProfile = null },
+        onConfirm = {
+            deleteProfile?.let { target ->
+                deleteProfile = null
+                scope.launch {
+                    if (repository.delete(target)) avatarStore.deleteStored(target.avatarPath)
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable

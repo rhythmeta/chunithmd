@@ -7,6 +7,7 @@ struct CloudAccountContent: View {
     let refresh: () -> Void
     let restore: (RhythmetaViewState.Backup) -> Void
     let logout: () -> Void
+    @State private var confirmLogout = false
 
     var body: some View {
         List {
@@ -42,8 +43,15 @@ struct CloudAccountContent: View {
                     }
                 }
                 Section {
-                    Button(tr("退出登录"), role: .destructive, action: logout)
+                    Button(tr("退出登录"), role: .destructive) { confirmLogout = true }
                         .accessibilityIdentifier("cloud-logout")
+                        .disabled(state.busy)
+                        .confirmationDialog(tr("退出登录"), isPresented: $confirmLogout, titleVisibility: .visible) {
+                            Button(tr("退出登录"), role: .destructive, action: logout)
+                            Button(tr("取消"), role: .cancel) {}
+                        } message: {
+                            Text(tr("确定退出当前账号吗？本机档案和成绩会保留。"))
+                        }
                 }
             } else {
                 Section {
