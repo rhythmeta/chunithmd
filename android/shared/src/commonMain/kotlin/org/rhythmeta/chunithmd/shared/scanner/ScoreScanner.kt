@@ -63,7 +63,7 @@ object ScoreScanner {
             val titles = listOf(song.title) + catalog.aliases[song.songId].orEmpty()
             val similarity = titles.maxOf { similarity(title, titleKey(it)) }
             if (similarity < 0.42) emptyList() else song.sheets.filter { sheet ->
-                song.isSheetPlayableIn(sheet, region) && when {
+                when {
                     diff == "we" -> sheet.type.equals("we", true) && (level.isEmpty() || attribute(sheet.difficulty) == level)
                     diff != null -> !sheet.type.equals("we", true) && sheet.difficulty.equals(diff, true)
                     else -> true
@@ -91,12 +91,12 @@ object ScoreScanner {
     }
 
     /** Re-resolve the matched chart and validate edits at save time. Saving still requires user input. */
-    fun prepareSave(catalog: CatalogBundle, region: String, key: String, scoreText: String, clear: String, combo: String): ScanSave? {
+    fun prepareSave(catalog: CatalogBundle, key: String, scoreText: String, clear: String, combo: String): ScanSave? {
         val score = parseScore(scoreText) ?: return null
         if (clear.isNotEmpty() && ClearType.fromWire(clear) == null) return null
         if (combo.isNotEmpty() && FullComboType.fromWire(combo) == null) return null
         val pair = catalog.catalog.songs.firstNotNullOfOrNull { song -> song.sheets.firstOrNull {
-            song.sheetKey(it) == key && song.isSheetPlayableIn(it, region)
+            song.sheetKey(it) == key
         }?.let { song to it } } ?: return null
         return ScanSave(pair.first.songId, key, pair.second.type, pair.second.difficulty, score, clear, combo)
     }

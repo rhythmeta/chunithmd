@@ -31,12 +31,11 @@ class ScoreScannerTest {
         assertEquals("song:we:止", review.recommendedKey)
         assertEquals(1, review.candidates.size)
         assertNull(ScoreScanner.review(catalog, ScanFields("同一首歌", "WORLD'S END"), "jp").recommendedKey)
-        assertTrue(ScoreScanner.review(catalog, ScanFields("同一首歌", "WORLD'S END", "狂"), "cn").candidates.isEmpty())
-        assertEquals("song:we:止", ScoreScanner.prepareSave(catalog, "jp", "song:we:止", "1,007,500", "clear", "")?.sheetKey)
-        assertNull(ScoreScanner.prepareSave(catalog, "jp", "song:we:？", "1,007,500", "clear", ""))
-        assertNull(ScoreScanner.prepareSave(catalog, "jp", "song:we:止", "1,999,999", "clear", ""))
-        assertNull(ScoreScanner.prepareSave(catalog, "cn", "song:we:止", "1,007,500", "clear", ""))
-        assertNull(ScoreScanner.prepareSave(catalog, "jp", "song:we:止", "1,007,500", "unknown", ""))
+        assertEquals("song:we:狂", ScoreScanner.review(catalog, ScanFields("同一首歌", "WORLD'S END", "狂"), "cn").recommendedKey)
+        assertEquals("song:we:止", ScoreScanner.prepareSave(catalog, "song:we:止", "1,007,500", "clear", "")?.sheetKey)
+        assertNull(ScoreScanner.prepareSave(catalog, "song:we:？", "1,007,500", "clear", ""))
+        assertNull(ScoreScanner.prepareSave(catalog, "song:we:止", "1,999,999", "clear", ""))
+        assertNull(ScoreScanner.prepareSave(catalog, "song:we:止", "1,007,500", "unknown", ""))
     }
 
     @Test fun automaticallyMatchesOcrTypoWithoutRequiringAChartPicker() {
@@ -49,10 +48,10 @@ class ScoreScannerTest {
         assertNull(ScoreScanner.automaticMatch(review.copy(fields = review.fields.copy(difficulty = ""))))
     }
 
-    @Test fun automaticWorldsEndMatchingRequiresItsAttributeAndRegion() {
+    @Test fun automaticWorldsEndMatchingRequiresItsAttributeAcrossRegions() {
         val fields = ScanFields("同一首歌", "WORLD'S END", "止", "1,007,500")
         assertEquals("song:we:止", ScoreScanner.automaticMatch(ScoreScanner.review(catalog, fields, "jp"))?.key)
         assertNull(ScoreScanner.automaticMatch(ScoreScanner.review(catalog, fields.copy(level = ""), "jp")))
-        assertNull(ScoreScanner.automaticMatch(ScoreScanner.review(catalog, fields, "cn")))
+        assertEquals("song:we:止", ScoreScanner.automaticMatch(ScoreScanner.review(catalog, fields, "cn"))?.key)
     }
 }

@@ -113,7 +113,7 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
         scoreText: String, clear: String, combo: String, chain: String = "") {
         require(chain.isEmpty() || FullChainType.fromWire(chain) != null)
         val command = requireNotNull(org.rhythmeta.chunithmd.shared.scanner.ScoreScanner.prepareSave(
-            bundle, region, chartKey, scoreText, clear, combo)) { tr("请确认谱面并输入有效分数。") }
+            bundle, chartKey, scoreText, clear, combo)) { tr("请确认谱面并输入有效分数。") }
         val state = read()
         val profile = state.profiles.first { it.active }
         require(profile.id == profileId && profile.server == region) { tr("玩家档案已变更，请重新识别。") }

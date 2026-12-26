@@ -15,7 +15,7 @@ object SongScanner {
     fun match(catalog: CatalogBundle, title: String, region: String): ScanSongMatch? {
         val key = ScoreScanner.titleKey(title)
         if (key.isEmpty()) return null
-        val ranked = catalog.catalog.songs.filter { it.isPlayableIn(region) }.map { song ->
+        val ranked = catalog.catalog.songs.map { song ->
             val similarity = (listOf(song.title) + catalog.aliases[song.songId].orEmpty()).maxOf {
                 ScoreScanner.similarity(key, ScoreScanner.titleKey(it))
             }
@@ -23,7 +23,11 @@ object SongScanner {
         }.sortedByDescending { it.similarity }
         val best = ranked.firstOrNull() ?: return null
         if (best.similarity < .78) return null
-        if (ranked.getOrNull(1)?.let { best.similarity - it.similarity < .1 } == true) return null
+        if (ranked.getOrNull(1)?.let { best.similarity - it.similarity < .1 } == true) {
+            val local = catalog.catalog.songs.filter { it.isPlayableIn(region) }.mapTo(mutableSetOf()) { it.songId }
+            return ranked.takeWhile { it.similarity == best.similarity }.singleOrNull { it.songId in local }
+                ?.takeIf { best.similarity == 1.0 }
+        }
         return best
     }
 }

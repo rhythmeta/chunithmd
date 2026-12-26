@@ -4,6 +4,23 @@ import kotlin.test.*
 import org.rhythmeta.chunithmd.shared.backup.*
 
 class PersonalDataBridgeTest {
+    @Test fun unavailableChartAcceptsLocalScoresAndShowsProgressWithoutRating() {
+        val files = Files()
+        val bridge = PersonalDataBridge(files)
+        bridge.snapshotJson()
+        val id = files.snapshot().profiles.single().id
+        val song = CatalogSong("song", "Song", sheets = listOf(
+            CatalogSheet("std", "master", internalLevelValue = 14.0, regions = mapOf("jp" to false)),
+        ))
+        val bundle = CatalogBundle(1, Catalog(songs = listOf(song)))
+        val key = "song:std:master"
+        bridge.saveScannedScore(bundle, id, "jp", key, "1010000", "clear", "")
+        assertEquals(listOf("std:master"), NativeCatalogQuery.progressSheetIds(bundle, "song", "jp"))
+        assertEquals(1_010_000, bridge.playHistory().single().score)
+        assertEquals(1f, bridge.chartProgress().getValue(key).dot)
+        assertEquals(0.0, bridge.rating(bundle).displayedRating)
+    }
+
     @Test fun scannedScoreSavesSelectedWeChartAndRejectsStaleProfileWithoutWriting() {
         val files = Files(); val bridge = PersonalDataBridge(files)
         bridge.snapshotJson()

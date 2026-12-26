@@ -169,7 +169,7 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
         val bundle = catalog ?: return; val active = profile ?: return; val s = mutable.value
         if (s.saved || s.busy || s.saving) return
         val match = s.match ?: return
-        val command = ScoreScanner.prepareSave(bundle, active.server.wireValue, match.key, score.toString(), clear.wireValue, combo?.wireValue.orEmpty())
+        val command = ScoreScanner.prepareSave(bundle, match.key, score.toString(), clear.wireValue, combo?.wireValue.orEmpty())
         if (command == null) { mutable.value = s.copy(error = tr("请确认谱面并输入有效分数。")); return }
         mutable.value = s.copy(saving = true, error = null)
         job = viewModelScope.launch {

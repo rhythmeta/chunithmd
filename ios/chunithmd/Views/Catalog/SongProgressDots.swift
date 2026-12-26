@@ -6,7 +6,7 @@ struct SongProgressDots: View {
     @Environment(PersonalStore.self) private var personal
     let song: CatalogSongViewData
 
-    // Every playable difficulty of the song, each with its own personal best progress.
+    // Every difficulty of the song, each with its own personal best progress.
     private var sheets: [CatalogSongViewData.Sheet] {
         guard let bundle = catalog.bundle else { return [] }
         let ids = NativeCatalogQuery.shared.progressSheetIds(bundle: bundle, songId: song.id, server: catalog.server)

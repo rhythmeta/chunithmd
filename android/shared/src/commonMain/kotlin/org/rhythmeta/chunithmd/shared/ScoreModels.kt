@@ -140,10 +140,11 @@ fun List<ScoreRecord>.bestRecordsBySheet(): Map<String, ScoreRecord> =
 fun CatalogSong.sheetKey(sheet: CatalogSheet): String = "$songId:${sheet.type}:${sheet.difficulty}"
 
 fun CatalogSong.progressSheets(region: String = "jp"): List<CatalogSheet> {
-    val available = sheets.filter { isSheetPlayableIn(it, region) }
+    // Prefer the local chart for duplicate slots, but always show the difficulty.
+    val available = sheets.sortedByDescending { isSheetPlayableIn(it, region) }
     val preferred = available.filter { it.type.equals("std", true) || it.type.equals("standard", true) }
     val worldsEnd = available.filter { it.type.equals("we", true) }
-    return (preferred + worldsEnd)
+    return (preferred + worldsEnd).ifEmpty { sheets }
         .distinctBy { if (it.type.equals("we", true)) "we" else it.difficulty.lowercase() }
         .sortedByDescending { chartDifficultyOrder(if (it.type.equals("we", true)) "world's end" else it.difficulty) }
 }

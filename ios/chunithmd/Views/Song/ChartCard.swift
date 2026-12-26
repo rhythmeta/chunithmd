@@ -22,7 +22,9 @@ struct ChartCard: View {
             ? CatalogSongFormatter.shared.worldsEndLabel(level: sheet.level)
             : (sheet.internalLevelValue ?? sheet.levelValue).map { $0.formatted(.number.precision(.fractionLength(1))) } ?? sheet.level
         let color = difficultyStyle(sheet.difficulty, type: sheet.type)
-        let best = personal.best.first { $0.chartId == song.id + ":" + sheet.id }
+        let history = personal.history(songID: song.id, sheetID: sheet.id)
+        let best = personal.bridge.bestHistorySummary(records: history)
+        let rating = personal.best.first { $0.chartId == song.id + ":" + sheet.id }?.rating
         VStack(spacing: 0) {
             Button {
                 withAnimation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15)) { expanded.toggle() }
@@ -61,9 +63,9 @@ struct ChartCard: View {
             if expanded {
                 VStack(spacing: 16) {
                     Rectangle().fill(color.opacity(0.12)).frame(height: 1).padding(.horizontal, 16)
-                    BestChartSummaryView(song: song, sheet: sheet)
-                    ChartDetailSection(sheet: sheet, rating: best?.rating, bestScore: best?.score)
-                    if !personal.history(songID: song.id, sheetID: sheet.id).isEmpty {
+                    BestChartSummaryView(song: song, sheet: sheet, best: best)
+                    ChartDetailSection(sheet: sheet, rating: rating, bestScore: best?.score)
+                    if !history.isEmpty {
                         ScoreHistorySection(song: song, sheet: sheet)
                     }
                     HStack(spacing: 10) {

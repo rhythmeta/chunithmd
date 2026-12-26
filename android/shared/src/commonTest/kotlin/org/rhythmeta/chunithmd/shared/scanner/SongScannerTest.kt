@@ -14,7 +14,7 @@ class SongScannerTest {
             aliases = mapOf("1" to listOf("糖果交响曲")))
         assertEquals("1", SongScanner.match(catalog, "Candyland Symph0ny", "jp")?.songId)
         assertEquals("1", SongScanner.match(catalog, "糖果交响曲", "jp")?.songId)
-        assertNull(SongScanner.match(catalog, "Candyland Symphony", "cn"))
+        assertEquals("1", SongScanner.match(catalog, "Candyland Symphony", "cn")?.songId)
         assertNull(SongScanner.match(catalog, "", "jp"))
         assertNull(SongScanner.match(catalog, "MASTER", "jp"))
     }

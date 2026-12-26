@@ -4,13 +4,14 @@ import Shared
 struct BestChartSummaryView: View {
     let song: CatalogSongViewData
     let sheet: CatalogSongViewData.Sheet
+    let best: BestScoreSummary?
     @Environment(PersonalStore.self) private var personal
 
     var body: some View {
         let chartID = song.id + ":" + sheet.id
         let op = personal.overPower?.song(songId: song.id)?.charts.first { $0.sheetKey == chartID }?.points
         HStack {
-            if let best = personal.best.first(where: { $0.chartId == chartID }) {
+            if let best {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tr("当前最佳")).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
                     Text(Int(best.score).formatted()).font(.system(size: 19, weight: .bold, design: .rounded))
