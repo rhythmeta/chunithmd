@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - src/static-bundle/dan.json
+      - src/static-bundle/dan-history.json
   workflow_dispatch:
   schedule:
     - cron: "0 2 * * *"

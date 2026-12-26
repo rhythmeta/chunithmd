@@ -2,6 +2,7 @@ export type JsonObject = { [key: string]: JsonValue };
 export type JsonValue = null | boolean | number | string | JsonValue[] | JsonObject;
 
 export type PrimarySheet = {
+	danLevels?: Record<string, string>;
 	type: string;
 	difficulty: string;
 	level: string;
@@ -91,6 +92,8 @@ export type StaticBundlePayload = {
 	dan?: JsonObject;
 	schemaVersion: 1;
 	catalog: {
+	danVersions?: string[];
+	danArchive?: Array<{ title: string; difficulty: string; danLevels: Record<string, string> }>;
 	regions: string[];
 		categories: Array<Record<string, JsonValue>>;
 		difficulties: Array<Record<string, JsonValue>>;

@@ -188,6 +188,12 @@ iOS UI 测试可在 Xcode 中通过 Product → Test 运行。修改翻译时，
 pnpm build:static-bundle
 ```
 
+段位认定直接维护 [dan.json](src/static-bundle/dan.json)。按展示顺序编辑 `versions → classes → courses`。固定曲目用 `title`、`difficulty` 和历史 `level`，随机曲位用 `poolId` 引用 `pools` 的筛选规则。等级池按谱面等级动态筛选，专题池用指定曲目 ID 和难度保留原表范围。未归档的新版本直接使用日版可玩标准谱面。构建时校验三曲配置、血量和曲池引用，写入 bundle 的 `dan` 字段。推送段位定义或历史等级到 `main` 会触发静态资源发布。已支持段位的客户端更新静态数据即可。
+
+[dan-history.json](src/static-bundle/dan-history.json) 按曲目和难度记录历史等级变化。空字符串表示该谱面退出当期等级池。构建时将等级变化写入对应谱面的 `danLevels`，缺失的旧谱面写入 `catalog.danArchive`。历史数据可用下方导入命令追加 `--history` 生成。
+
+如需从原始表格批量导入，可将 `python3 scripts/import-dan.py CHUNITHM-段位认定.md` 的输出保存到临时文件并比对后合并。日常构建不读取 Markdown。
+
 默认构建读取 OTOGE DB 的 `main` 提交，提交 SHA 和文件 SHA-256 记入发布清单。可通过 `CHUNITHMD_OTOGE_REVISION` 指定完整提交 SHA 来复现该来源。构建报告的 `otoge` 部分列出补全数量、匹配歧义、字段冲突和物量校验结果。[OTOGE DB 数据及来源](https://github.com/zvuc/otoge-db#data-sources)
 
 产物写入 `static-worker/public/`，构建报告写入 `artifacts/static-bundle-report.json`。`pnpm verify:static-bundle` 校验已发布的远端资源。发布目标可通过 `CHUNITHMD_STATIC_BASE_URL` 配置。数据源和其他环境变量见 [构建入口](scripts/build-static-bundle.ts) 与 [默认数据源](src/static-bundle/build.ts)。

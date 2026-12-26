@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import type { JsonObject } from "./types.js";
+import type { JsonObject, StaticBundlePayload } from "./types.js";
 
 function object(value: unknown, context: string): asserts value is JsonObject {
 	assert(value && typeof value === "object" && !Array.isArray(value), `Expected object at ${context}`);
@@ -35,8 +35,25 @@ export function validateDan(data: unknown): asserts data is JsonObject {
 		object(pool, id);
 		text(pool.label, id);
 		if (pool.status !== undefined) assert(pool.status === "estimated" || pool.status === "provisional", id);
-		list(pool.charts, id);
-		for (const entry of pool.charts) chart(entry, id);
+		assert(pool.charts === undefined, `Use a rule instead of a chart snapshot in ${id}`);
+		object(pool.rule, id);
+		assert(("levels" in pool.rule) !== ("songIds" in pool.rule), `Expected levels or songIds in ${id}`);
+		for (const [key, value] of Object.entries(pool.rule)) {
+			if (key === "levelOverrides" || key === "constants") {
+				object(value, id);
+				for (const [title, entry] of Object.entries(value)) {
+					assert(Array.isArray(pool.rule.songIds) && pool.rule.songIds.includes(title), id);
+					if (key === "constants") assert(typeof entry === "number", id);
+					else text(entry, id);
+				}
+			} else if (["levels", "songIds"].includes(key)) {
+				list(value, id);
+				for (const item of value) text(item, id);
+			} else {
+				assert(key === "difficulty", `Unknown filter ${key} in ${id}`);
+				text(value, id);
+			}
+		}
 	}
 	list(data.versions, "dan.versions");
 	const versions = new Set<string>();
@@ -86,4 +103,37 @@ export async function loadDan() {
 	const data: unknown = JSON.parse(await readFile(new URL("./dan.json", import.meta.url), "utf8"));
 	validateDan(data);
 	return data;
+}
+
+// Keep past eligibility on the chart, independent of any particular course or pool.
+// An empty level ends an interval. Retired charts must not become playable catalog entries.
+export async function attachDanHistory(catalog: StaticBundlePayload["catalog"]) {
+	const history: unknown = JSON.parse(await readFile(new URL("./dan-history.json", import.meta.url), "utf8"));
+	object(history, "dan-history");
+	list(history.versions, "dan-history.versions");
+	const versions = history.versions.map(value => {
+		text(value, "dan-history.version");
+		return value;
+	});
+	assert.equal(new Set(versions).size, versions.length);
+	object(history.changes, "dan-history.changes");
+	const songs = new Map(catalog.songs.map(song => [song.songId, song]));
+	catalog.danVersions = versions;
+	catalog.danArchive = [];
+	for (const [title, sheets] of Object.entries(history.changes)) {
+		object(sheets, title);
+		const song = songs.get(title);
+		for (const [difficulty, changes] of Object.entries(sheets)) {
+			object(changes, title);
+			const danLevels: Record<string, string> = {};
+			for (const [version, level] of Object.entries(changes)) {
+				assert(versions.includes(version), version);
+				assert(typeof level === "string" && /^(?:\d+\+?)?$/u.test(level), title);
+				danLevels[version] = level;
+			}
+			const sheet = song?.sheets.find(s => s.type === "std" && s.difficulty.toUpperCase() === difficulty);
+			if (sheet && song?.title === title) sheet.danLevels = danLevels;
+			else catalog.danArchive.push({ title, difficulty, danLevels });
+		}
+	}
 }

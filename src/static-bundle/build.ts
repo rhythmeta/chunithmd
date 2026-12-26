@@ -1,4 +1,4 @@
-import { loadDan, validateDan } from "./dan-catalog.js";
+import { attachDanHistory, loadDan, validateDan } from "./dan-catalog.js";
 import { fetchRequired } from "./fetch.js";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -141,6 +141,7 @@ export const buildStaticBundle = async (options: BuildOptions) => {
 	const enriched = enrichFromOtoge(primaryValue, otoge.jp.songs, otoge.intl.songs, otoge.deleted.songs);
 	const { payload: songsPayload, report: mapping } = mergeSources(enriched.primary, lxnsCatalogValue, lxnsAliasesValue);
 	const payload: StaticBundlePayload = { ...songsPayload, dan };
+	await attachDanHistory(payload.catalog);
 	const report = { ...mapping, otoge: enriched.report };
 	if (report.ambiguousSongCount > 0) throw new Error("Bundle contains ambiguous song matches.");
 
