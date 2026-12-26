@@ -91,12 +91,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            // Only check for updates when a local test feed is configured.
-            buildConfigField("String", "UPDATE_URL", buildConfigString(
-                providers.gradleProperty("CHUNITHMD_UPDATE_URL").orNull.orEmpty(),
-            ))
-        }
         configureEach {
             val netScheme = if (name == "debug") "chunithmd-debug" else "chunithmd"
             manifestPlaceholders["netReturnScheme"] = netScheme
