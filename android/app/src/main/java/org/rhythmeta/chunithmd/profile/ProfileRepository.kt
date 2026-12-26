@@ -24,7 +24,7 @@ class ProfileRepository(context: Context) {
         context.applicationContext,
         ProfileDatabase::class.java,
         "profiles.db",
-    ).build()
+    ).addMigrations(ProfileDatabase.Migration1To2).build()
     private val dao = database.profiles()
     private val mutex = Mutex()
 
@@ -67,6 +67,7 @@ class ProfileRepository(context: Context) {
             id = UUID.randomUUID().toString(),
             name = normalized.name,
             server = normalized.server,
+            gameVersion = normalized.gameVersion,
             title = normalized.title.ifEmpty { null },
             createdAt = System.currentTimeMillis(),
             isActive = dao.active() == null,
@@ -81,6 +82,7 @@ class ProfileRepository(context: Context) {
         val updated = profile.copy(
             name = normalized.name,
             server = normalized.server,
+            gameVersion = normalized.gameVersion,
             title = normalized.title.ifEmpty { null },
         )
         dao.upsert(updated.toEntity())

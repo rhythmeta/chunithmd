@@ -39,6 +39,7 @@ message Profile {
   int32 b35_rec_limit = 15;
   int32 b15_rec_limit = 16;
   string title = 17;
+  string game_version = 19;
 }
 message Score {
   string profile_id = 1;

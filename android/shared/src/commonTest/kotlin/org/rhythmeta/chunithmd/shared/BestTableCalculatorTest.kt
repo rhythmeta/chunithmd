@@ -13,6 +13,23 @@ class BestTableCalculatorTest {
     )))
 
     @Test
+    fun unavailableChartsKeepProgressAndOnlyCountWithAnExplicitVersion() {
+        val song = historyBundle.catalog.songs.single()
+        assertEquals(listOf("ultima", "master"), song.progressSheets("cn").map { it.difficulty })
+        val score = ScoreRecord("score", "p", "song", "song:std:master", 1_009_000, "SSS+", 2)
+        val bundle = historyBundle.copy(catalog = historyBundle.catalog.copy(
+            versions = listOf(CatalogVersion("old"), CatalogVersion("new")),
+            songs = listOf(song.copy(version = "new")),
+        ))
+        for (version in listOf(null, "old", "new")) {
+            for (theoretical in listOf(false, true)) {
+                val entries = buildBestTableEntries(bundle, listOf(score), ProfileServer.Cn, version, theoretical)
+                assertEquals(if (version != "new") 0 else if (theoretical) 2 else 1, entries.size)
+            }
+        }
+    }
+
+    @Test
     fun bestTableCombinesIndependentHistoricalBestsForEachChart() {
         val records = listOf(
             ScoreRecord("score", "p", "song", "song:std:master", 1_009_000, "SSS+", 4),

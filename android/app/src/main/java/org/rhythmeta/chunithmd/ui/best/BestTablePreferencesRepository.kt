@@ -17,8 +17,11 @@ class BestTablePreferencesRepository(private val context: Context) : BestTablePr
         BestTablePreferences(
             bestCount = values[BestCountKey] ?: BestTablePreferences.DEFAULT_BEST_COUNT,
             newCount = values[NewCountKey] ?: BestTablePreferences.DEFAULT_NEW_COUNT,
-            selectedVersion = values[SelectedVersionKey],
         ).normalized()
+    }
+
+    suspend fun clearLegacyVersion() {
+        context.bestTablePreferencesDataStore.edit { it.remove(stringPreferencesKey("selected_version")) }
     }
 
     override suspend fun setCapacity(bestCount: Int, newCount: Int) {
@@ -28,16 +31,8 @@ class BestTablePreferencesRepository(private val context: Context) : BestTablePr
         }
     }
 
-    override suspend fun setVersion(version: String?) {
-        context.bestTablePreferencesDataStore.edit { values ->
-            if (version.isNullOrBlank()) values.remove(SelectedVersionKey)
-            else values[SelectedVersionKey] = version
-        }
-    }
-
     private companion object {
         val BestCountKey = intPreferencesKey("best_count")
         val NewCountKey = intPreferencesKey("new_count")
-        val SelectedVersionKey = stringPreferencesKey("selected_version")
     }
 }

@@ -40,6 +40,7 @@ data class BackupProfile(
     @ProtoNumber(15) val b35RecLimit: Int = 0,
     @ProtoNumber(16) val b15RecLimit: Int = 0,
     @ProtoNumber(17) val title: String = "",
+    @ProtoNumber(19) val gameVersion: String = "",
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -63,6 +64,7 @@ data class BackupProfile(
         if (avatarUrl != other.avatarUrl) return false
         if (dfUsername != other.dfUsername) return false
         if (plate != other.plate) return false
+        if (gameVersion != other.gameVersion) return false
         if (title != other.title) return false
 
         return true
@@ -86,6 +88,7 @@ data class BackupProfile(
         result = 31 * result + dfUsername.hashCode()
         result = 31 * result + plate.hashCode()
         result = 31 * result + title.hashCode()
+        result = 31 * result + gameVersion.hashCode()
         return result
     }
 }

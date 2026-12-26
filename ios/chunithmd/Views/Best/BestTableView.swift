@@ -117,6 +117,7 @@ struct BestTableView: View {
                 }
             }
         }
+        .onDisappear { selectedVersion = nil }
         .task(id: loadID) {
             reload()
         }

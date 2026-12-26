@@ -115,6 +115,7 @@ fun BestTableScreen(
     switcherScrollConnection: androidx.compose.ui.input.nestedscroll.NestedScrollConnection? = null,
     onOpenSong: (String) -> Unit,
     preferencesRepository: BestTablePreferencesRepository,
+    profileVersion: String? = null,
     profileName: String? = null,
     profileAvatarPath: String? = null,
     exportAction: BestTableExportAction? = null,
@@ -143,7 +144,7 @@ fun BestTableScreen(
     val preferences by preferencesRepository.preferences.collectAsState(initial = BestTablePreferences())
     var bestCountText by rememberSaveable { mutableStateOf("30") }
     var newCountText by rememberSaveable { mutableStateOf("20") }
-    var selectedVersion by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedVersion by remember { mutableStateOf<String?>(null) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var difficultyFilter by remember { mutableStateOf(emptySet<String>()) }
     var rankFilter by remember { mutableStateOf(emptySet<String>()) }
@@ -161,14 +162,14 @@ fun BestTableScreen(
     LaunchedEffect(preferences) {
         bestCountText = preferences.bestCount.toString()
         newCountText = preferences.newCount.toString()
-        selectedVersion = preferences.selectedVersion
     }
     val bestCount = bestCountText.toIntOrNull()?.coerceIn(BestTablePreferences.MIN_COUNT, BestTablePreferences.MAX_COUNT) ?: preferences.bestCount
     val newCount = newCountText.toIntOrNull()?.coerceIn(BestTablePreferences.MIN_COUNT, BestTablePreferences.MAX_COUNT) ?: preferences.newCount
     val versionOptions = remember(bundle) {
         listOf<String?>(null) + bundle.catalog.versions.asReversed().map { it.version }.distinct()
     }
-    val effectiveVersion = selectedVersion?.takeIf { it in versionOptions }
+    val overrideVersion = (selectedVersion ?: profileVersion)?.takeIf { it in versionOptions }
+    val effectiveVersion = overrideVersion
         ?: bundle.latestPlayableVersion(activeServer)
     val versionLabels = versionOptions.map { version ->
         version?.let(CatalogVersionFormatter::badge) ?: tr("自动")
@@ -178,11 +179,11 @@ fun BestTableScreen(
         bundle,
         records,
         activeServer,
-        selectedVersion,
+        overrideVersion,
         theoretical,
     ) {
         value = withContext(Dispatchers.Default) {
-            buildBestTableEntries(bundle, records, activeServer, selectedVersion, theoretical)
+            buildBestTableEntries(bundle, records, activeServer, overrideVersion, theoretical)
         }
     }
     val loadedEntries = entries
@@ -380,7 +381,6 @@ fun BestTableScreen(
                         bestCountText = BestTablePreferences.DEFAULT_BEST_COUNT.toString()
                         newCountText = BestTablePreferences.DEFAULT_NEW_COUNT.toString()
                         scope.launch {
-                            preferencesRepository.setVersion(null)
                             preferencesRepository.setCapacity(
                                 BestTablePreferences.DEFAULT_BEST_COUNT,
                                 BestTablePreferences.DEFAULT_NEW_COUNT,
@@ -447,7 +447,6 @@ fun BestTableScreen(
                                 summary = selectedVersion?.let { tr("临时覆盖") },
                                 onSelectedIndexChange = { index ->
                                     selectedVersion = versionOptions[index]
-                                    scope.launch { preferencesRepository.setVersion(selectedVersion) }
                                 },
                             )
                             if (!theoretical) Column(

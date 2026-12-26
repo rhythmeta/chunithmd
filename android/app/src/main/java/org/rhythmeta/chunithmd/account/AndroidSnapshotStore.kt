@@ -61,7 +61,7 @@ class AndroidSnapshotStore(
             collectionItems=localCollections.flatMap { collection -> collection.entries.mapIndexed { index, entry ->
                 BackupCollectionItem(id=UUID.nameUUIDFromBytes("${collection.id}:${entry.key}".encodeToByteArray()).toString(), collectionId=collection.id, songId=entry.songId, chartType=entry.chartType, difficulty=entry.difficulty, position=index)
             } }, favoriteSongIds=favorites.favoriteSongIds.first().sorted(),
-            settings=stores.flatMap { (name, store) -> store.data.first().asMap().map { (key,value) -> setting("$prefix$name.${key.name}", value) } } +
+            settings=stores.flatMap { (name, store) -> store.data.first().asMap().filterKeys { name != "best" || it.name != "selected_version" }.map { (key,value) -> setting("$prefix$name.${key.name}", value) } } +
                 constantTableSettings +
                 PlateProgressSettingsBackup.settingsOf(platePreferences.preferences.first()) +
                 ScoreQuerySettingsBackup.settingsOf(scoreQueryPreferences.settings.first()) +
@@ -87,7 +87,7 @@ class AndroidSnapshotStore(
             val namespace="$prefix$name."
             store.edit { values ->
                 values.clear()
-                snapshot.settings.filter { it.key.startsWith(namespace) }.forEach { set(values, it.key.removePrefix(namespace), it) }
+                snapshot.settings.filter { it.key.startsWith(namespace) && it.key != "android.chunithmd.best.selected_version" }.forEach { set(values, it.key.removePrefix(namespace), it) }
             }
         }
         scoreQueryPreferences.replace(ScoreQuerySettingsBackup.from(snapshot.settings))

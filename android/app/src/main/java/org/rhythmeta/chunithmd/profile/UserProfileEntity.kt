@@ -15,6 +15,7 @@ data class UserProfileEntity(
     val avatarPath: String?,
     val isActive: Boolean,
     val createdAt: Long,
+    val gameVersion: String? = null,
 )
 
 fun UserProfileEntity.toShared(): UserProfile = UserProfile(
@@ -25,6 +26,7 @@ fun UserProfileEntity.toShared(): UserProfile = UserProfile(
     avatarPath = avatarPath,
     isActive = isActive,
     createdAt = createdAt,
+    gameVersion = gameVersion,
 )
 
 fun UserProfile.toEntity(): UserProfileEntity = UserProfileEntity(
@@ -35,4 +37,5 @@ fun UserProfile.toEntity(): UserProfileEntity = UserProfileEntity(
     avatarPath = avatarPath,
     isActive = isActive,
     createdAt = createdAt,
+    gameVersion = gameVersion,
 )

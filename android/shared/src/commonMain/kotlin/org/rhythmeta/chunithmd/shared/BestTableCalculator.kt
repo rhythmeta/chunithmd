@@ -33,6 +33,12 @@ data class BestTableShareEntry(
     val fullChain: String?,
 )
 
+fun CatalogBundle.profileVersion(version: String?): String? =
+    version?.takeIf { name -> catalog.versions.any { it.version == name } }
+
+fun standardPlayerRating(entries: List<BestTableEntry>): PlayerRatingSummary =
+    calculatePlayerRating(entries.map { RatingChartEntry(it.chartId, it.songId, it.rating, it.isNew) })
+
 fun buildBestTableEntries(
     bundle: CatalogBundle,
     records: Iterable<ScoreRecord>,
@@ -57,7 +63,7 @@ fun buildBestTableEntries(
                 bundle.catalog.versions.indexOfFirst { it.version.equals(songVersion, true) }
             }
             val releasedBySelectedVersion = selectedVersionIndex == null || songVersionIndex == null || songVersionIndex <= selectedVersionIndex
-            !isWorldsEnd && releasedBySelectedVersion && (selectedVersion != null || song.isSheetPlayableIn(sheet, activeServer.wireValue))
+            !isWorldsEnd && releasedBySelectedVersion && (selectedVersionIndex != null || song.isSheetPlayableIn(sheet, activeServer.wireValue))
         }.mapNotNull { sheet ->
             val key = song.sheetKey(sheet)
             val record = bestScores[key]
@@ -188,5 +194,4 @@ data class BestTablePreferences(
 interface BestTablePreferencesStore {
     val preferences: kotlinx.coroutines.flow.Flow<BestTablePreferences>
     suspend fun setCapacity(bestCount: Int, newCount: Int)
-    suspend fun setVersion(version: String?)
 }

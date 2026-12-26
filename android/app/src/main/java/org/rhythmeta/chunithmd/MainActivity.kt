@@ -123,6 +123,8 @@ import org.rhythmeta.chunithmd.shared.ScoreQueryPreferences
 import org.rhythmeta.chunithmd.shared.ScoreQuerySortMode
 import org.rhythmeta.chunithmd.shared.ScoreRecord
 import org.rhythmeta.chunithmd.shared.latestPlayableVersion
+import org.rhythmeta.chunithmd.shared.profileVersion
+import org.rhythmeta.chunithmd.shared.standardPlayerRating
 import org.rhythmeta.chunithmd.ui.best.BestTableExportAction
 import org.rhythmeta.chunithmd.ui.best.BestTableExportMenu
 import org.rhythmeta.chunithmd.ui.best.BestTableHomeCard
@@ -634,21 +636,19 @@ private fun CatalogApp(
         }
     }
     val bestTablePreferences by bestTablePreferencesRepository.preferences.collectAsState(initial = BestTablePreferences())
-    val profileRating by key(activeProfile?.id) {
-        produceState(0.0, bundle, profileScores, activeProfile?.server, bestTablePreferences) {
+    val gameVersions = remember(bundle) { bundle?.catalog?.versions.orEmpty().asReversed().map { it.version }.distinct() }
+    val profileVersion = bundle?.profileVersion(activeProfile?.gameVersion)
+    val profileRating by key(activeProfile?.id, profileVersion) {
+        produceState(0.0, bundle, profileScores, activeProfile?.server) {
             val profile = activeProfile
             value = if (bundle == null || profile == null) 0.0 else withContext(Dispatchers.Default) {
                 val entries = buildBestTableEntries(
                     bundle,
                     profileScores.filter { it.profileId == profile.id },
                     profile.server,
-                    bestTablePreferences.selectedVersion,
+                    profileVersion,
                 )
-                calculatePlayerRating(
-                    entries.map { RatingChartEntry(it.chartId, it.songId, it.rating, it.isNew) },
-                    bestSlotCount = bestTablePreferences.bestCount,
-                    newSlotCount = bestTablePreferences.newCount,
-                ).displayedRating
+                standardPlayerRating(entries).displayedRating
             }
         }
     }
@@ -799,6 +799,7 @@ private fun CatalogApp(
         filters = saved.filters
     }
     LaunchedEffect(profileRepository) { profileRepository.ensureDefaultProfile() }
+    LaunchedEffect(bestTablePreferencesRepository) { bestTablePreferencesRepository.clearLegacyVersion() }
     // Miuix's surface is the page canvas used by the reference navigation shell.
     val pageBackground = MiuixTheme.colorScheme.surface
     val enableBlur = LocalEnableBlur.current
@@ -1274,6 +1275,7 @@ private fun CatalogApp(
                 bundle,
                 profileScores,
                 activeProfile?.server,
+                profileVersion,
                 bestTablePreferences.bestCount,
                 bestTablePreferences.newCount,
             ) {
@@ -1286,6 +1288,7 @@ private fun CatalogApp(
                             catalog,
                             profileScores,
                             activeProfile?.server ?: org.rhythmeta.chunithmd.shared.ProfileServer.Jp,
+                            profileVersion,
                         )
                         calculatePlayerRating(
                             entries.map { RatingChartEntry(it.chartId, it.songId, it.rating, it.isNew) },
@@ -1749,6 +1752,7 @@ private fun CatalogApp(
                     repository = profileRepository,
                     avatarStore = profileAvatarStore,
                     currentVersionByServer = profileVersions,
+                    gameVersions = gameVersions,
                     createRequested = profileCreateRequested,
                     onCreateRequestHandled = { profileCreateRequested = false },
                 )
@@ -1760,6 +1764,7 @@ private fun CatalogApp(
         ) {
             AppFrame(7, bestTopBarScrollBehavior) { padding, topBarScrollConnection ->
                 BestTableScreen(
+                    profileVersion = profileVersion,
                     bundle = bundle,
                     activeServer = activeProfile?.server ?: org.rhythmeta.chunithmd.shared.ProfileServer.Jp,
                     records = profileScores,
@@ -2153,6 +2158,7 @@ private fun CatalogApp(
 
     ProfileEditorSheet(
         visible = quickEditProfile != null,
+        gameVersions = gameVersions,
         profile = quickEditProfile,
         repository = profileRepository,
         avatarStore = profileAvatarStore,

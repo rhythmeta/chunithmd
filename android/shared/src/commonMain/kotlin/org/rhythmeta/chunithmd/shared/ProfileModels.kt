@@ -34,6 +34,7 @@ data class UserProfile(
     val avatarPath: String? = null,
     val isActive: Boolean = false,
     val createdAt: Long,
+    val gameVersion: String? = null,
 )
 
 @Serializable
@@ -41,6 +42,7 @@ data class ProfileDraft(
     val name: String = "",
     val server: ProfileServer = ProfileServer.Jp,
     val title: String = "",
+    val gameVersion: String? = null,
 )
 
 /** Stable profile codec: old records may omit newer fields or contain an unknown server. */

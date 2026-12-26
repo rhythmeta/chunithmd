@@ -18,13 +18,15 @@ fun buildBestTableResponse(
     records: Iterable<ScoreRecord>,
     server: ProfileServer,
     preferences: BestTablePreferences,
+    profileVersion: String? = null,
 ): BestTableResponse {
     val versions = bundle.catalog.versions.map { it.version }.distinct()
     val normalized = preferences.normalized().let {
         it.copy(selectedVersion = it.selectedVersion?.takeIf(versions::contains))
     }
-    val serverVersion = bundle.latestPlayableVersion(server)
-    val entries = buildBestTableEntries(bundle, records, server, normalized.selectedVersion)
+    val preferred = bundle.profileVersion(profileVersion)
+    val serverVersion = preferred ?: bundle.latestPlayableVersion(server)
+    val entries = buildBestTableEntries(bundle, records, server, normalized.selectedVersion ?: preferred)
     val summary = calculatePlayerRating(
         entries.map { RatingChartEntry(it.chartId, it.songId, it.rating, it.isNew) },
         normalized.bestCount, normalized.newCount,

@@ -6,6 +6,7 @@ nonisolated struct PersonalSnapshot: Decodable {
         let name: String
         let avatar: [Int8]
         let server: String
+        let gameVersion: String?
         let title: String
         let active: Bool
     }

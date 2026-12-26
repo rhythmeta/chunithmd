@@ -81,6 +81,7 @@ fun ProfileScreen(
     modifier: Modifier,
     repository: ProfileRepository,
     avatarStore: ProfileAvatarStore,
+    gameVersions: List<String>,
     currentVersionByServer: Map<ProfileServer, String?> = emptyMap(),
     createRequested: Boolean,
     onCreateRequestHandled: () -> Unit,
@@ -120,7 +121,7 @@ fun ProfileScreen(
             items(profiles, key = { it.id }) { profile ->
                 ProfileCard(
                     profile = profile,
-                    currentVersion = currentVersionByServer[profile.server],
+                    currentVersion = profile.gameVersion?.takeIf { it in gameVersions } ?: currentVersionByServer[profile.server],
                     onClick = { if (!profile.isActive) scope.launch { repository.activate(profile) } },
                     onEdit = { editorProfile = profile; editorVisible = true },
                     onDelete = { deleteProfile = profile },
@@ -130,6 +131,7 @@ fun ProfileScreen(
     }
     ProfileEditorSheet(
         visible = editorVisible,
+        gameVersions = gameVersions,
         profile = editorProfile,
         repository = repository,
         avatarStore = avatarStore,
@@ -190,6 +192,7 @@ private fun ProfileCard(
 
 @Composable
 internal fun ProfileEditorSheet(
+    gameVersions: List<String>,
     visible: Boolean,
     profile: UserProfile?,
     repository: ProfileRepository,
@@ -203,6 +206,7 @@ internal fun ProfileEditorSheet(
     val editing = profile != null
     var name by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
+    var gameVersion by remember { mutableStateOf<String?>(null) }
     var server by remember { mutableStateOf(ProfileServer.Jp) }
     var avatarPath by remember { mutableStateOf<String?>(null) }
     var stagedPath by remember { mutableStateOf<String?>(null) }
@@ -227,6 +231,7 @@ internal fun ProfileEditorSheet(
         if (!visible) return@LaunchedEffect
         name = profile?.name ?: tr("我的档案")
         title = profile?.title.orEmpty()
+        gameVersion = profile?.gameVersion
         server = profile?.server ?: ProfileServer.Jp
         avatarPath = profile?.avatarPath
         stagedPath = null
@@ -240,7 +245,7 @@ internal fun ProfileEditorSheet(
     }
     fun save() {
         scope.launch {
-            val draft = ProfileDraft(name = name, server = server, title = title)
+            val draft = ProfileDraft(name = name, server = server, title = title, gameVersion = gameVersion)
             val target = profile ?: repository.create(draft)
             val committed = stagedPath?.let { avatarStore.commit(it, target.id) }
             val updated = if (profile == null) target else repository.update(target, draft)
@@ -295,7 +300,31 @@ internal fun ProfileEditorSheet(
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         TextField(value = name, onValueChange = { name = it }, label = tr("姓名"), useLabelAsPlaceholder = true, singleLine = true, modifier = Modifier.fillMaxWidth())
                         TextField(value = title, onValueChange = { title = it }, label = tr("称号"), useLabelAsPlaceholder = true, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        WindowDropdownPreference(items = listOf(tr("日服"), tr("国际服"), tr("国服")), selectedIndex = ProfileServer.entries.indexOf(server), title = tr("服务器"), onSelectedIndexChange = { server = ProfileServer.entries[it] })
+                    }
+                }
+            }
+            item {
+                SmallTitle(tr("服务器 & 版本"), insideMargin = PaddingValues(horizontal = 0.dp, vertical = 7.dp))
+                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp), cornerRadius = 16.dp) {
+                    Column {
+                        WindowDropdownPreference(
+                            items = listOf(tr("日服"), tr("国际服"), tr("国服")),
+                            selectedIndex = ProfileServer.entries.indexOf(server),
+                            title = tr("服务器"),
+                            startAction = {
+                                Icon(Icons.Rounded.Language, null, Modifier.padding(end = 6.dp).size(24.dp), tint = MiuixTheme.colorScheme.primary)
+                            },
+                            onSelectedIndexChange = { server = ProfileServer.entries[it] },
+                        )
+                        WindowDropdownPreference(
+                            items = listOf(tr("自动")) + gameVersions.map(CatalogVersionFormatter::badge),
+                            selectedIndex = gameVersions.indexOf(gameVersion) + 1,
+                            title = tr("版本"),
+                            startAction = {
+                                Icon(Icons.Rounded.History, null, Modifier.padding(end = 6.dp).size(24.dp), tint = MiuixTheme.colorScheme.primary)
+                            },
+                            onSelectedIndexChange = { gameVersion = gameVersions.getOrNull(it - 1) },
+                        )
                     }
                 }
             }

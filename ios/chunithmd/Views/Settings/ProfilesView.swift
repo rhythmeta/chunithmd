@@ -22,7 +22,9 @@ struct ProfilesView: View {
                     Button {
                         activate(profile)
                     } label: {
-                        ProfileRow(profile: profile, version: serverVersions[profile.server])
+                        ProfileRow(profile: profile, version: profile.gameVersion.flatMap {
+                            $0.isEmpty ? nil : CatalogVersionFormatter.shared.badge(version: $0)
+                        } ?? serverVersions[profile.server])
                     }
                     .buttonStyle(.plain)
                     .disabled(personal.isSwitchingProfile)

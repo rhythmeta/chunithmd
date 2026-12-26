@@ -33,13 +33,13 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
     }
 
     @Throws(Exception::class)
-    fun saveProfile(id: String?, name: String, server: String, title: String): String {
-        val draft = ProfileDraft(name, ProfileServer.fromWire(server), title).normalized()
+    fun saveProfile(id: String?, name: String, server: String, title: String, gameVersion: String? = null): String {
+        val draft = ProfileDraft(name, ProfileServer.fromWire(server), title, gameVersion).normalized()
         require(draft.isValid()) { tr("请输入档案名称") }
         val state = read()
         val existing = state.profiles.firstOrNull { it.id == id }
         val profile = (existing ?: BackupProfile(id = uuid(), createdAt = Clock.System.now().toEpochMilliseconds()))
-            .copy(name = draft.name, server = draft.server.wireValue, title = draft.title)
+            .copy(name = draft.name, server = draft.server.wireValue, title = draft.title, gameVersion = draft.gameVersion.orEmpty())
         write(state.copy(profiles = if (existing == null) state.profiles + profile else state.profiles.map { if (it.id == id) profile else it }))
         return profile.id
     }
@@ -64,13 +64,8 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
         val bytes = requireNotNull(files.read("personal.pb.gz").bytes)
         val state = BackupCodec.decode(bytes).activatingProfile(id)
         val activeRecords = records(state)
-        val best = bundle?.let { buildBestTableEntries(it, activeRecords, server(state)) }.orEmpty()
-        val preferences = bestTablePreferences(state)
-        val rating = calculatePlayerRating(
-            best.map { RatingChartEntry(it.chartId, it.songId, it.rating, it.isNew) },
-            preferences.bestCount,
-            preferences.newCount,
-        ).displayedRating
+        val best = bundle?.let { buildBestTableEntries(it, activeRecords, server(state), profileVersion(it, state)) }.orEmpty()
+        val rating = standardPlayerRating(best).displayedRating
         return PreparedProfileSwitch(
             encodedSnapshot = BackupCodec.encode(state),
             snapshotJson = codec.encodeToString(state),
@@ -262,10 +257,13 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
         val best = state.scores.mapIndexed { index, score -> BackupPlayRecord("best:$index", score).toRecord() }
         return (history + best).filter { it.profileId == profile }
     }
+    private fun profileVersion(bundle: CatalogBundle, state: BackupSnapshot) =
+        bundle.profileVersion(state.profiles.firstOrNull { it.active }?.gameVersion)
+
     private fun server(state: BackupSnapshot) = ProfileServer.fromWire(state.profiles.firstOrNull { it.active }?.server)
 
     @Throws(Exception::class)
-    fun bestEntries(bundle: CatalogBundle): List<BestTableEntry> = read().let { buildBestTableEntries(bundle, records(it), server(it)) }
+    fun bestEntries(bundle: CatalogBundle): List<BestTableEntry> = read().let { buildBestTableEntries(bundle, records(it), server(it), profileVersion(bundle, it)) }
 
     @Throws(Exception::class)
     suspend fun overPower(bundle: CatalogBundle): OverPowerReport? = withContext(Dispatchers.Default) {
@@ -277,14 +275,14 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
     /** Returns every candidate chart so native clients can apply filters before selecting slots. */
     @Throws(Exception::class)
     fun allBestTableEntries(bundle: CatalogBundle, version: String?, theoretical: Boolean): List<BestTableEntry> =
-        read().let { buildBestTableEntries(bundle, records(it), server(it), version, theoretical) }
+        read().let { buildBestTableEntries(bundle, records(it), server(it), version ?: profileVersion(bundle, it), theoretical) }
 
     @Throws(Exception::class)
-    fun rating(bundle: CatalogBundle): PlayerRatingSummary = bestTable(bundle, version = null).summary
+    fun rating(bundle: CatalogBundle): PlayerRatingSummary = standardPlayerRating(bestEntries(bundle))
 
     @Throws(Exception::class)
     fun bestTable(bundle: CatalogBundle, version: String?): BestTableResponse = read().let { state ->
-        buildBestTableResponse(bundle, records(state), server(state), bestTablePreferences(state).copy(selectedVersion = version))
+        buildBestTableResponse(bundle, records(state), server(state), bestTablePreferences(state).copy(selectedVersion = version), profileVersion(bundle, state))
     }
 
     @Throws(Exception::class)
