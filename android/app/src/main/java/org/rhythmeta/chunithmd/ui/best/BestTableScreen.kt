@@ -47,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -89,7 +88,6 @@ import org.rhythmeta.chunithmd.ui.components.comboStatusColor
 import org.rhythmeta.chunithmd.ui.components.chainStatusColor
 import org.rhythmeta.chunithmd.ui.components.ExpandableBottomSheet
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
-import org.rhythmeta.chunithmd.ui.components.playerRatingColors
 import org.rhythmeta.chunithmd.ui.components.ratingTierBrush
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -722,6 +720,7 @@ private fun BestRatingSummary(
     bestEntries: List<BestTableEntry>,
     newEntries: List<BestTableEntry>,
 ) {
+    val darkTheme = SongVisualUtils.isDarkTheme(MiuixTheme.colorScheme.background)
     val bestRating = bestEntries.sumOf(BestTableEntry::rating)
     val newRating = newEntries.sumOf(BestTableEntry::rating)
     val totalRating = bestRating + newRating
@@ -751,7 +750,7 @@ private fun BestRatingSummary(
                         style = MiuixTheme.textStyles.headline1.copy(
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Black,
-                            brush = Brush.horizontalGradient(playerRatingColors(summary.rating)),
+                            brush = ratingTierBrush(summary.displayedRating, darkTheme),
                         ),
                         color = Color.Unspecified,
                     )
