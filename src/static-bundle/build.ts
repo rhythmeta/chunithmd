@@ -1,3 +1,4 @@
+import { loadDan, validateDan } from "./dan-catalog.js";
 import { fetchRequired } from "./fetch.js";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -7,7 +8,7 @@ import { promisify } from "node:util";
 import { canonicalJson } from "./canonical-json.js";
 import { mergeSources, validateLxnsAliasList, validateLxnsSongList, validatePrimaryData } from "./merge.js";
 import { enrichFromOtoge, validateOtogeSongs } from "./otoge.js";
-import type { BuildManifest, JsonValue } from "./types.js";
+import type { BuildManifest, JsonValue, StaticBundlePayload } from "./types.js";
 
 export const DEFAULT_PRIMARY_URL = "https://dp4p6x0xfi5o9.cloudfront.net/chunithm/data.json";
 export const DEFAULT_LXNS_CATALOG_URL = "https://maimai.lxns.net/api/v0/chunithm/song/list?notes=true";
@@ -127,7 +128,8 @@ export const buildStaticBundle = async (options: BuildOptions) => {
 	const lxnsAliasUrl = options.lxnsAliasUrl ?? DEFAULT_LXNS_ALIAS_URL;
 	const imageBaseUrl = (options.imageBaseUrl ?? DEFAULT_IMAGE_BASE_URL).replace(/\/+$/u, "/");
 	const staticBaseUrl = (options.staticBaseUrl ?? DEFAULT_STATIC_BASE_URL).replace(/\/+$/u, "");
-	const [primary, lxnsCatalog, lxnsAliases, otoge] = await Promise.all([
+	const [dan, primary, lxnsCatalog, lxnsAliases, otoge] = await Promise.all([
+		loadDan(),
 		fetchJson(primaryUrl),
 		fetchJson(lxnsCatalogUrl),
 		fetchJson(lxnsAliasUrl),
@@ -137,7 +139,8 @@ export const buildStaticBundle = async (options: BuildOptions) => {
 	const lxnsCatalogValue = validateLxnsSongList(lxnsCatalog.value);
 	const lxnsAliasesValue = validateLxnsAliasList(lxnsAliases.value);
 	const enriched = enrichFromOtoge(primaryValue, otoge.jp.songs, otoge.intl.songs, otoge.deleted.songs);
-	const { payload, report: mapping } = mergeSources(enriched.primary, lxnsCatalogValue, lxnsAliasesValue);
+	const { payload: songsPayload, report: mapping } = mergeSources(enriched.primary, lxnsCatalogValue, lxnsAliasesValue);
+	const payload: StaticBundlePayload = { ...songsPayload, dan };
 	const report = { ...mapping, otoge: enriched.report };
 	if (report.ambiguousSongCount > 0) throw new Error("Bundle contains ambiguous song matches.");
 
@@ -249,7 +252,8 @@ export const verifyOutput = async (outputDirectory: string) => {
 	const imageBasePath = path.join(outputDirectory, "jackets");
 	const imageDirectory = await stat(imageBasePath);
 	if (!imageDirectory.isDirectory()) throw new Error("Jacket asset directory is missing.");
-	const payload = JSON.parse(new TextDecoder().decode(bundle)) as { catalog?: { songs?: Array<{ imageName?: string }> } };
+	const payload = JSON.parse(new TextDecoder().decode(bundle)) as { dan?: unknown; catalog?: { songs?: Array<{ imageName?: string }> } };
+	validateDan(payload.dan);
 	const imageNames = Array.from(new Set(
 		(payload.catalog?.songs?.map((song) => song.imageName) ?? []).filter((imageName): imageName is string => Boolean(imageName)),
 	));

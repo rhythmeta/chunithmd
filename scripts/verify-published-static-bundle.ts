@@ -1,3 +1,4 @@
+import { validateDan } from "../src/static-bundle/dan-catalog.js";
 import { setTimeout as delay } from "node:timers/promises";
 import { fetchRequired } from "../src/static-bundle/fetch.js";
 import { createHash } from "node:crypto";
@@ -34,7 +35,8 @@ if (manifest.sizes) {
 	if (sizeBundle !== bundleBytes.byteLength) throw new Error(`Manifest bundle size ${sizeBundle} does not match the published ${bundleBytes.byteLength} bytes.`);
 	if (imageBytes === undefined || totalBytes !== sizeBundle + imageBytes) throw new Error("Manifest sizes do not add up.");
 }
-const bundle = JSON.parse(new TextDecoder().decode(bundleBytes)) as { schemaVersion: number; catalog?: { songs?: Array<{ imageName?: string }> } };
+const bundle = JSON.parse(new TextDecoder().decode(bundleBytes)) as { schemaVersion: number; dan?: unknown; catalog?: { songs?: Array<{ imageName?: string }> } };
+validateDan(bundle.dan);
 if (bundle.schemaVersion !== 1 || !bundle.catalog?.songs?.length) throw new Error("Published bundle has an invalid catalog.");
 const imageNames = Array.from(new Set(bundle.catalog.songs.map((song) => song.imageName).filter((name): name is string => Boolean(name))));
 if (imageNames.length === 0) throw new Error("Published bundle has no jacket image names.");

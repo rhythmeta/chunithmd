@@ -1,6 +1,10 @@
 name: Build CHUNITHMD static bundle
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - src/static-bundle/dan.json
   workflow_dispatch:
   schedule:
     - cron: "0 2 * * *"

@@ -88,6 +88,7 @@ export type BundleSong = PrimarySong & {
 };
 
 export type StaticBundlePayload = {
+	dan?: JsonObject;
 	schemaVersion: 1;
 	catalog: {
 	regions: string[];
