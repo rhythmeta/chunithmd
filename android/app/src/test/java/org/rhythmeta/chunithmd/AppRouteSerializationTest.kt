@@ -29,6 +29,8 @@ class AppRouteSerializationTest {
         val stack = listOf(
             AppRoute.Home,
             AppRoute.Theme,
+            AppRoute.Dan,
+            AppRoute.DanDetail("Mate", "CLASS ∞"),
             AppRoute.OtogameLogin,
             AppRoute.OverPowerLevel("15", true),
             AppRoute.CollectionDetail("favorites"),

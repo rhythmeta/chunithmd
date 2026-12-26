@@ -42,6 +42,7 @@ struct HomeView: View {
             case .plate: PlateProgressView()
             case .community: CommunityAliasView()
             case .collections: CollectionsView()
+            case .dan: DanListView()
             }
         }
         .sheet(isPresented: $editingProfile) { ProfileEditorView(profile: personal.snapshot.activeProfile) }

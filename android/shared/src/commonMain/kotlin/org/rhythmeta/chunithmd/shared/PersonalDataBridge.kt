@@ -404,6 +404,9 @@ class PersonalDataBridge(private val files: SnapshotFiles) {
     fun randomSongs(songs: List<CatalogSong>, count: Int): List<CatalogSong> = RandomSongQuery.draw(songs, count)
 
     @Throws(Exception::class)
+    fun danBestScores(): Map<String, ScoreRecord> = records(read()).bestRecordsBySheet()
+
+    @Throws(Exception::class)
     fun chartProgress(): Map<String, ChartProgress> = chartProgressForRecords(records(read()))
 
     private fun chartProgressForRecords(records: List<ScoreRecord>): Map<String, ChartProgress> =

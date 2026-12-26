@@ -6184,5 +6184,107 @@
     "ja": "{0}/s",
     "zh-Hans": "{0}/s",
     "zh-Hant": "{0}/s"
+  },
+  "段位认定": {
+    "en": "Class Certification",
+    "ja": "クラス認定",
+    "zh-Hans": "段位认定",
+    "zh-Hant": "段位認定"
+  },
+  "历代课程与曲目": {
+    "en": "Courses and tracks by version",
+    "ja": "歴代のコースと楽曲",
+    "zh-Hans": "历代课程与曲目",
+    "zh-Hant": "歷代課程與曲目"
+  },
+  "{0} 个课程": {
+    "en": "Courses · {0}",
+    "ja": "{0} コース",
+    "zh-Hans": "{0} 个课程",
+    "zh-Hant": "{0} 個課程"
+  },
+  "{0}血": {
+    "en": "Life {0}",
+    "ja": "ライフ {0}",
+    "zh-Hans": "{0}血",
+    "zh-Hant": "{0}血"
+  },
+  "{0} 扣血": {
+    "en": "Damage on {0}",
+    "ja": "{0} で減少",
+    "zh-Hans": "{0} 扣血",
+    "zh-Hant": "{0} 扣血"
+  },
+  "曲间{0}": {
+    "en": "{0} between tracks",
+    "ja": "曲間{0}",
+    "zh-Hans": "曲间{0}",
+    "zh-Hant": "曲間{0}"
+  },
+  "{0}及以下": {
+    "en": "{0} or worse",
+    "ja": "{0}以下",
+    "zh-Hans": "{0}及以下",
+    "zh-Hant": "{0}及以下"
+  },
+  "{0} · 模式 {1}": {
+    "en": "{0} · Mode {1}",
+    "ja": "{0} · モード {1}",
+    "zh-Hans": "{0} · 模式 {1}",
+    "zh-Hant": "{0} · 模式 {1}"
+  },
+  "每 1000 连击 {0}": {
+    "en": "{0} per 1000 combo",
+    "ja": "1000 コンボごとに {0}",
+    "zh-Hans": "每 1000 连击 {0}",
+    "zh-Hant": "每 1000 連擊 {0}"
+  },
+  "ATTACK 以上 {0}": {
+    "en": "ATTACK or better {0}",
+    "ja": "ATTACK 以上 {0}",
+    "zh-Hans": "ATTACK 以上 {0}",
+    "zh-Hant": "ATTACK 以上 {0}"
+  },
+  "JUSTICE 以外": {
+    "en": "Except JUSTICE",
+    "ja": "JUSTICE 以外",
+    "zh-Hans": "JUSTICE 以外",
+    "zh-Hant": "JUSTICE 以外"
+  },
+  "随机曲池": {
+    "en": "Random pool",
+    "ja": "ランダム選曲候補",
+    "zh-Hans": "随机曲池",
+    "zh-Hant": "隨機曲池"
+  },
+  "随机 {0}": {
+    "en": "Random {0}",
+    "ja": "ランダム {0}",
+    "zh-Hans": "随机 {0}",
+    "zh-Hant": "隨機 {0}"
+  },
+  "（估算）": {
+    "en": " (estimated)",
+    "ja": "（推定）",
+    "zh-Hans": "（估算）",
+    "zh-Hant": "（估算）"
+  },
+  "（暂定）": {
+    "en": " (provisional)",
+    "ja": "（暫定）",
+    "zh-Hans": "（暂定）",
+    "zh-Hant": "（暫定）"
+  },
+  "段位数据不可用": {
+    "en": "Course data unavailable",
+    "ja": "コースデータがありません",
+    "zh-Hans": "段位数据不可用",
+    "zh-Hant": "段位資料無法使用"
+  },
+  "请更新静态数据以查看段位。": {
+    "en": "Update static data to view courses.",
+    "ja": "コースを表示するには静的データを更新してください。",
+    "zh-Hans": "请更新静态数据以查看段位。",
+    "zh-Hant": "請更新靜態資料以查看段位。"
   }
 }

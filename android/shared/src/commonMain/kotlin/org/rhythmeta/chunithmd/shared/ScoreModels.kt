@@ -134,6 +134,9 @@ fun List<ScoreRecord>.page(page: Int, pageSize: Int): List<ScoreRecord> {
     return drop((safePage - 1) * pageSize).take(pageSize)
 }
 
+fun List<ScoreRecord>.bestRecordsBySheet(): Map<String, ScoreRecord> =
+    groupBy(ScoreRecord::sheetKey).mapValues { (_, records) -> records.maxBy(ScoreRecord::score) }
+
 fun CatalogSong.sheetKey(sheet: CatalogSheet): String = "$songId:${sheet.type}:${sheet.difficulty}"
 
 fun CatalogSong.progressSheets(region: String = "jp"): List<CatalogSheet> {

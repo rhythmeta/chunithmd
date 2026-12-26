@@ -40,6 +40,7 @@ data class CatalogBundle(
     val schemaVersion: Int,
     val catalog: Catalog,
     val aliases: Map<String, List<String>> = emptyMap(),
+    val dan: DanCatalog? = null,
 )
 
 @Serializable
@@ -50,6 +51,8 @@ data class Catalog(
     val types: List<JsonElement> = emptyList(),
     val versions: List<CatalogVersion> = emptyList(),
     val songs: List<CatalogSong>,
+    val danVersions: List<String> = emptyList(),
+    val danArchive: List<ArchivedDanChart> = emptyList(),
 )
 
 @Serializable
@@ -83,6 +86,7 @@ data class CatalogSheet(
     val noteDesigner: String? = null,
     val noteCounts: CatalogNoteCounts? = null,
     val internalLevelValue: Double? = null,
+    val danLevels: Map<String, String> = emptyMap(),
 )
 
 @Serializable

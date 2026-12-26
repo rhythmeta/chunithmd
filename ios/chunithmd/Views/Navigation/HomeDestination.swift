@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum HomeDestination: String, CaseIterable, Identifiable {
-    case best, random, recommendation, scores, constants, overPower, plate, community, collections
+    case best, random, recommendation, scores, constants, overPower, plate, community, collections, dan
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -14,6 +14,7 @@ enum HomeDestination: String, CaseIterable, Identifiable {
         case .plate: tr("牌子进度")
         case .community: tr("社区别名")
         case .collections: tr("收藏夹")
+        case .dan: tr("段位认定")
         }
     }
     var subtitle: String {
@@ -27,6 +28,7 @@ enum HomeDestination: String, CaseIterable, Identifiable {
         case .plate: tr("查看各版本牌子达成情况")
         case .community: tr("提交、投票与发现歌曲别名")
         case .collections: tr("整理喜爱的歌曲谱面")
+        case .dan: tr("历代课程与曲目")
         }
     }
     var icon: String {
@@ -40,6 +42,7 @@ enum HomeDestination: String, CaseIterable, Identifiable {
         case .plate: "chart.bar.xaxis"
         case .community: "person.3.sequence.fill"
         case .collections: "rectangle.stack.fill"
+        case .dan: "medal.fill"
         }
     }
     var gradient: [Color] {
@@ -52,6 +55,7 @@ enum HomeDestination: String, CaseIterable, Identifiable {
         case .plate: [.green, .blue]
         case .community: [.teal, .green]
         case .collections: [.orange, .green]
+        case .dan: [.indigo, .purple]
         }
     }
 }

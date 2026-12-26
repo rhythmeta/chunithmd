@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -155,8 +156,11 @@ import org.rhythmeta.chunithmd.ui.constanttable.ConstantTableHomeCard
 import org.rhythmeta.chunithmd.ui.constanttable.ConstantTablePreferencesRepository
 import org.rhythmeta.chunithmd.ui.constanttable.ConstantTableScreen
 import org.rhythmeta.chunithmd.ui.constanttable.ConstantTableToolbarActions
+import org.rhythmeta.chunithmd.ui.dan.DanHomeCard
+import org.rhythmeta.chunithmd.ui.dan.DanScreen
 import org.rhythmeta.chunithmd.ui.plate.PlateProgressHomeCard
 import org.rhythmeta.chunithmd.ui.plate.PlateProgressScreen
+import org.rhythmeta.chunithmd.shared.bestRecordsBySheet
 import org.rhythmeta.chunithmd.shared.OverPowerCalculator
 import org.rhythmeta.chunithmd.shared.OverPowerSort
 import org.rhythmeta.chunithmd.ui.components.AutoHidePageSwitcher
@@ -238,6 +242,8 @@ internal sealed interface AppRoute : NavKey {
     @Serializable data object ConstantTable : AppRoute
     @Serializable data object OverPower : AppRoute
     @Serializable data class OverPowerLevel(val level: String, val hot: Boolean) : AppRoute
+    @Serializable data object Dan : AppRoute
+    @Serializable data class DanDetail(val version: String, val className: String) : AppRoute
     @Serializable data object PlateProgress : AppRoute
     @Serializable data object Collections : AppRoute
     @Serializable data class CollectionDetail(val collectionId: String) : AppRoute
@@ -647,8 +653,7 @@ private fun CatalogApp(
     }
     val favoriteSongIds by favoriteSongRepository.favoriteSongIds.collectAsState(initial = emptySet())
     val scoresBySheetKey = remember(profileScores) {
-        profileScores.groupBy(ScoreRecord::sheetKey)
-            .mapValues { (_, records) -> records.maxByOrNull(ScoreRecord::score)!! }
+        profileScores.bestRecordsBySheet()
     }
     val profileVersions = remember(bundle) {
         org.rhythmeta.chunithmd.shared.ProfileServer.entries.associateWith { server ->
@@ -1381,6 +1386,18 @@ private fun CatalogApp(
                                 )
                             }
                         }
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+                            ) {
+                                DanHomeCard(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { pushRoute(AppRoute.Dan) },
+                                )
+                                Spacer(Modifier.weight(1f))
+                            }
+                        }
                     }
                 }
                 2 -> CompositionLocalProvider(LocalCatalogCoverTransition provides catalogCoverTransition) {
@@ -1539,7 +1556,7 @@ private fun CatalogApp(
             }
             if (navBackStack.lastOrNull() == AppRoute.Wahlap || navBackStack.lastOrNull() == AppRoute.Otogame || navBackStack.lastOrNull() == AppRoute.OtogameLogin || navBackStack.lastOrNull() == AppRoute.Lxns || navBackStack.lastOrNull() == AppRoute.DivingFish || navBackStack.lastOrNull() == AppRoute.CommunityAliases || navBackStack.lastOrNull() == AppRoute.Account || navBackStack.lastOrNull() == AppRoute.Theme || navBackStack.lastOrNull() == AppRoute.Resources || navBackStack.lastOrNull() == AppRoute.Profiles || navBackStack.lastOrNull() == AppRoute.BestTable || navBackStack.lastOrNull() == AppRoute.RandomSong || navBackStack.lastOrNull() == AppRoute.Recommendations || navBackStack.lastOrNull() == AppRoute.ScoreQuery || navBackStack.lastOrNull() == AppRoute.ConstantTable || navBackStack.lastOrNull() == AppRoute.PlateProgress) {
                 navBackStack.removeLastOrNull()
-            } else if (currentRoute is AppRoute.ChartPreview || currentRoute == AppRoute.OverPower || currentRoute is AppRoute.OverPowerLevel || navBackStack.lastOrNull() is AppRoute.SongDetail || navBackStack.lastOrNull() is AppRoute.CatalogSongDetail || navBackStack.lastOrNull() == AppRoute.Collections || navBackStack.lastOrNull() is AppRoute.CollectionDetail) {
+            } else if (currentRoute == AppRoute.Dan || currentRoute is AppRoute.DanDetail || currentRoute is AppRoute.ChartPreview || currentRoute == AppRoute.OverPower || currentRoute is AppRoute.OverPowerLevel || navBackStack.lastOrNull() is AppRoute.SongDetail || navBackStack.lastOrNull() is AppRoute.CatalogSongDetail || navBackStack.lastOrNull() == AppRoute.Collections || navBackStack.lastOrNull() is AppRoute.CollectionDetail) {
                 navBackStack.removeLastOrNull()
             } else if (navBackStack.size > 1) {
                 navBackStack.removeLastOrNull()
@@ -1901,6 +1918,34 @@ private fun CatalogApp(
                     jacketBaseUrl = manifest?.assets?.jacketBaseUrl.orEmpty(), localJacketPath = repository::localJacketPath,
                     modifier = Modifier.nestedScroll(connection),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 12.dp, bottom = 36.dp),
+                    onOpenSong = { pushRoute(AppRoute.SongDetail(it)) },
+                )
+            }
+        }
+        entry<AppRoute.Dan>(
+            transition = SettingsDetailTransition,
+            swipeDismiss = if (predictiveBackEnabled) NavSwipeDirection.LeftToRight else NavSwipeDirection.None,
+        ) {
+            AppFrame(23, MiuixScrollBehavior(), titleOverride = tr("段位认定")) { padding, connection ->
+                DanScreen(
+                    padding, connection, bundle = catalogBundle,
+                    onOpenResources = { pushRoute(AppRoute.Resources) },
+                    onOpenClass = { version, name -> pushRoute(AppRoute.DanDetail(version, name)) },
+                )
+            }
+        }
+        entry<AppRoute.DanDetail>(
+            transition = SettingsDetailTransition,
+            swipeDismiss = if (predictiveBackEnabled) NavSwipeDirection.LeftToRight else NavSwipeDirection.None,
+        ) { route ->
+            AppFrame(24, MiuixScrollBehavior(), titleOverride = route.className) { padding, connection ->
+                DanScreen(
+                    padding, connection, route.version, route.className,
+                    onOpenResources = { pushRoute(AppRoute.Resources) },
+                    bundle = catalogBundle,
+                    scores = scoresBySheetKey,
+                    jacketBaseUrl = manifest?.assets?.jacketBaseUrl.orEmpty(),
+                    localJacketPath = repository::localJacketPath,
                     onOpenSong = { pushRoute(AppRoute.SongDetail(it)) },
                 )
             }
