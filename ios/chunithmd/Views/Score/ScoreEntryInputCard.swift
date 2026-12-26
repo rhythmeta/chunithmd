@@ -7,8 +7,7 @@ struct ScoreEntryInputCard: View {
     @Binding var combo: String
     @Binding var chain: String
     let rank: String
-    let validation: String?
-    let focus: FocusState<Bool>.Binding
+    @Binding var focus: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var scoreFontSize = 48
 
@@ -20,12 +19,13 @@ struct ScoreEntryInputCard: View {
         VStack(spacing: 20) {
             VStack(spacing: 12) {
                 Text(tr("分数")).font(.subheadline).foregroundStyle(.secondary)
-                // Keep raw text so malformed pasted input cannot silently retain an earlier valid score.
-                TextField("0", text: $scoreText)
-                    .font(.system(size: scoreFontSize, weight: .black, design: .rounded)).monospacedDigit()
-                    .foregroundStyle(.primary).multilineTextAlignment(.center)
-                    .keyboardType(.numberPad).submitLabel(.done).focused(focus)
-                    .minimumScaleFactor(0.5).accessibilityLabel(tr("分数"))
+                ScoreNumberField(text: $scoreText, focused: $focus, placeholder: "0", fontSize: scoreFontSize) { raw in
+                    if raw.isEmpty { return "" }
+                    guard raw.filter(\.isNumber).count <= 7,
+                          let score = ChunithmScoreRules.shared.parseEntryScore(raw: raw) else { return nil }
+                    return raw.allSatisfy { $0.isASCII && $0.isNumber } ? raw : score.stringValue
+                }
+                    .accessibilityLabel(tr("分数"))
                     .accessibilityIdentifier("score-entry-score")
             }
             row {
@@ -37,10 +37,6 @@ struct ScoreEntryInputCard: View {
                     .accessibilityLabel(tr("评价")).accessibilityValue(rank)
                 ScoreEntryStatusMenu(title: tr("CLEAR 状态"), symbol: "flag.checkered", tint: .orange,
                     options: ClearType.entries.reversed().map { ($0.wireValue, $0.displayName) }, selection: $clear)
-            }
-            if let validation {
-                Label(validation, systemImage: "exclamationmark.circle.fill")
-                    .font(.footnote).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)
             }
             row {
                 ScoreEntryStatusMenu(title: tr("COMBO 状态"), symbol: "target", tint: .green,

@@ -21,7 +21,7 @@ struct ScoreEntryView: View {
     @State private var loaded = false
     @State private var ownerID: String?
     @State private var ownerRegion: String?
-    @FocusState private var scoreFocused: Bool
+    @State private var scoreFocused = false
 
     init(song: CatalogSongViewData, sheet: CatalogSongViewData.Sheet, initialScore: Int? = nil,
          initialClear: String = "clear", profileID: String? = nil, region: String? = nil) {
@@ -31,10 +31,6 @@ struct ScoreEntryView: View {
 
     private var parsedScore: Int32? { ChunithmScoreRules.shared.parseEntryScore(raw: scoreText)?.int32Value }
     private var rank: String { parsedScore.map { ChunithmScoreRules.shared.rank(score: $0) } ?? "—" }
-    private var validation: String? {
-        scoreText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || parsedScore != nil
-            ? nil : tr("请输入 0–1,010,000 之间的整数分数。")
-    }
     private var history: [ScoreRecord] { personal.history(songID: song.id, sheetID: sheet.id, sort: .score) }
     private var best: BestScoreSummary? { personal.bridge.bestHistorySummary(records: history) }
     private var tint: AnyShapeStyle { difficultyStyle(sheet.difficulty, type: sheet.type) }
@@ -49,7 +45,7 @@ struct ScoreEntryView: View {
                 VStack(spacing: 24) {
                     ScoreEntryHeader(song: song, sheet: sheet)
                     ScoreEntryInputCard(scoreText: $scoreText, clear: $clear, combo: $combo, chain: $chain,
-                        rank: rank, validation: validation, focus: $scoreFocused)
+                        rank: rank, focus: $scoreFocused)
                     if let best {
                         ScoreEntryBestCard(best: best, date: history.first.map { Date(timeIntervalSince1970: Double($0.playedAt) / 1000) }, tint: tint)
                     }
