@@ -178,7 +178,7 @@ cd android
 ./gradlew :shared:testAndroidHostTest :app:compileDebugKotlin
 ```
 
-Run iOS UI tests with Product → Test in Xcode. To update translations, edit `localization/strings.json`, run `python3 scripts/generate-localization.py`, and commit the generated `Translations.kt` alongside the source changes.
+Run iOS UI tests with Product → Test in Xcode. To update translations, edit `localization/strings.json`, then run `python3 scripts/generate-localization.py --check`. Gradle generates `Translations.kt` at build time. Commit only the source catalog.
 
 #### Catalog and scanner models
 

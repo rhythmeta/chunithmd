@@ -54,7 +54,7 @@ Android 扫描页沿用 maimaid 的全屏相机布局：右上角进入相册，
 
 `PersonalDataBridge` 在 KMP 中复用成绩、Rating、推荐、牌子、导入和分享规则。Swift 的 Store 将共享状态转换为界面数据。
 
-iOS 通过 `Utils/Localization.swift` 的 `tr` 调用 KMP `AppStrings`。应用启动时使用共享的 `AppLanguage.resolve` 解析系统／应用语言，支持简体中文、繁体中文、英文和日文。翻译只维护在 `localization/strings.json`，带参数的文案使用 `{0}` 等占位符；歌曲名称、用户输入和存储用枚举值不翻译。`scripts/generate-localization.py --check` 同时检查 Swift 文案接入和共享翻译是否同步。
+iOS 通过 `Utils/Localization.swift` 的 `tr` 调用 KMP `AppStrings`。应用启动时使用共享的 `AppLanguage.resolve` 解析系统／应用语言，支持简体中文、繁体中文、英文和日文。翻译只维护在 `localization/strings.json`，带参数的文案使用 `{0}` 等占位符；歌曲名称、用户输入和存储用枚举值不翻译。`scripts/generate-localization.py --check` 检查 Swift 文案、翻译完整性和占位符。Gradle 构建时自动生成共享翻译表。
 
 Best 表沿用 maimaid 的分组列表、版本选择弹层和容量输入布局。版本覆盖仅在当前页面有效；B/N 容量由 KMP 校验并保存到 portable snapshot，复用既有 `android.chunithmd.best.*_count` 备份键。`BestTableResponse` 在共享层生成分组、Rating 和均值，界面与分享使用同一份结果。成绩行展示 Rank、分数、状态徽章、单曲 Rating 和定数，并接入歌曲详情的原生缩放转场。
 

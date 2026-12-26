@@ -44,7 +44,7 @@ struct DanTrackRow: View {
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(tint.opacity(0.12), in: Capsule())
                     } else if pool == nil && match?.variants.isEmpty != false {
-                        Text(tr(available ? "暂无成绩" : "未收录"))
+                        Text(available ? tr("暂无成绩") : tr("未收录"))
                             .font(.caption2.bold()).foregroundStyle(.secondary)
                     }
                     if available {

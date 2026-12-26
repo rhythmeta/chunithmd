@@ -42,20 +42,32 @@ internal fun rememberPageSwitcherScroll(visible: Boolean, onVisibleChange: (Bool
     val update by rememberUpdatedState(onVisibleChange)
     val threshold = with(LocalDensity.current) { (if (visible) 36.dp else 56.dp).toPx() }
     return remember(visible, threshold) {
-        object : NestedScrollConnection {
-            private var distance = 0f
+        VisibilityScroll(threshold, threshold, { visible }) { update(it) }
+    }
+}
 
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.UserInput && available.y != 0f) {
-                    val delta = if (visible) -available.y else available.y
-                    distance = if (delta > 0f) distance + delta else 0f
-                    if (distance >= threshold) {
-                        distance = 0f
-                        update(!visible)
-                    }
-                }
-                return Offset.Zero
-            }
+internal class VisibilityScroll(
+    private val showPx: Float,
+    private val hidePx: Float,
+    private val visible: (() -> Boolean)? = null,
+    private val onChange: (Boolean) -> Unit,
+) : NestedScrollConnection {
+    private var distance = 0f
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        val dy = available.y
+        if (source != NestedScrollSource.UserInput || dy == 0f) return Offset.Zero
+        val show = dy > 0f
+        // Only consecutive motion in one direction counts toward the threshold.
+        if (visible?.invoke() == show) {
+            distance = 0f
+            return Offset.Zero
         }
+        distance = if (show == (distance > 0f)) distance + dy else dy
+        if (distance >= showPx || distance <= -hidePx) {
+            distance = 0f
+            onChange(show)
+        }
+        return Offset.Zero
     }
 }

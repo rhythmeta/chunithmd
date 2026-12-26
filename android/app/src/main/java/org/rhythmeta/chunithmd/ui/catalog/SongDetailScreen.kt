@@ -1604,10 +1604,6 @@ internal fun ScoreEntrySheet(
     ExpandableBottomSheet(
         visible = visible,
         onDismissRequest = onDismiss,
-        expandActionLabel = tr("展开"),
-        collapseActionLabel = tr("收起到半屏"),
-        expandedStateDescription = tr("已全屏展开"),
-        halfExpandedStateDescription = tr("半屏"),
         header = {
             MiuixIconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterStart)) {
                 MiuixIcon(Icons.Rounded.Close, contentDescription = tr("取消"))

@@ -2,6 +2,7 @@ package org.rhythmeta.chunithmd.ui.best
 
 import org.rhythmeta.chunithmd.shared.localization.tr
 
+import org.rhythmeta.chunithmd.ui.components.PosterPainter
 import android.content.Context
 import android.content.res.AssetManager
 import android.graphics.Bitmap
@@ -12,14 +13,9 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
 import android.graphics.drawable.Drawable
-import android.graphics.fonts.Font
-import android.graphics.fonts.FontFamily
-import android.graphics.fonts.FontStyle
 import android.os.Build
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
@@ -115,11 +111,8 @@ internal object BestTableImageExporter {
         private val date: LocalDate,
         darkTheme: Boolean,
         private val appIcon: Drawable?,
-        private val assets: AssetManager,
-    ) {
-        private val palette = Palette(darkTheme)
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
-        private val typefaces = HashMap<Int, Typeface>()
+        assets: AssetManager,
+    ) : PosterPainter(assets, darkTheme) {
         private val entries = newEntries + bestEntries
         private val newSection = PosterSection(tr("新曲"), "N$newCount", "NEW RATING", newEntries, newCount, NEW_ACCENT)
         private val oldSection = PosterSection(tr("旧曲"), "B$bestCount", "OLD RATING", bestEntries, bestCount, OLD_ACCENT)
@@ -627,36 +620,6 @@ internal object BestTableImageExporter {
                 .filter { it.count > 0 }
         }
 
-        // --- Text -----------------------------------------------------------------------------
-
-        /**
-         * Draws [value] and returns the width it occupied, including tracking.
-         *
-         * Canvas 2D's `letterSpacing` adds the tracking after every character (so it counts
-         * toward `measureText`), which is what the right-aligned numbers below rely on.
-         */
-        private fun drawText(
-            canvas: Canvas,
-            value: String,
-            x: Float,
-            baseline: Float,
-            size: Float,
-            color: Int,
-            weight: Int = 400,
-            align: Paint.Align = Paint.Align.LEFT,
-            tracking: Float = 0f,
-            maxWidth: Float? = null,
-        ): Float {
-            if (value.isEmpty()) return 0f
-            val text = if (maxWidth == null) value else truncateToWidth(value, maxWidth, size, weight, tracking)
-            if (text.isEmpty()) return 0f
-            applyText(size, color, weight)
-            val width = measureApplied(text, tracking)
-            val left = if (align == Paint.Align.RIGHT) x - width else if (align == Paint.Align.CENTER) x - width / 2f else x
-            drawWithTracking(canvas, text, left, baseline, tracking)
-            return width
-        }
-
         private fun drawStripedText(canvas: Canvas, value: String, x: Float, baseline: Float, size: Float, weight: Int): Float {
             applyText(size, Color.WHITE, weight)
             val width = paint.measureText(value)
@@ -666,95 +629,10 @@ internal object BestTableImageExporter {
             return width
         }
 
-        private fun drawWithTracking(canvas: Canvas, text: String, left: Float, baseline: Float, tracking: Float) {
-            if (tracking == 0f) {
-                canvas.drawText(text, left, baseline, paint)
-                return
-            }
-            val advances = runAdvances(text)
-            var cursor = left
-            text.indices.forEach { index ->
-                canvas.drawText(text, index, index + 1, cursor, baseline, paint)
-                cursor += advances[index] + tracking
-            }
-        }
-
-        /** Sum of shaped advances plus tracking after every character, like Canvas 2D's measureText. */
-        private fun measureApplied(text: String, tracking: Float): Float =
-            if (tracking == 0f) paint.measureText(text) else runAdvances(text).sum() + tracking * text.length
-
-        private fun measure(value: String, size: Float, weight: Int, tracking: Float = 0f): Float {
-            if (value.isEmpty()) return 0f
-            applyText(size, Color.WHITE, weight)
-            return measureApplied(value, tracking)
-        }
-
-        private fun runAdvances(text: String): FloatArray {
-            val advances = FloatArray(text.length)
-            paint.getTextRunAdvances(text.toCharArray(), 0, text.length, 0, text.length, false, advances, 0)
-            return advances
-        }
-
-        private fun truncateToWidth(text: String, maxWidth: Float, size: Float, weight: Int, tracking: Float): String {
-            if (maxWidth <= 0f) return ""
-            if (measure(text, size, weight, tracking) <= maxWidth) return text
-            var low = 0
-            var high = text.length
-            while (low < high) {
-                val middle = ceil((low + high) / 2.0).toInt()
-                if (measure(text.take(middle) + "…", size, weight, tracking) <= maxWidth) low = middle else high = middle - 1
-            }
-            return text.take(low) + "…"
-        }
-
-        private fun inkBounds(text: String, size: Float, weight: Int): Rect {
-            applyText(size, Color.WHITE, weight)
-            return Rect().also { paint.getTextBounds(text, 0, text.length, it) }
-        }
-
-        /** Glyph ink above the baseline, like Canvas 2D's `actualBoundingBoxAscent`. */
-        private fun inkAscent(text: String, size: Float, weight: Int): Float = -inkBounds(text, size, weight).top.toFloat()
-
-        /** Glyph ink below the baseline, like Canvas 2D's `actualBoundingBoxDescent`. */
-        private fun inkDescent(text: String, size: Float, weight: Int): Float = inkBounds(text, size, weight).bottom.toFloat()
-
-        /** Vertical centre of the glyph ink relative to the baseline. */
-        private fun inkMid(text: String, size: Float, weight: Int): Float {
-            val bounds = inkBounds(text, size, weight)
-            return (-bounds.top - bounds.bottom) / 2f
-        }
-
-        private fun applyText(size: Float, color: Int, weight: Int) {
-            paint.style = Paint.Style.FILL
-            paint.shader = null
-            paint.color = color
-            paint.textSize = size
-            paint.textAlign = Paint.Align.LEFT
-            paint.typeface = typefaceFor(weight)
-        }
-
-        /**
-         * Sora carries the Latin and numeric rhythm; Japanese/Chinese titles have no glyphs in
-         * it, so the typeface is explicitly paired with the system fallback chain, weighted the
-         * same as the run so CJK labels keep their design weight.
-         */
-        private fun typefaceFor(weight: Int): Typeface = typefaces.getOrPut(weight) {
-            runCatching {
-                val font = Font.Builder(assets, SORA_ASSET).setFontVariationSettings("'wght' $weight").build()
-                Typeface.CustomFallbackBuilder(FontFamily.Builder(font).build())
-                    .setStyle(FontStyle(weight.coerceIn(1, 1000), FontStyle.FONT_SLANT_UPRIGHT))
-                    .setSystemFallback("sans-serif")
-                    .build()
-            }.getOrNull() ?: Typeface.create("sans-serif", if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
-        }
-
         // --- Shapes and paints ----------------------------------------------------------------
 
         private fun fillRoundRect(canvas: Canvas, left: Float, top: Float, width: Float, height: Float, radius: Float, color: Int) {
-            paint.style = Paint.Style.FILL
-            paint.shader = null
-            paint.color = color
-            canvas.drawRoundRect(RectF(left, top, left + width, top + height), radius, radius, paint)
+            fillRoundRect(canvas, RectF(left, top, left + width, top + height), color, radius)
         }
 
         private fun fillRoundRect(canvas: Canvas, left: Float, top: Float, width: Float, height: Float, radius: Float, shader: Shader) {
@@ -773,44 +651,11 @@ internal object BestTableImageExporter {
             paint.style = Paint.Style.FILL
         }
 
-        private fun fillCircle(canvas: Canvas, x: Float, y: Float, radius: Float, color: Int) {
-            paint.style = Paint.Style.FILL
-            paint.shader = null
-            paint.color = color
-            canvas.drawCircle(x, y, radius, paint)
-        }
-
-        private fun strokeLine(canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float, color: Int, strokeWidth: Float = 1f) {
-            paint.style = Paint.Style.STROKE
-            paint.shader = null
-            paint.color = color
-            paint.strokeWidth = strokeWidth
-            canvas.drawLine(x1, y1, x2, y2, paint)
-            paint.style = Paint.Style.FILL
-        }
-
         /** Repeated black/crimson bands, built like the app's repeated ULTIMA linear gradient. */
         private fun stripeShader(x: Float, y: Float, width: Float, height: Float): Shader =
             LinearGradient(x, y + height, x + max(width, height), y, ULTIMA_COLORS, ULTIMA_POSITIONS, Shader.TileMode.CLAMP)
 
         // --- Palette and formatting -----------------------------------------------------------
-
-        private class Palette(dark: Boolean) {
-            val background = if (dark) 0xFF111316.toInt() else 0xFFF6F6F6.toInt()
-            val header = if (dark) 0xFF181B20.toInt() else 0xFFF1F1F1.toInt()
-            val headerGlow = if (dark) 0xFF252B33.toInt() else 0xFFE8E8E8.toInt()
-            val card = if (dark) 0xFF1D2026.toInt() else 0xFFFFFFFF.toInt()
-            val primary = if (dark) 0xFFEEF0F2.toInt() else 0xFF292929.toInt()
-            val secondary = if (dark) 0xFF9A9FA9.toInt() else 0xFF898989.toInt()
-            val subtle = if (dark) 0xFF5D646F.toInt() else 0xFFB6B6B6.toInt()
-            val line = if (dark) 0xFF2C3139.toInt() else 0xFFE0E0E0.toInt()
-            val accent = if (dark) 0xFFB0BBC6.toInt() else 0xFF777777.toInt()
-            val ghost = accent
-            val wash = if (dark) 0xFF242931.toInt() else 0xFFE9E9E9.toInt()
-            val jacketOverlay = if (dark) 0xDB121214.toInt() else 0xD4222222.toInt()
-            val rankOnJacket = 0xFFF3DDB0.toInt()
-            val rankOnJacketSoft = 0xFFF3E8CF.toInt()
-        }
 
         private data class PosterSection(
             val title: String,
@@ -832,12 +677,7 @@ internal object BestTableImageExporter {
 
         private fun formatGrouped(value: Double): String = String.format(Locale.ROOT, "%,d", value.roundToInt())
 
-        private fun formatGrouped(value: Int): String = String.format(Locale.ROOT, "%,d", value)
-
         private fun fixed(value: Double, decimals: Int): String = String.format(Locale.ROOT, "%.${decimals}f", value)
-
-        private fun withAlpha(color: Int, alpha: Float): Int =
-            Color.argb((alpha * 255f).roundToInt(), Color.red(color), Color.green(color), Color.blue(color))
 
         private fun difficultyOrder(value: String): Int = DIFFICULTY_ORDER.indexOf(value)
 
@@ -921,7 +761,6 @@ internal object BestTableImageExporter {
     private const val NEW_ACCENT = 0xFFCB907D.toInt()
     private const val OLD_ACCENT = 0xFF75A18E.toInt()
 
-    private const val SORA_ASSET = "fonts/Sora.ttf"
 
     private val ULTIMA_COLORS = ULTIMA_STRIPE_STOPS.map { it.second.toArgb() }.toIntArray()
     private val ULTIMA_POSITIONS = ULTIMA_STRIPE_STOPS.map { it.first }.toFloatArray()

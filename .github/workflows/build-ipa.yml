@@ -10,6 +10,7 @@ name: Build chunithmd IPA
       - android/gradlew
       - android/*.gradle.kts
       - android/gradle.properties
+      - localization/strings.json
       - scripts/build-number.sh
       - scripts/package-ipa.sh
       - scripts/chunithmd-ios-ci-update.mjs

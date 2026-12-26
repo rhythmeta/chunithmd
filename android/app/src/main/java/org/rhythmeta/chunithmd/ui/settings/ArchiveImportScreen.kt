@@ -6,7 +6,6 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Download
@@ -23,7 +22,6 @@ import org.rhythmeta.chunithmd.shared.importing.ArchiveImportPolicy
 import org.rhythmeta.chunithmd.shared.importing.InvalidArchive
 import org.rhythmeta.chunithmd.shared.importing.ScoreImportResult
 import org.rhythmeta.chunithmd.shared.localization.tr
-import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -93,12 +91,7 @@ fun ArchiveImportScreen(
         }
     }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        state = rememberTopBarLazyListState(),
-        contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    ImportList(modifier, contentTopPadding) {
         importHeader(profile, rating, Icons.Rounded.FileOpen, tr("存档导入"),
             tr("将 JSON 存档中的游玩记录和最高成绩导入当前档案。"))
         item {

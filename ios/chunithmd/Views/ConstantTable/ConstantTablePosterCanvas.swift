@@ -1,20 +1,13 @@
 import CoreGraphics
-import CoreText
 import Foundation
 import Shared
-
-enum ConstantTablePosterTextAlignment {
-    case left
-    case center
-    case right
-}
 
 /// Core Graphics painter for the exported constant-table poster.
 ///
 /// Direct translation of `web-preview/constant-table/app.js`: the same logical coordinates,
 /// baselines and ink-box rules as the Android exporter, so both native images line up with the
 /// approved prototype.
-struct ConstantTablePosterCanvas {
+struct ConstantTablePosterCanvas: PosterCanvas {
     let context: CGContext
     let document: ConstantTablePosterDocument
     let palette: BestTablePosterPalette
@@ -59,7 +52,7 @@ struct ConstantTablePosterCanvas {
              color: palette.accent, weight: 600, alignment: .right, tracking: 2.5)
         text(document.rangeText, x: 1415, baseline: 135, size: 94, color: palette.primary,
              weight: 800, alignment: .right, tracking: -6)
-        strokeLine(from: CGPoint(x: 44, y: 165), to: CGPoint(x: 1416, y: 165), color: palette.line)
+        strokeLine(from: CGPoint(x: 44, y: 165), to: CGPoint(x: 1416, y: 165), color: palette.line, width: 0.8)
 
         if document.worldsEnd {
             fillWeAccentCircle(center: CGPoint(x: 49, y: 198), radius: 3.5)
@@ -69,11 +62,11 @@ struct ConstantTablePosterCanvas {
         text(String(document.entries.count), x: 62, baseline: 206, size: 30, color: palette.primary,
              weight: 750, tracking: -1.2)
         text(document.labels.charts, x: 62, baseline: 226, size: 9, color: palette.secondary, maxWidth: 135)
-        strokeLine(from: CGPoint(x: 200, y: 187), to: CGPoint(x: 200, y: 227), color: palette.line)
+        strokeLine(from: CGPoint(x: 200, y: 187), to: CGPoint(x: 200, y: 227), color: palette.line, width: 0.8)
         let groupCount = document.sections.isEmpty ? "0" : String(format: "%02d", Int32(document.sections.count))
         text(groupCount, x: 231, baseline: 206, size: 30, color: palette.primary, weight: 750, tracking: -1.2)
         text(document.labels.groups, x: 231, baseline: 226, size: 9, color: palette.secondary, maxWidth: 105)
-        strokeLine(from: CGPoint(x: 340, y: 187), to: CGPoint(x: 340, y: 227), color: palette.line)
+        strokeLine(from: CGPoint(x: 340, y: 187), to: CGPoint(x: 340, y: 227), color: palette.line, width: 0.8)
 
         if document.includesScores {
             let total = max(document.entries.count, 1)
@@ -88,7 +81,7 @@ struct ConstantTablePosterCanvas {
             drawDistribution(document.labels.combo, x: 1002, width: 194, buckets: comboBuckets)
             drawDistribution(document.labels.chain, x: 1222, width: 194, buckets: chainBuckets)
         } else {
-            strokeLine(from: CGPoint(x: 514, y: 187), to: CGPoint(x: 514, y: 227), color: palette.line)
+            strokeLine(from: CGPoint(x: 514, y: 187), to: CGPoint(x: 514, y: 227), color: palette.line, width: 0.8)
             text(dateText(document.date), x: 546, baseline: 206, size: 30, color: palette.primary,
                  weight: 750, tracking: -0.8)
             text(document.labels.generated, x: 546, baseline: 226, size: 9, color: palette.secondary)
@@ -139,7 +132,7 @@ struct ConstantTablePosterCanvas {
     }
 
     private mutating func drawFilterSummary() {
-        strokeLine(from: CGPoint(x: 44, y: 248), to: CGPoint(x: 1416, y: 248), color: palette.line)
+        strokeLine(from: CGPoint(x: 44, y: 248), to: CGPoint(x: 1416, y: 248), color: palette.line, width: 0.8)
         text(document.labels.filters, x: 44, baseline: 280, size: 11, color: palette.primary,
              weight: 650, maxWidth: 150)
         let separator = ConstantTablePosterKt.constantTablePosterFilterSeparator()
@@ -258,7 +251,7 @@ struct ConstantTablePosterCanvas {
             count: section.entries.count,
             includesScores: document.includesScores
         )
-        strokeLine(from: CGPoint(x: 44, y: top), to: CGPoint(x: 1416, y: top), color: palette.line)
+        strokeLine(from: CGPoint(x: 44, y: top), to: CGPoint(x: 1416, y: top), color: palette.line, width: 0.8)
         if document.worldsEnd {
             fillWeAccentBar(CGRect(x: 44, y: top + 23, width: 3, height: 36))
         } else {
@@ -442,7 +435,7 @@ struct ConstantTablePosterCanvas {
     }
 
     private mutating func drawFooter(top: CGFloat) {
-        strokeLine(from: CGPoint(x: 44, y: top + 5), to: CGPoint(x: 1416, y: top + 5), color: palette.line)
+        strokeLine(from: CGPoint(x: 44, y: top + 5), to: CGPoint(x: 1416, y: top + 5), color: palette.line, width: 0.8)
         text("made with chunithmd", x: 44, baseline: top + 41, size: 12,
              color: palette.accent, weight: 650, tracking: 0.2)
         text("DESIGNED BY SHIKOCHIN", x: 44, baseline: top + 59, size: 7.5,
@@ -451,62 +444,6 @@ struct ConstantTablePosterCanvas {
              color: palette.secondary, weight: 500, alignment: .right)
         text(dateText(document.date), x: 1416, baseline: top + 58, size: 8,
              color: palette.subtle, weight: 500, alignment: .right, tracking: 0.8)
-    }
-
-    // MARK: - Text
-
-    @discardableResult
-    mutating func text(
-        _ value: String,
-        x: CGFloat,
-        baseline: CGFloat,
-        size: CGFloat,
-        color: CGColor,
-        weight: Int = 400,
-        alignment: ConstantTablePosterTextAlignment = .left,
-        tracking: CGFloat = 0,
-        maxWidth: CGFloat? = nil
-    ) -> CGFloat {
-        guard !value.isEmpty else { return 0 }
-        var line = makeLine(value, size: size, weight: weight, color: color, tracking: tracking)
-        var lineWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-        if let maxWidth {
-            guard maxWidth > 0 else { return 0 }
-            if lineWidth > maxWidth {
-                let token = makeLine("…", size: size, weight: weight, color: color)
-                guard let truncated = CTLineCreateTruncatedLine(line, Double(maxWidth), .end, token) else { return 0 }
-                line = truncated
-                lineWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-            }
-        }
-        let left: CGFloat = switch alignment {
-        case .left: x
-        case .center: x - lineWidth / 2
-        case .right: x - lineWidth
-        }
-        context.saveGState()
-        context.translateBy(x: left, y: baseline)
-        context.scaleBy(x: 1, y: -1)
-        context.textMatrix = .identity
-        context.textPosition = .zero
-        CTLineDraw(line, context)
-        context.restoreGState()
-        return lineWidth
-    }
-
-    mutating func inkAscent(_ value: String, size: CGFloat, weight: Int) -> CGFloat {
-        typography.inkBounds(value, size: size, weight: weight).maxY
-    }
-
-    private mutating func makeLine(
-        _ value: String, size: CGFloat, weight: Int, color: CGColor, tracking: CGFloat = 0
-    ) -> CTLine {
-        let attributes: [NSAttributedString.Key: Any] = [
-            NSAttributedString.Key(kCTFontAttributeName as String): typography.font(size: size, weight: weight),
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): color,
-            NSAttributedString.Key(kCTKernAttributeName as String): tracking,
-        ]
-        return CTLineCreateWithAttributedString(NSAttributedString(string: value, attributes: attributes))
     }
 
     private func fillWeAccentBar(_ rect: CGRect) {
@@ -544,53 +481,14 @@ struct ConstantTablePosterCanvas {
         )
     }
 
-    // MARK: - Shapes
-
-    func fillRoundedRect(_ rect: CGRect, color: CGColor, radius: CGFloat = 0) {
-        context.setFillColor(color)
-        context.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
-        context.fillPath()
-    }
-
     func fillRect(_ rect: CGRect, color: CGColor) {
         context.setFillColor(color)
         context.fill(rect)
     }
 
-    func fillCircle(center: CGPoint, radius: CGFloat, color: CGColor) {
-        context.setFillColor(color)
-        context.fillEllipse(in: CGRect(
-            x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2
-        ))
-    }
-
-    func strokeLine(from start: CGPoint, to end: CGPoint, color: CGColor, width: CGFloat = 0.8) {
-        context.setStrokeColor(color)
-        context.setLineWidth(width)
-        context.move(to: start)
-        context.addLine(to: end)
-        context.strokePath()
-    }
-
-    func alpha(_ color: CGColor, _ value: CGFloat) -> CGColor {
-        color.copy(alpha: value) ?? color
-    }
-
-    // MARK: - Formatting
-
     private func groupedInteger(_ value: Int) -> String {
         value.formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_US")))
     }
-
-    private func dateText(_ date: Date) -> String {
-        date.formatted(Self.dateStyle)
-    }
-
-    private static let dateStyle = Date.VerbatimFormatStyle(
-        format: "\(year: .defaultDigits).\(month: .twoDigits).\(day: .twoDigits)",
-        timeZone: .current,
-        calendar: Calendar(identifier: .gregorian)
-    )
 }
 
 extension ConstantTablePosterCanvas {
@@ -602,21 +500,9 @@ extension ConstantTablePosterCanvas {
         jackets: [String: CGImage]
     ) -> CGImage? {
         let scale = ConstantTablePosterLayout.outputScale(height: document.height)
-        let pixelWidth = Int((ConstantTablePosterLayout.width * scale).rounded())
-        let pixelHeight = Int((document.height * scale).rounded())
-        guard let context = CGContext(
-            data: nil,
-            width: pixelWidth,
-            height: pixelHeight,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: BestTablePosterPalette.colorSpace,
-            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        guard let context = makeContext(
+            width: ConstantTablePosterLayout.width, height: document.height, scale: scale
         ) else { return nil }
-        context.setShouldAntialias(true)
-        context.interpolationQuality = .high
-        context.translateBy(x: 0, y: CGFloat(pixelHeight))
-        context.scaleBy(x: scale, y: -scale)
         var canvas = ConstantTablePosterCanvas(
             context: context,
             document: document,

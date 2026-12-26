@@ -178,7 +178,7 @@ cd android
 ./gradlew :shared:testAndroidHostTest :app:compileDebugKotlin
 ```
 
-iOS UI 测试可在 Xcode 中通过 Product → Test 运行。修改翻译时，编辑 `localization/strings.json`，运行 `python3 scripts/generate-localization.py`，并一同提交生成的 `Translations.kt`。
+iOS UI 测试可在 Xcode 中通过 Product → Test 运行。修改翻译时，编辑 `localization/strings.json`，运行 `python3 scripts/generate-localization.py --check`。Gradle 在构建时自动生成 `Translations.kt`，只需提交词库。
 
 #### 曲库与扫描模型
 

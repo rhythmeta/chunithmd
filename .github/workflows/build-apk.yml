@@ -4,6 +4,7 @@ name: Build chunithmd APK
   push:
     paths:
       - android/**
+      - localization/strings.json
       - scripts/build-number.sh
       - scripts/chunithmd-ci-update.mjs
       - scripts/chunithmd-ci-update.test.mjs

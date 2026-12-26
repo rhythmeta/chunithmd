@@ -6,11 +6,6 @@ import org.rhythmeta.chunithmd.ui.components.ScoreEntryCard
 import org.rhythmeta.chunithmd.ui.components.ScoreEntryRankBadge
 import org.rhythmeta.chunithmd.ui.components.ratingTierBrush
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -51,7 +45,6 @@ import org.rhythmeta.chunithmd.ui.components.TrackTopBarContentScroll
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.material.icons.Icons
@@ -169,28 +162,6 @@ private fun RecommendationRow(
         missingScoreLabel = tr("未游玩"),
     ) {
         ScoreEntryRankBadge(result.targetRank, tr("目标 {0}", result.targetRank))
-    }
-}
-
-@Composable
-fun RecommendationPageSwitcher(
-    selectedPage: Int,
-    visible: Boolean,
-    onSelectedPageChange: (Int) -> Unit,
-) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-    ) {
-        TabRowWithContour(
-            tabs = listOf(tr("新曲推荐"), tr("旧曲推荐")),
-            selectedTabIndex = selectedPage,
-            onTabSelected = onSelectedPageChange,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-            minWidth = 112.dp,
-            maxWidth = 180.dp,
-        )
     }
 }
 

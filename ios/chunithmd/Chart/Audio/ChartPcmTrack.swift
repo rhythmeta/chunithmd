@@ -157,13 +157,7 @@ nonisolated final class ChartPcmChunkBuffer: @unchecked Sendable {
     }
 
     func clear() {
-        lock.withLockUnchecked { storage in
-            storage.chunks.removeAll(keepingCapacity: false)
-            storage.current = [Int16](repeating: 0, count: chunkSamples)
-            storage.used = 0
-            storage.totalSamples = 0
-            storage.baseSample = 0
-        }
+        resetAt(startFrame: 0)
     }
 
     /// Drops everything and makes `startFrame` the first frame this buffer can serve.
@@ -175,28 +169,6 @@ nonisolated final class ChartPcmChunkBuffer: @unchecked Sendable {
             storage.totalSamples = 0
             storage.baseSample = startFrame * 2
         }
-    }
-}
-
-/// In-memory source used by tests and as a fallback for very small tracks.
-nonisolated final class ChartMemoryPcmSource: ChartPcmFrameSource, Sendable {
-    private let samples: [Int16]
-    let frameCount: Int64
-
-    init(_ samples: [Int16]) {
-        self.samples = samples
-        frameCount = Int64(samples.count / 2)
-    }
-
-    func readFrames(startFrame: Int64, into out: inout [Int16], outOffset: Int, frames: Int) -> Int {
-        guard frames > 0, startFrame >= 0, startFrame < frameCount else { return 0 }
-        let available = Int(min(Int64(frames), frameCount - startFrame))
-        guard out.count >= outOffset + available * 2 else { return 0 }
-        let sourceIndex = Int(startFrame * 2)
-        for index in 0..<(available * 2) {
-            out[outOffset + index] = samples[sourceIndex + index]
-        }
-        return available
     }
 }
 

@@ -1,7 +1,6 @@
 package org.rhythmeta.chunithmd.ui.settings
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Login
 import androidx.compose.material.icons.rounded.AccountCircle
@@ -20,7 +19,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.rhythmeta.chunithmd.shared.UserProfile
 import org.rhythmeta.chunithmd.shared.importing.OtogameImportController
 import org.rhythmeta.chunithmd.shared.localization.tr
-import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -37,11 +35,7 @@ fun OtogameImportScreen(
     val state by controller.state.collectAsStateWithLifecycle()
     DisposableEffect(controller) { onDispose { controller.cancel() } }
     val ready = state.eligible && state.profileId == profile?.id && catalogReady
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        state = rememberTopBarLazyListState(),
-        contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
-    ) {
+    ImportList(modifier, contentTopPadding, spacing = 0.dp) {
         importHeader(
             profile, rating, Icons.Rounded.AccountCircle,
             tr("从 Otogame 导入"), tr("将 Otogame 的近期游玩记录导入当前档案。"),

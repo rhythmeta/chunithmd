@@ -2,22 +2,17 @@ package org.rhythmeta.chunithmd.ui.constanttable
 
 import org.rhythmeta.chunithmd.shared.localization.tr
 
+import org.rhythmeta.chunithmd.ui.components.PosterPainter
 import android.content.Context
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
-import android.graphics.fonts.Font
-import android.graphics.fonts.FontFamily
-import android.graphics.fonts.FontStyle
 import android.os.Build
 import android.util.Log
 import androidx.annotation.ColorInt
@@ -179,11 +174,8 @@ internal object ConstantTableImageExporter {
         private val versionLine: String,
         private val filterParts: List<ConstantTablePosterFilter>,
         private val worldsEnd: Boolean,
-        private val assets: AssetManager,
-    ) {
-        private val palette = Palette(darkTheme)
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
-        private val typefaces = HashMap<Int, Typeface>()
+        assets: AssetManager,
+    ) : PosterPainter(assets, darkTheme) {
         private val entries = sections.flatMap(ConstantTableSection::entries)
         private val dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy.MM.dd", Locale.ROOT))
         private val rangeText = if (worldsEnd) "★1–5" else rangeLabel.replace('~', '–')
@@ -260,16 +252,16 @@ internal object ConstantTableImageExporter {
             drawText(canvas, if (worldsEnd) "WORLD'S END" else "CHART CONSTANT", 1415f, 47f, 10f, palette.accent, 600, Paint.Align.RIGHT, 2.5f)
             val rangeSize = min(94f, 600f / max(1f, measure(rangeText, 94f, 800)) * 94f)
             drawText(canvas, rangeText, 1415f, 135f, rangeSize, palette.primary, 800, Paint.Align.RIGHT, -6f)
-            line(canvas, 44f, 165f, 1416f, 165f, palette.line)
+            strokeLine(canvas, 44f, 165f, 1416f, 165f, palette.line, .8f)
 
-            if (worldsEnd) drawWeAccentDot(canvas, 49f, 198f, 3.5f) else circle(canvas, 49f, 198f, 3.5f, palette.green)
+            if (worldsEnd) drawWeAccentDot(canvas, 49f, 198f, 3.5f) else fillCircle(canvas, 49f, 198f, 3.5f, palette.green)
             drawText(canvas, entries.size.toString(), 62f, 206f, 30f, palette.primary, 750, tracking = -1.2f)
             drawText(canvas, labels.charts, 62f, 226f, 9f, palette.secondary, maxWidth = 135f)
-            line(canvas, 200f, 187f, 200f, 227f, palette.line)
+            strokeLine(canvas, 200f, 187f, 200f, 227f, palette.line, .8f)
             val groupCount = if (sections.isEmpty()) "0" else sections.size.toString().padStart(2, '0')
             drawText(canvas, groupCount, 231f, 206f, 30f, palette.primary, 750, tracking = -1.2f)
             drawText(canvas, labels.groups, 231f, 226f, 9f, palette.secondary, maxWidth = 105f)
-            line(canvas, 340f, 187f, 340f, 227f, palette.line)
+            strokeLine(canvas, 340f, 187f, 340f, 227f, palette.line, .8f)
             val primaryValue = if (includeScores) {
                 val percent = if (entries.isEmpty()) 0.0 else stats.playedCount * 100.0 / entries.size
                 String.format(Locale.ROOT, "%.1f%%", percent)
@@ -292,7 +284,7 @@ internal object ConstantTableImageExporter {
                 drawDistribution(canvas, labels.combo, 1002f, 194f, comboBuckets(entries))
                 drawDistribution(canvas, labels.chain, 1222f, 194f, chainBuckets(entries))
             } else {
-                line(canvas, 514f, 187f, 514f, 227f, palette.line)
+                strokeLine(canvas, 514f, 187f, 514f, 227f, palette.line, .8f)
                 drawText(canvas, dateLabel, 546f, 206f, 30f, palette.primary, 750, tracking = -.8f)
                 drawText(canvas, labels.generated, 546f, 226f, 9f, palette.secondary)
                 drawDistribution(
@@ -307,7 +299,7 @@ internal object ConstantTableImageExporter {
         }
 
         private fun drawFilterSummary(canvas: Canvas) {
-            line(canvas, 44f, 248f, 1416f, 248f, palette.line)
+            strokeLine(canvas, 44f, 248f, 1416f, 248f, palette.line, .8f)
             drawText(canvas, labels.filters, 44f, 280f, 11f, palette.primary, 650, maxWidth = 150f)
             filterLines.forEachIndexed { row, parts ->
                 var cursor = filterLeft
@@ -385,7 +377,7 @@ internal object ConstantTableImageExporter {
                     val part = if (entries.isEmpty()) 0f else bucket.count.toFloat() / entries.size * width
                     if (part > 0f) {
                         rect(this, x + offset, 199f, part, 7f, bucket.color)
-                        line(this, x + offset, 199f, x + offset, 206f, palette.header, .7f)
+                        strokeLine(this, x + offset, 199f, x + offset, 206f, palette.header, .7f)
                     }
                     offset += part
                 }
@@ -399,7 +391,7 @@ internal object ConstantTableImageExporter {
                     cursor = x
                     baseline += 13f
                 }
-                circle(canvas, cursor + 2f, baseline - 3f, 2.2f, bucket.color)
+                fillCircle(canvas, cursor + 2f, baseline - 3f, 2.2f, bucket.color)
                 drawText(canvas, label, cursor + 9f, baseline, 8f, palette.secondary, 500)
                 cursor += advance
             }
@@ -442,7 +434,7 @@ internal object ConstantTableImageExporter {
 
         private fun drawSection(canvas: Canvas, section: ConstantTableSection, top: Float) {
             val sectionHeight = sectionHeight(section.entries.size)
-            line(canvas, 44f, top, 1416f, top, palette.line)
+            strokeLine(canvas, 44f, top, 1416f, top, palette.line, .8f)
             if (worldsEnd) {
                 paint.style = Paint.Style.FILL
                 paint.shader = android.graphics.LinearGradient(
@@ -483,7 +475,7 @@ internal object ConstantTableImageExporter {
                 val part = if (items.isEmpty()) 0f else bucket.count.toFloat() / items.size * barHeight
                 canvas.withClip(Path().apply { addRoundRect(track, 3f, 3f, Path.Direction.CW) }) {
                     rect(this, 58f, barY + offset, 6f, part, bucket.color)
-                    line(this, 58f, barY + offset, 64f, barY + offset, palette.background, .6f)
+                    strokeLine(this, 58f, barY + offset, 64f, barY + offset, palette.background, .6f)
                 }
                 val fontSize = min(8f, lineHeight * .78f)
                 val baseline = if (alignToSegments) {
@@ -513,7 +505,7 @@ internal object ConstantTableImageExporter {
                         drawText(this, "♪", x + JACKET_SIZE / 2f, y + 58f, 25f, palette.subtle, 500, Paint.Align.CENTER)
                     }
                     if (includeScores && played) {
-                        rect(this, x, y + 75f, JACKET_SIZE, 19f, withAlpha(palette.jacketOverlay, .84f))
+                        rect(this, x, y + 75f, JACKET_SIZE, 19f, withAlpha(0xFF17191D.toInt(), .84f))
                         drawText(
                             this,
                             ChunithmScoreRules.rank(requireNotNull(entry.score)),
@@ -600,7 +592,7 @@ internal object ConstantTableImageExporter {
         }
 
         private fun drawFooter(canvas: Canvas, top: Float) {
-            line(canvas, 44f, top + 5f, 1416f, top + 5f, palette.line)
+            strokeLine(canvas, 44f, top + 5f, 1416f, top + 5f, palette.line, .8f)
             drawText(canvas, "made with chunithmd", 44f, top + 41f, 12f, palette.accent, 650, tracking = .2f)
             drawText(canvas, "DESIGNED BY SHIKOCHIN", 44f, top + 59f, 7.5f, palette.secondary, 500, tracking = 2f)
             drawText(canvas, versionLine, 1416f, top + 40f, 9f, palette.secondary, 500, Paint.Align.RIGHT)
@@ -629,146 +621,13 @@ internal object ConstantTableImageExporter {
             return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sampleSize })
         }
 
-        // --- Text and shapes ----------------------------------------------------------------
-
-        private fun drawText(
-            canvas: Canvas,
-            value: String,
-            x: Float,
-            baseline: Float,
-            size: Float,
-            @ColorInt color: Int,
-            weight: Int = 400,
-            align: Paint.Align = Paint.Align.LEFT,
-            tracking: Float = 0f,
-            maxWidth: Float? = null,
-        ): Float {
-            if (value.isEmpty()) return 0f
-            val content = if (maxWidth == null) value else truncateToWidth(value, maxWidth, size, weight, tracking)
-            if (content.isEmpty()) return 0f
-            applyText(size, color, weight)
-            val width = measureApplied(content, tracking)
-            val left = when (align) {
-                Paint.Align.RIGHT -> x - width
-                Paint.Align.CENTER -> x - width / 2f
-                else -> x
-            }
-            if (tracking == 0f) {
-                canvas.drawText(content, left, baseline, paint)
-            } else {
-                var cursor = left
-                val advances = runAdvances(content)
-                content.indices.forEach { index ->
-                    canvas.drawText(content, index, index + 1, cursor, baseline, paint)
-                    cursor += advances[index] + tracking
-                }
-            }
-            return width
-        }
-
-        private fun measure(value: String, size: Float, weight: Int, tracking: Float = 0f): Float {
-            if (value.isEmpty()) return 0f
-            applyText(size, Color.WHITE, weight)
-            return measureApplied(value, tracking)
-        }
-
-        private fun measureApplied(value: String, tracking: Float): Float =
-            if (tracking == 0f) paint.measureText(value) else runAdvances(value).sum() + tracking * value.length
-
-        private fun runAdvances(value: String): FloatArray {
-            val advances = FloatArray(value.length)
-            paint.getTextRunAdvances(value.toCharArray(), 0, value.length, 0, value.length, false, advances, 0)
-            return advances
-        }
-
-        private fun truncateToWidth(value: String, maxWidth: Float, size: Float, weight: Int, tracking: Float): String {
-            if (maxWidth <= 0f) return ""
-            if (measure(value, size, weight, tracking) <= maxWidth) return value
-            var low = 0
-            var high = value.length
-            while (low < high) {
-                val middle = ceil((low + high) / 2.0).toInt()
-                if (measure(value.take(middle) + "…", size, weight, tracking) <= maxWidth) low = middle else high = middle - 1
-            }
-            return value.take(low) + "…"
-        }
-
-        private fun inkAscent(value: String, size: Float, weight: Int): Float {
-            applyText(size, Color.WHITE, weight)
-            return -Rect().also { paint.getTextBounds(value, 0, value.length, it) }.top.toFloat()
-        }
-
-        private fun applyText(size: Float, @ColorInt color: Int, weight: Int) {
-            paint.style = Paint.Style.FILL
-            paint.shader = null
-            paint.color = color
-            paint.textSize = size
-            paint.textAlign = Paint.Align.LEFT
-            paint.typeface = typefaceFor(weight)
-        }
-
-        private fun typefaceFor(weight: Int): Typeface = typefaces.getOrPut(weight) {
-            runCatching {
-                val font = Font.Builder(assets, SORA_ASSET).setFontVariationSettings("'wght' $weight").build()
-                Typeface.CustomFallbackBuilder(FontFamily.Builder(font).build())
-                    .setStyle(FontStyle(weight.coerceIn(1, 1000), FontStyle.FONT_SLANT_UPRIGHT))
-                    .setSystemFallback("sans-serif")
-                    .build()
-            }.getOrNull() ?: Typeface.create("sans-serif", if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
-        }
-
-        private fun fillRoundRect(canvas: Canvas, rect: RectF, @ColorInt color: Int, radius: Float) {
-            paint.style = Paint.Style.FILL
-            paint.shader = null
-            paint.color = color
-            canvas.drawRoundRect(rect, radius, radius, paint)
-        }
-
         private fun rect(canvas: Canvas, x: Float, y: Float, width: Float, height: Float, @ColorInt color: Int) {
             paint.style = Paint.Style.FILL
             paint.shader = null
             paint.color = color
             canvas.drawRect(x, y, x + width, y + height, paint)
         }
-
-        private fun circle(canvas: Canvas, x: Float, y: Float, radius: Float, @ColorInt color: Int) {
-            paint.style = Paint.Style.FILL
-            paint.shader = null
-            paint.color = color
-            canvas.drawCircle(x, y, radius, paint)
-        }
-
-        private fun line(canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float, @ColorInt color: Int, width: Float = .8f) {
-            paint.style = Paint.Style.STROKE
-            paint.shader = null
-            paint.color = color
-            paint.strokeWidth = width
-            canvas.drawLine(x1, y1, x2, y2, paint)
-            paint.style = Paint.Style.FILL
-        }
     }
-
-    private class Palette(dark: Boolean) {
-        val background = color(if (dark) "#111316" else "#f6f6f6")
-        val header = color(if (dark) "#181b20" else "#f1f1f1")
-        val headerGlow = color(if (dark) "#252b33" else "#e8e8e8")
-        val primary = color(if (dark) "#eef0f2" else "#292929")
-        val secondary = color(if (dark) "#9a9fa9" else "#898989")
-        val subtle = color(if (dark) "#5d646f" else "#b6b6b6")
-        val line = color(if (dark) "#2c3139" else "#e0e0e0")
-        val accent = color(if (dark) "#b0bbc6" else "#777777")
-        val wash = color(if (dark) "#242931" else "#e9e9e9")
-        val green = color(if (dark) "#91b39f" else "#75a18e")
-        val jacketOverlay = color("#17191d")
-        val rankOnJacket = color("#f3ddb0")
-    }
-
-    private fun formatGrouped(value: Int): String = String.format(Locale.ROOT, "%,d", value)
-
-    @ColorInt private fun color(value: String): Int = Color.parseColor(value)
-
-    @ColorInt private fun withAlpha(@ColorInt value: Int, alpha: Float): Int =
-        Color.argb((alpha * 255f).roundToInt(), Color.red(value), Color.green(value), Color.blue(value))
 
     private const val WIDTH = 1460f
     private const val RIGHT_EDGE = WIDTH - 44f
@@ -783,7 +642,6 @@ internal object ConstantTableImageExporter {
     private const val FILTER_GAP = 28f
     private const val EMPTY_STATE_HEIGHT = 195f
     private const val FOOTER_HEIGHT = 88f
-    private const val SORA_ASSET = "fonts/Sora.ttf"
 
     private val RANK_ORDER = listOf("SSS+", "SSS", "SS+", "SS", "S+", "S", "AAA", "AA", "A", "BBB", "BB", "B", "C", "D")
     private val RANK_COLORS = intArrayOf(

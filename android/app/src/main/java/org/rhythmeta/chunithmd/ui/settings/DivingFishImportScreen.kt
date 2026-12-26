@@ -1,14 +1,11 @@
 package org.rhythmeta.chunithmd.ui.settings
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.OpenInBrowser
-import androidx.compose.material.icons.rounded.Refresh
 import org.rhythmeta.chunithmd.ui.components.openInAppBrowser
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -22,7 +19,6 @@ import org.rhythmeta.chunithmd.score.ScoreRepository
 import org.rhythmeta.chunithmd.shared.CatalogBundle
 import org.rhythmeta.chunithmd.shared.importing.*
 import org.rhythmeta.chunithmd.shared.localization.tr
-import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -54,12 +50,7 @@ fun DivingFishImportScreen(
         state.authorizationUrl?.let { browserError = !context.openInAppBrowser(it) }
     }
 
-    LazyColumn(
-        state = rememberTopBarLazyListState(),
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    ImportList(modifier, contentTopPadding) {
         importHeader(
             profile, rating,
             icon = if (state.connected) Icons.Rounded.CheckCircle else Icons.Rounded.AccountCircle,
@@ -75,13 +66,7 @@ fun DivingFishImportScreen(
                     Button(onClick = controller::cancel) { Text(tr("取消")) }
                 }
                 if (state.connected) {
-                    ImportPrimaryButton(
-                        title = tr("快速导入"),
-                        icon = Icons.Rounded.Refresh,
-                        busy = state.busy,
-                        enabled = ready,
-                        onClick = controller::importScores,
-                    )
+                    QuickImportButton(state.busy, ready, controller::importScores)
                 }
                 val url = state.authorizationUrl
                 Button(
@@ -102,19 +87,7 @@ fun DivingFishImportScreen(
                     })
                 }
                 if (state.connected) {
-                    Button(
-                        onClick = controller::disconnect,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = !state.busy,
-                        colors = ButtonDefaults.buttonColors(
-                            color = MiuixTheme.colorScheme.errorContainer,
-                            contentColor = MiuixTheme.colorScheme.onErrorContainer,
-                        ),
-                    ) {
-                        Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(tr("断开水鱼连接"))
-                    }
+                    DisconnectButton(tr("断开水鱼连接"), state.busy, controller::disconnect)
                 }
             }
         }
@@ -134,11 +107,6 @@ fun DivingFishImportScreen(
             })
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
-        if (catalog == null || catalog.catalog.songs.isEmpty()) item {
-            Text(tr("请先下载静态歌曲数据。"), style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-        }
-        if (browserError) item { Text(tr("无法打开浏览器，请安装浏览器后重试。"), color = MiuixTheme.colorScheme.error) }
-        state.error?.let { error -> item { Text(error, color = MiuixTheme.colorScheme.error) } }
-        state.result?.let { result -> item { ImportResultCard(result) } }
+        importFeedback(catalog, browserError, state.error, state.result)
     }
 }

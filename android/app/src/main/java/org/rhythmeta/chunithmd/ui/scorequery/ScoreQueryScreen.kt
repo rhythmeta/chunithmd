@@ -34,10 +34,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.automirrored.rounded.ViewList
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -99,6 +97,7 @@ import org.rhythmeta.chunithmd.ui.catalog.difficultyColor
 import org.rhythmeta.chunithmd.ui.catalog.ultimaStripedBrush
 import org.rhythmeta.chunithmd.ui.catalog.WORLDS_END_GRADIENT_COLORS
 import org.rhythmeta.chunithmd.ui.catalog.CatalogDifficultyFilter
+import org.rhythmeta.chunithmd.ui.catalog.FilterSheetHeader
 import org.rhythmeta.chunithmd.ui.components.ExpandableBottomSheet
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
 import org.rhythmeta.chunithmd.ui.components.clearStatusColor
@@ -428,14 +427,8 @@ private fun ScoreQueryFilterSheet(
     ExpandableBottomSheet(
         visible = visible,
         onDismissRequest = onDismiss,
-        expandActionLabel = tr("展开"),
-        collapseActionLabel = tr("收起到半屏"),
-        expandedStateDescription = tr("已全屏展开"),
-        halfExpandedStateDescription = tr("半屏"),
         header = {
-            IconButton(onClick = { onSettingsChange(ScoreQueryFilterSettings()) }, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.Rounded.RestartAlt, contentDescription = tr("重置筛选")) }
-            Text(tr("筛选"), style = MiuixTheme.textStyles.title3, modifier = Modifier.align(Alignment.Center))
-            IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterEnd)) { Icon(Icons.Rounded.Check, contentDescription = tr("完成"), tint = MiuixTheme.colorScheme.primary) }
+            FilterSheetHeader(onDismiss, maxLines = Int.MAX_VALUE) { onSettingsChange(ScoreQueryFilterSettings()) }
         },
     ) { topInset ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = topInset + 12.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {

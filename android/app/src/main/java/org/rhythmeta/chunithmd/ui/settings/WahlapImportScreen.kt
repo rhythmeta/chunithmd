@@ -7,7 +7,6 @@ import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -22,7 +21,6 @@ import kotlinx.coroutines.runBlocking
 import org.rhythmeta.chunithmd.shared.UserProfile
 import org.rhythmeta.chunithmd.shared.importing.WahlapImportController
 import org.rhythmeta.chunithmd.shared.localization.tr
-import org.rhythmeta.chunithmd.ui.components.rememberTopBarLazyListState
 import org.rhythmeta.chunithmd.wahlap.NetLinks
 import org.rhythmeta.chunithmd.wahlap.WahlapCapture
 import org.rhythmeta.chunithmd.wahlap.WahlapCapture.Phase
@@ -80,11 +78,7 @@ fun WahlapImportScreen(
         onDispose { stop() }
     }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        state = rememberTopBarLazyListState(),
-        contentPadding = PaddingValues(16.dp, contentTopPadding + 12.dp, 16.dp, 96.dp),
-    ) {
+    ImportList(modifier, contentTopPadding, spacing = 0.dp) {
         importHeader(profile, rating, Icons.Rounded.VpnLock, tr("从 NET 导入"), tr("通过微信授权导入国服最佳成绩"))
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

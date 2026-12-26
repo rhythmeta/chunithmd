@@ -28,9 +28,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -86,13 +84,13 @@ import org.rhythmeta.chunithmd.ui.components.rankColor
 import org.rhythmeta.chunithmd.ui.components.clearStatusColor
 import org.rhythmeta.chunithmd.ui.components.comboStatusColor
 import org.rhythmeta.chunithmd.ui.components.chainStatusColor
+import org.rhythmeta.chunithmd.ui.catalog.FilterSheetHeader
 import org.rhythmeta.chunithmd.ui.components.ExpandableBottomSheet
 import org.rhythmeta.chunithmd.ui.components.SquircleExtension
 import org.rhythmeta.chunithmd.ui.components.ratingTierBrush
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SnackbarDuration
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
@@ -363,45 +361,28 @@ fun BestTableScreen(
         ExpandableBottomSheet(
             visible = showSettings,
             onDismissRequest = { showSettings = false },
-            expandActionLabel = tr("展开"),
-            collapseActionLabel = tr("收起到半屏"),
-            expandedStateDescription = tr("已全屏展开"),
-            halfExpandedStateDescription = tr("半屏"),
             header = {
-                IconButton(
-                    onClick = {
-                        difficultyFilter = emptySet()
-                        rankFilter = emptySet()
-                        categoryFilter = emptySet()
-                        clearFilter = emptySet()
-                        comboFilter = emptySet()
-                        chainFilter = emptySet()
-                        theoretical = false
-                        selectedVersion = null
-                        bestCountText = BestTablePreferences.DEFAULT_BEST_COUNT.toString()
-                        newCountText = BestTablePreferences.DEFAULT_NEW_COUNT.toString()
-                        scope.launch {
-                            preferencesRepository.setCapacity(
-                                BestTablePreferences.DEFAULT_BEST_COUNT,
-                                BestTablePreferences.DEFAULT_NEW_COUNT,
-                            )
-                        }
-                    },
-                    modifier = Modifier.align(Alignment.CenterStart),
+                FilterSheetHeader(
+                    onDismiss = { showSettings = false },
+                    title = tr("Best 表设置"),
+                    resetLabel = tr("重置"),
                 ) {
-                    Icon(Icons.Rounded.RestartAlt, contentDescription = tr("重置"))
-                }
-                Text(
-                    text = tr("Best 表设置"),
-                    style = MiuixTheme.textStyles.title3,
-                    modifier = Modifier.align(Alignment.Center),
-                    maxLines = 1,
-                )
-                IconButton(
-                    onClick = { showSettings = false },
-                    modifier = Modifier.align(Alignment.CenterEnd),
-                ) {
-                    Icon(Icons.Rounded.Check, contentDescription = tr("完成"), tint = MiuixTheme.colorScheme.primary)
+                    difficultyFilter = emptySet()
+                    rankFilter = emptySet()
+                    categoryFilter = emptySet()
+                    clearFilter = emptySet()
+                    comboFilter = emptySet()
+                    chainFilter = emptySet()
+                    theoretical = false
+                    selectedVersion = null
+                    bestCountText = BestTablePreferences.DEFAULT_BEST_COUNT.toString()
+                    newCountText = BestTablePreferences.DEFAULT_NEW_COUNT.toString()
+                    scope.launch {
+                        preferencesRepository.setCapacity(
+                            BestTablePreferences.DEFAULT_BEST_COUNT,
+                            BestTablePreferences.DEFAULT_NEW_COUNT,
+                        )
+                    }
                 }
             },
         ) { topInset ->

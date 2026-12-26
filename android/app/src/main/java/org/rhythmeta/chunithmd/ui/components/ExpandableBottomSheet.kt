@@ -59,6 +59,7 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawPlainBackdrop
 import com.kyant.backdrop.effects.blur
 import kotlinx.coroutines.launch
+import org.rhythmeta.chunithmd.shared.localization.tr
 import org.rhythmeta.chunithmd.ui.theme.LocalEnableBlur
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -74,10 +75,10 @@ private enum class BottomSheetAnchor {
 internal fun ExpandableBottomSheet(
     visible: Boolean,
     onDismissRequest: () -> Unit,
-    expandActionLabel: String,
-    collapseActionLabel: String,
-    expandedStateDescription: String,
-    halfExpandedStateDescription: String,
+    expandActionLabel: String = tr("展开"),
+    collapseActionLabel: String = tr("收起到半屏"),
+    expandedStateDescription: String = tr("已全屏展开"),
+    halfExpandedStateDescription: String = tr("半屏"),
     header: @Composable BoxScope.() -> Unit,
     content: @Composable (topInset: Dp) -> Unit,
 ) {

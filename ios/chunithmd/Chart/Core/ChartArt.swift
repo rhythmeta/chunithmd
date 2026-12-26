@@ -65,13 +65,6 @@ nonisolated struct ChartBinaryReader {
         Float(bitPattern: try readUInt32())
     }
 
-    mutating func readByte() throws -> UInt8 {
-        try require(1)
-        let value = data[data.startIndex + offset]
-        offset += 1
-        return value
-    }
-
     mutating func readData(count: Int) throws -> Data {
         try require(count)
         let start = data.startIndex + offset
@@ -167,14 +160,6 @@ nonisolated enum ChartImageDecoder {
             if let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
                 return thumbnail
             }
-        }
-        let options: [CFString: Any] = [kCGImageSourceShouldCacheImmediately: true]
-        return CGImageSourceCreateImageAtIndex(source, 0, options as CFDictionary)
-    }
-
-    static func decodeDownsampled(_ data: Data) -> CGImage? {
-        guard !data.isEmpty, let source = CGImageSourceCreateWithData(data as CFData, nil) else {
-            return nil
         }
         let options: [CFString: Any] = [kCGImageSourceShouldCacheImmediately: true]
         return CGImageSourceCreateImageAtIndex(source, 0, options as CFDictionary)

@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -55,6 +55,23 @@ import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
+internal fun BoxScope.FilterSheetHeader(
+    onDismiss: () -> Unit,
+    title: String = tr("筛选"),
+    resetLabel: String = tr("重置筛选"),
+    maxLines: Int = 1,
+    onReset: () -> Unit,
+) {
+    IconButton(onClick = onReset, modifier = Modifier.align(Alignment.CenterStart)) {
+        Icon(Icons.Rounded.RestartAlt, contentDescription = resetLabel)
+    }
+    Text(title, style = MiuixTheme.textStyles.title3, modifier = Modifier.align(Alignment.Center), maxLines = maxLines)
+    IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterEnd)) {
+        Icon(Icons.Rounded.Check, contentDescription = tr("完成"), tint = MiuixTheme.colorScheme.primary)
+    }
+}
+
+@Composable
 internal fun CatalogFilterDialog(
     show: Boolean,
     bundle: CatalogBundle,
@@ -66,32 +83,7 @@ internal fun CatalogFilterDialog(
     ExpandableBottomSheet(
         visible = show,
         onDismissRequest = onDismiss,
-        expandActionLabel = tr("展开"),
-        collapseActionLabel = tr("收起到半屏"),
-        expandedStateDescription = tr("已全屏展开"),
-        halfExpandedStateDescription = tr("半屏"),
-        header = {
-            IconButton(
-                onClick = { onSettingsChange(CatalogFilters()) },
-                modifier = Modifier.align(Alignment.CenterStart),
-            ) {
-                Icon(Icons.Rounded.RestartAlt, contentDescription = tr("重置筛选"))
-            }
-            Text(
-                text = tr("筛选"),
-                style = MiuixTheme.textStyles.title3,
-                modifier = Modifier.align(Alignment.Center),
-                maxLines = 1,
-            )
-            IconButton(
-                onClick = {
-                    onDismiss()
-                },
-                modifier = Modifier.align(Alignment.CenterEnd),
-            ) {
-                Icon(Icons.Rounded.Check, contentDescription = tr("完成"), tint = MiuixTheme.colorScheme.primary)
-            }
-        },
+        header = { FilterSheetHeader(onDismiss, onReset = { onSettingsChange(CatalogFilters()) }) },
     ) { topInset ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -162,14 +154,13 @@ internal fun CatalogDifficultyFilter(
     onDifficultyChange: (Set<String>) -> Unit,
     onRangeChange: (Double, Double) -> Unit,
 ) {
-    val darkTheme = MiuixTheme.colorScheme.background.luminance() < 0.5f
     val rangeEnabled = difficulties.any { it != "world's end" }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         CatalogFilterSection(tr("难度")) {
             CatalogFilterChipGroup(
                 values = DIFFICULTIES,
                 selectedValues = difficulties,
-                colorForValue = { difficultyFilterColor(it, darkTheme) },
+                colorForValue = { difficultyColor(it) },
                 onToggle = { value -> onDifficultyChange(difficulties.toggled(value)) },
                 displayValue = { it.uppercase() },
                 rainbowValue = "world's end",
@@ -306,7 +297,7 @@ private fun CatalogFilterChip(
                 if (selected && rainbow) {
                     Modifier
                         .clip(squircleShape(50.dp))
-                        .background(Brush.horizontalGradient(WORLDS_END_FILTER_GRADIENT))
+                        .background(Brush.horizontalGradient(WORLDS_END_GRADIENT_COLORS))
                 } else if (selected && striped) {
                     Modifier
                         .clip(squircleShape(50.dp))
@@ -337,21 +328,3 @@ private fun CatalogFilterDivider() {
 }
 
 private fun Float.toSteppedLevel(): Double = kotlin.math.round(this * 10f).toInt() / 10.0
-
-private fun difficultyFilterColor(value: String, darkTheme: Boolean): Color = when (value.lowercase()) {
-    "basic" -> Color(0xFF65B94A)
-    "advanced" -> Color(0xFFE6BD31)
-    "expert" -> Color(0xFFE34A47)
-    "master" -> Color(0xFF9A50C9)
-    "ultima" -> ULTIMA_ACCENT_COLOR
-    else -> Color(0xFF4AA8C2)
-}
-
-private val WORLDS_END_FILTER_GRADIENT = listOf(
-    Color(0xFF65B94A),
-    Color(0xFFE6BD31),
-    Color(0xFFE34A47),
-    Color(0xFF9A50C9),
-    Color(0xFF5D5D66),
-    Color(0xFF4AA8C2),
-)

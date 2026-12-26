@@ -70,7 +70,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -121,7 +120,6 @@ import org.rhythmeta.chunithmd.shared.CatalogSyncState
 import org.rhythmeta.chunithmd.shared.ScoreQueryDisplayMode
 import org.rhythmeta.chunithmd.shared.ScoreQueryPreferences
 import org.rhythmeta.chunithmd.shared.ScoreQuerySortMode
-import org.rhythmeta.chunithmd.shared.ScoreRecord
 import org.rhythmeta.chunithmd.shared.latestPlayableVersion
 import org.rhythmeta.chunithmd.shared.profileVersion
 import org.rhythmeta.chunithmd.shared.standardPlayerRating
@@ -167,6 +165,7 @@ import org.rhythmeta.chunithmd.shared.OverPowerCalculator
 import org.rhythmeta.chunithmd.shared.OverPowerSort
 import org.rhythmeta.chunithmd.ui.components.AutoHidePageSwitcher
 import org.rhythmeta.chunithmd.ui.components.rememberPageSwitcherScroll
+import org.rhythmeta.chunithmd.ui.components.VisibilityScroll
 import org.rhythmeta.chunithmd.ui.overpower.OverPowerSortMenu
 import org.rhythmeta.chunithmd.ui.overpower.rememberOverPowerOrder
 import org.rhythmeta.chunithmd.shared.OverPowerReport
@@ -704,91 +703,19 @@ private fun CatalogApp(
         wahlapController.selectProfile(activeProfile?.id, activeProfile?.server)
     }
     DisposableEffect(wahlapController) { onDispose { wahlapController.disconnect() } }
-    val recommendationSwitcherShowThreshold = with(LocalDensity.current) { 56.dp.toPx() }
-    val recommendationSwitcherHideThreshold = with(LocalDensity.current) { 36.dp.toPx() }
     val bestTableSwitcherScrollConnection = rememberPageSwitcherScroll(bestTableSwitcherVisible) {
         bestTableSwitcherVisible = it
     }
-    val communityAliasSwitcherShowThreshold = with(LocalDensity.current) { 56.dp.toPx() }
-    val communityAliasSwitcherHideThreshold = with(LocalDensity.current) { 36.dp.toPx() }
-    val communityAliasSwitcherScrollConnection = remember(
-        communityAliasSwitcherShowThreshold,
-        communityAliasSwitcherHideThreshold,
-    ) {
-        object : NestedScrollConnection {
-            private var downwardDistance = 0f
-            private var upwardDistance = 0f
-
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput) return super.onPreScroll(available, source)
-                when {
-                    available.y > 0f -> {
-                        upwardDistance = 0f
-                        if (communityAliasSwitcherVisible) {
-                            downwardDistance = 0f
-                        } else {
-                            downwardDistance += available.y
-                            if (downwardDistance >= communityAliasSwitcherShowThreshold) {
-                                communityAliasSwitcherVisible = true
-                                downwardDistance = 0f
-                            }
-                        }
-                    }
-                    available.y < 0f -> {
-                        downwardDistance = 0f
-                        if (communityAliasSwitcherVisible) {
-                            upwardDistance -= available.y
-                            if (upwardDistance >= communityAliasSwitcherHideThreshold) {
-                                communityAliasSwitcherVisible = false
-                                upwardDistance = 0f
-                            }
-                        } else {
-                            upwardDistance = 0f
-                        }
-                    }
-                }
-                return super.onPreScroll(available, source)
-            }
+    val showThreshold = with(LocalDensity.current) { 56.dp.toPx() }
+    val hideThreshold = with(LocalDensity.current) { 36.dp.toPx() }
+    val communityAliasSwitcherScrollConnection = remember(showThreshold, hideThreshold) {
+        VisibilityScroll(showThreshold, hideThreshold, { communityAliasSwitcherVisible }) {
+            communityAliasSwitcherVisible = it
         }
     }
-    val recommendationSwitcherScrollConnection = remember(
-        recommendationSwitcherShowThreshold,
-        recommendationSwitcherHideThreshold,
-    ) {
-        object : NestedScrollConnection {
-            private var downwardDistance = 0f
-            private var upwardDistance = 0f
-
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput) return super.onPreScroll(available, source)
-                when {
-                    available.y > 0f -> {
-                        upwardDistance = 0f
-                        if (recommendationSwitcherVisible) {
-                            downwardDistance = 0f
-                        } else {
-                            downwardDistance += available.y
-                            if (downwardDistance >= recommendationSwitcherShowThreshold) {
-                                recommendationSwitcherVisible = true
-                                downwardDistance = 0f
-                            }
-                        }
-                    }
-                    available.y < 0f -> {
-                        downwardDistance = 0f
-                        if (recommendationSwitcherVisible) {
-                            upwardDistance -= available.y
-                            if (upwardDistance >= recommendationSwitcherHideThreshold) {
-                                recommendationSwitcherVisible = false
-                                upwardDistance = 0f
-                            }
-                        } else {
-                            upwardDistance = 0f
-                        }
-                    }
-                }
-                return super.onPreScroll(available, source)
-            }
+    val recommendationSwitcherScrollConnection = remember(showThreshold, hideThreshold) {
+        VisibilityScroll(showThreshold, hideThreshold, { recommendationSwitcherVisible }) {
+            recommendationSwitcherVisible = it
         }
     }
 
@@ -852,64 +779,9 @@ private fun CatalogApp(
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
     }
-    val searchScrollConnection = remember {
-        object : NestedScrollConnection {
-            private var downDistance = 0f
-            private var upDistance = 0f
-
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput) return Offset.Zero
-                when {
-                    available.y < 0f -> {
-                        downDistance = 0f
-                        upDistance -= available.y
-                        if (upDistance >= 36f) {
-                            searchVisible = false
-                            upDistance = 0f
-                        }
-                    }
-                    available.y > 0f -> {
-                        upDistance = 0f
-                        downDistance += available.y
-                        if (downDistance >= 24f) {
-                            searchVisible = true
-                            downDistance = 0f
-                        }
-                    }
-                }
-                return Offset.Zero
-            }
-        }
-    }
-    val scoreQuerySearchScrollConnection = remember {
-        object : NestedScrollConnection {
-            private var downDistance = 0f
-            private var upDistance = 0f
-
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput) return Offset.Zero
-                when {
-                    available.y < 0f -> {
-                        downDistance = 0f
-                        upDistance -= available.y
-                        if (upDistance >= 36f) {
-                            scoreQuerySearchVisible = false
-                            upDistance = 0f
-                        }
-                    }
-                    available.y > 0f -> {
-                        upDistance = 0f
-                        downDistance += available.y
-                        if (downDistance >= 24f) {
-                            scoreQuerySearchVisible = true
-                            downDistance = 0f
-                        }
-                    }
-                }
-                return Offset.Zero
-            }
-        }
-    }
+    // Search bars use physical pixels and track both directions even while already visible.
+    val searchScrollConnection = remember { VisibilityScroll(24f, 36f) { searchVisible = it } }
+    val scoreQuerySearchScrollConnection = remember { VisibilityScroll(24f, 36f) { scoreQuerySearchVisible = it } }
 
     fun refresh() { catalogState.refresh(communityContext, repository) }
 
@@ -1200,7 +1072,8 @@ private fun CatalogApp(
                     )
                 }
                 if (page == 16) {
-                    org.rhythmeta.chunithmd.ui.community.CommunityAliasPageSwitcher(
+                    AutoHidePageSwitcher(
+                        tabs = listOf(tr("候选"), tr("已通过")),
                         selectedPage = communityAliasSelectedPage,
                         visible = communityAliasSwitcherVisible,
                         onSelectedPageChange = { communityAliasSelectedPage = it },
@@ -1215,7 +1088,8 @@ private fun CatalogApp(
                     )
                 }
                 if (page == 9) {
-                    org.rhythmeta.chunithmd.ui.recommendation.RecommendationPageSwitcher(
+                    AutoHidePageSwitcher(
+                        tabs = listOf(tr("新曲推荐"), tr("旧曲推荐")),
                         selectedPage = recommendationSelectedPage,
                         visible = recommendationSwitcherVisible,
                         onSelectedPageChange = { recommendationSelectedPage = it },

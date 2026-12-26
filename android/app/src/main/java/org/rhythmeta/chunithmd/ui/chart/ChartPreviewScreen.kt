@@ -311,6 +311,30 @@ private fun ChartPreviewContent(
         clock.isPlaying = !clock.isPlaying
     }
 
+    val stage: @Composable (Boolean, Modifier) -> Unit = { isFullscreen, modifier ->
+        PreviewStage(
+            clock = clock,
+            density = analysis.density,
+            onSeekPreview = onSeekPreview,
+            onSeekFinished = onSeekFinished,
+            chart = chart,
+            art = art,
+            settings = settings,
+            scale = scale,
+            waitingForStage = waitingForStage,
+            waitingForAudio = waitingForAudio,
+            downloadProgress = downloadProgress,
+            speedBoostActive = speedBoostActive,
+            onSpeedBoost = { speedBoostActive = it },
+            onTogglePlay = onTogglePlay,
+            playerName = playerName,
+            playerRating = playerRating,
+            fullscreen = isFullscreen,
+            onToggleFullscreen = { fullscreen = if (isFullscreen) false else !fullscreen },
+            modifier = modifier,
+        )
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(contentPadding)
             .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 32.dp),
@@ -329,31 +353,11 @@ private fun ChartPreviewContent(
             Spacer(Modifier.height(10.dp))
         }
         // Keep the camera at an exact 16:9 ratio, even at fractional screen densities.
-        PreviewStage(
-            clock = clock,
-            density = analysis.density,
-            onSeekPreview = onSeekPreview,
-            onSeekFinished = onSeekFinished,
-            chart = chart,
-            art = art,
-            settings = settings,
-            scale = scale,
-            waitingForStage = waitingForStage,
-            waitingForAudio = waitingForAudio,
-            downloadProgress = downloadProgress,
-            speedBoostActive = speedBoostActive,
-            onSpeedBoost = { speedBoostActive = it },
-            onTogglePlay = onTogglePlay,
-            playerName = playerName,
-            playerRating = playerRating,
-            fullscreen = false,
-            onToggleFullscreen = { fullscreen = !fullscreen },
-            modifier = Modifier.layout { measurable, constraints ->
-                val units = minOf(120, constraints.maxWidth / 16)
-                val frame = measurable.measure(Constraints.fixed(16 * units, 9 * units))
-                layout(frame.width, frame.height) { frame.place(0, 0) }
-            },
-        )
+        stage(false, Modifier.layout { measurable, constraints ->
+            val units = minOf(120, constraints.maxWidth / 16)
+            val frame = measurable.measure(Constraints.fixed(16 * units, 9 * units))
+            layout(frame.width, frame.height) { frame.place(0, 0) }
+        })
         Spacer(Modifier.height(12.dp))
         PreviewTransport(
             playing = clock.isPlaying,
@@ -392,25 +396,9 @@ private fun ChartPreviewContent(
     }
 
     if (fullscreen) {
-        FullscreenPreviewDialog(
-            clock = clock,
-            density = analysis.density,
-            onSeekPreview = onSeekPreview,
-            onSeekFinished = onSeekFinished,
-            chart = chart,
-            art = art,
-            settings = settings,
-            scale = scale,
-            waitingForStage = waitingForStage,
-            waitingForAudio = waitingForAudio,
-            downloadProgress = downloadProgress,
-            speedBoostActive = speedBoostActive,
-            onSpeedBoost = { speedBoostActive = it },
-            onTogglePlay = onTogglePlay,
-            playerName = playerName,
-            playerRating = playerRating,
-            onDismiss = { fullscreen = false },
-        )
+        FullscreenPreviewDialog(onDismiss = { fullscreen = false }) { modifier ->
+            stage(true, modifier)
+        }
     }
 }
 
@@ -617,23 +605,8 @@ private fun StageFullscreenButton(exit: Boolean, onClick: () -> Unit, modifier: 
  */
 @Composable
 private fun FullscreenPreviewDialog(
-    clock: PreviewClock,
-    density: ChartDensityData,
-    onSeekPreview: (Double) -> Unit,
-    onSeekFinished: () -> Unit,
-    chart: PreviewChart,
-    art: ChartArt?,
-    settings: PreviewSettings,
-    scale: Float,
-    waitingForStage: Boolean,
-    waitingForAudio: Boolean,
-    downloadProgress: TrackDownloadProgress?,
-    speedBoostActive: Boolean,
-    onSpeedBoost: (Boolean) -> Unit,
-    onTogglePlay: () -> Unit,
-    playerName: String,
-    playerRating: Double,
     onDismiss: () -> Unit,
+    stage: @Composable (Modifier) -> Unit,
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -697,27 +670,7 @@ private fun FullscreenPreviewDialog(
             } else {
                 Modifier.fillMaxWidth().aspectRatio(16f / 9f)
             }
-            PreviewStage(
-                clock = clock,
-                density = density,
-                onSeekPreview = onSeekPreview,
-                onSeekFinished = onSeekFinished,
-                chart = chart,
-                art = art,
-                settings = settings,
-                scale = scale,
-                waitingForStage = waitingForStage,
-                waitingForAudio = waitingForAudio,
-                downloadProgress = downloadProgress,
-                speedBoostActive = speedBoostActive,
-                onSpeedBoost = onSpeedBoost,
-                onTogglePlay = onTogglePlay,
-                playerName = playerName,
-                playerRating = playerRating,
-                fullscreen = true,
-                onToggleFullscreen = onDismiss,
-                modifier = stageModifier,
-            )
+            stage(stageModifier)
         }
     }
 }

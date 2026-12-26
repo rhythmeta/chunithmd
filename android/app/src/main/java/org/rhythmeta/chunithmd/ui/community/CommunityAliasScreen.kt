@@ -5,11 +5,6 @@ import org.rhythmeta.chunithmd.ui.catalog.SongCardTransitionContent
 
 import org.rhythmeta.chunithmd.shared.localization.tr
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -328,28 +323,6 @@ internal fun CommunityMessageCard(title: String, message: String, action: String
 }
 
 /** Candidate/approved switch hosted by the top bar, like maimaid's board switcher. */
-@Composable
-internal fun CommunityAliasPageSwitcher(
-    selectedPage: Int,
-    visible: Boolean,
-    onSelectedPageChange: (Int) -> Unit,
-) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-    ) {
-        TabRowWithContour(
-            tabs = listOf(tr("候选"), tr("已通过")),
-            selectedTabIndex = selectedPage,
-            onTabSelected = onSelectedPageChange,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-            minWidth = 112.dp,
-            maxWidth = 180.dp,
-        )
-    }
-}
-
 @Composable
 private fun CommunityApprovedAliasCard(
     aliasText: String,
