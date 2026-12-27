@@ -782,9 +782,9 @@ final class ChartMetalRenderer {
         }
         float4 t;
         if ((flags & 8) != 0) {
-            t = primaryTexture.sample(chartClampSampler, in.uv, uniforms.lodBias);
+            t = primaryTexture.sample(chartClampSampler, in.uv, bias(uniforms.lodBias));
         } else {
-            t = primaryTexture.sample(chartRepeatSampler, in.uv, uniforms.lodBias);
+            t = primaryTexture.sample(chartRepeatSampler, in.uv, bias(uniforms.lodBias));
         }
         if ((flags & 1) == 0) {
             t.rgb *= t.a;

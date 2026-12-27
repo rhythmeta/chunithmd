@@ -38,11 +38,12 @@
 按 LXNS `c51d089` 的 `airBand.ts`、`airSlideParts.ts`、`airHoldParts.ts` 和 306–323 号模型材质逐项对齐：
 
 - AIR SLIDE 顶点保留深度 `W`。Android 在 `ChartMeshes.band` 中把顶点改为平面坐标 `(worldX, 分段)` 并用含第三行的透视矩阵 `concat`，使 Skia 的 `drawVertices` 以透视正确的方式插值贴图坐标；iOS 在 `makeVertex` 中传入 `clipW = camera.w`。两端不再用屏幕坐标做仿射插值。
-- AIR SLIDE 经过判定线时按当前时刻在线性时间比例处切分条带，近远两段分别裁剪到深度窗口；主体、地面圈和中心线与参考 `ORDER_FORWARD` / `ORDER_REVERSE` 的三角形排列一致，中心线（band 7–9）按参考 `ORDER_EDGE` 用两组三角形各画一次。Android 关闭了这些 band 的系统 mipmap，避免缺少原始 mip 的 AIR SLIDE 被系统模糊。
+- AIR SLIDE 经过判定线时按当前时刻在线性时间比例处切分条带，近远两段分别裁剪到深度窗口；主体、地面圈和中心线与参考 `ORDER_FORWARD` / `ORDER_REVERSE` 的三角形排列一致，参考中心线（band 7–9）提交正反两组顶点并剔除背面。Canvas 和 Metal 预览未启用背面剔除，因此每个三角形只画一次，避免重复混合。Android 关闭了这些 band 的系统 mipmap，避免缺少原始 mip 的 AIR SLIDE 被系统模糊。
 - `play.cha` 升级为 CHA5：每张贴图在宽高后记录 `levels`、`lodBias` 和 `alphaRef`，随后按级存放原始 RGBA。只有 AIR HOLD 的 `roof`（64×8→32×4→16×2，`uLodBias=-1.5`）和 `line`（64×64→32×32→16×16，`uLodBias=0`）保留 3 层原始 mip；两者的材质 alpha test 均为 `GREATER 25/255`。
-- iOS 用 `MTLTexture` 上传全部原始 mip 级，片元着色器以三线性采样并传入 `uLodBias`，在混合前按最终 alpha 执行 `discard_fragment()`。
+- iOS 用 `MTLTexture` 上传全部原始 mip 级，片元着色器以三线性采样并通过 `bias(uniforms.lodBias)` 指定偏置，在混合前按最终 alpha 执行 `discard_fragment()`。
 - Android API 33+ 的硬件 Canvas 使用 AGSL `RuntimeShader` 分别采样三层，按相机投影解析计算屏幕足迹得到 `log2(ρ)+uLodBias` 后混合；条带纹理 alpha 在着色器内执行 alpha test，屋顶带的顶点 alpha 测试通过按阈值裁剪三角形完成。软件 Canvas、API 29–32 或 AGSL 不可用时退回 `BitmapShader` 路径：顶点 alpha 仍按阈值裁剪，但只采样第 0 层并对副本做纹理 alpha 阈值近似。模型 306 的顶部帽沿用第 0 层阈值副本，未取得其原始 `uLodBias=0` 的三线性权重。
-- 验证：`ChartRasterTest` 新增 `airHoldBeltsKeepAuthoredMipsAndMaterialState`；Android `compileDebugKotlin`、`ChartRasterTest`、`ChartAirHoldShaderDeviceTest`、`ChartAirHoldFrameDeviceTest` 通过（Pixel 10a / Android 17 模拟器，后者通过 Compose 硬件 Canvas 捕获真实 `RuntimeShader` 帧）；iOS 模拟器构建与 `ChartPreviewUITests.testOpenChartPreviewFromSongDetail` 通过。另用同一合成谱在 960×540 下渲染 900/1100 ms 的 AIR SLIDE 与 800/1100 ms 的 AIR HOLD，将 Android 输出（AIR HOLD 为模拟器硬件 Canvas，AIR SLIDE 为主机 Skia 栅格）与 iOS Metal 离屏输出比较，去掉顶部 HUD 区域后平均通道绝对差约 0.5–0.6/255；AIR HOLD 约 2% 像素的通道差超过 24，集中在条带边缘的顶点 alpha 裁剪，尚不构成逐像素一致。两端也尚未与参考引擎对同一帧做逐像素比较，Android 旧版回退路径不具备原始 LOD bias 精度。
+- `airSlideCenterLineBlendsOnceInEitherDirection` 在透明画布上以 128/255 的透明度绘制三种中心线，检查正向和反向绘制的最大透明度均为 128/255。
+- 首版验证（修正中心线重复混合与 Metal 偏置前）：`ChartRasterTest` 新增 `airHoldBeltsKeepAuthoredMipsAndMaterialState`；Android `compileDebugKotlin`、`ChartRasterTest`、`ChartAirHoldShaderDeviceTest`、`ChartAirHoldFrameDeviceTest` 通过（Pixel 10a / Android 17 模拟器，后者通过 Compose 硬件 Canvas 捕获真实 `RuntimeShader` 帧）；iOS 模拟器构建与 `ChartPreviewUITests.testOpenChartPreviewFromSongDetail` 通过。另用同一合成谱在 960×540 下渲染 900/1100 ms 的 AIR SLIDE 与 800/1100 ms 的 AIR HOLD，将 Android 输出（AIR HOLD 为模拟器硬件 Canvas，AIR SLIDE 为主机 Skia 栅格）与 iOS Metal 离屏输出比较，去掉顶部 HUD 区域后平均通道绝对差约 0.5–0.6/255；AIR HOLD 约 2% 像素的通道差超过 24，集中在条带边缘的顶点 alpha 裁剪，尚不构成逐像素一致。两端也尚未与参考引擎对同一帧做逐像素比较，Android 旧版回退路径不具备原始 LOD bias 精度。
 
 ## 打击音效对照
 

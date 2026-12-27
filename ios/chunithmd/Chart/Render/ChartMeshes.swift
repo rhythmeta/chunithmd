@@ -461,16 +461,12 @@ nonisolated final class ChartMeshes {
         let c1 = builder.makeVertex(px: p1.x, py: p1.y, clipW: w1, u: uR2, v: v2, a: a)
         let c2 = builder.makeVertex(px: p2.x, py: p2.y, clipW: w0, u: uR, v: vEnd, a: a)
         let c3 = builder.makeVertex(px: p3.x, py: p3.y, clipW: w0, u: uL, v: vEnd, a: a)
-        if air {
-            // Reference airBand ordering: the edge layer is submitted with both
-            // triangulations; body and ground layers pick the order from the depth slope.
-            let forward = [c3, c0, c1, c3, c1, c2]
-            let reverse = [c3, c1, c0, c3, c2, c1]
-            if (7...9).contains(id) {
-                builder.vertices.append(contentsOf: forward + reverse)
-            } else {
-                builder.vertices.append(contentsOf: z2 > z ? forward : reverse)
-            }
+        // The reference culls one winding of the double-sided center line.
+        // This pass has no culling, so submit each triangle just once.
+        if air && z2 > z {
+            builder.vertices.append(contentsOf: [c3, c0, c1, c3, c1, c2])
+        } else if air {
+            builder.vertices.append(contentsOf: [c3, c1, c0, c3, c2, c1])
         } else {
             builder.vertices.append(contentsOf: [c0, c1, c2, c0, c2, c3])
         }

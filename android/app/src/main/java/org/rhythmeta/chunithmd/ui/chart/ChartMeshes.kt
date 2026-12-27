@@ -24,11 +24,10 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
     var frame = 0f
     private val source = FloatArray(8)
     private val bandColors = IntArray(8)
-    // Reference airBand orders: body/ground pick the triangulation from the depth slope,
-    // the edge layer is submitted with both triangulations (twelve indices per quad).
+    // Canvas has no back-face culling. Keep only one winding for the center line
+    // as well as the body and ground so translucent texels blend once.
     private val airForward = shortArrayOf(3, 0, 1, 3, 1, 2)
     private val airReverse = shortArrayOf(3, 1, 0, 3, 2, 1)
-    private val airEdge = shortArrayOf(3, 0, 1, 3, 1, 2, 3, 1, 0, 3, 2, 1)
     private val bandPlane = Matrix()
     private val transform = FloatArray(9)
     private val quad = shortArrayOf(0, 1, 2, 0, 2, 3)
@@ -44,6 +43,20 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
         1.1145637f, 175.07939f - 3.9319334f * airLift,
     )
     private val airScale = floatArrayOf(camera.horizontalScale, camera.height * .5f)
+    // One input triangle clips to at most four vertices. Reuse this scratch
+    // storage for every strip drawn by this viewport.
+    private val vx = FloatArray(3)
+    private val vz = FloatArray(3)
+    private val vu = FloatArray(3)
+    private val vv = FloatArray(3)
+    private val vc = IntArray(3)
+    private val va = FloatArray(3)
+    private val ox = FloatArray(4)
+    private val oz = FloatArray(4)
+    private val ou = FloatArray(4)
+    private val ov = FloatArray(4)
+    private val oc = IntArray(4)
+    private val inside = BooleanArray(3)
     private val airStyle = FloatArray(4)
 
     fun draw(c: Canvas, id: Int, center: Float, z: Float, width: Float, lift: Float = 0f, depthScale: Float = 1f,
@@ -252,17 +265,6 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
         val threshold = alphaRef / 255f
         val strip = stripAlpha / 255f
         var out = 0
-        val vx = FloatArray(3)
-        val vz = FloatArray(3)
-        val vu = FloatArray(3)
-        val vv = FloatArray(3)
-        val vc = IntArray(3)
-        val va = FloatArray(3)
-        val ox = FloatArray(4)
-        val oz = FloatArray(4)
-        val ou = FloatArray(4)
-        val ov = FloatArray(4)
-        val oc = IntArray(4)
         fun emit(x: Float, z: Float, u: Float, v: Float, color: Int) {
             if (out >= AIR_MAX_VERTICES) return
             airXy[out * 2] = x
@@ -282,13 +284,13 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
                 vv[n] = uv[index * 2 + 1]
                 vc[n] = colors?.getOrNull(index) ?: -1
                 va[n] = (Color.alpha(vc[n]) / 255f) * strip
+                inside[n] = va[n] > threshold
             }
             k += 3
             if (alphaRef <= 0) {
                 for (n in 0..2) emit(vx[n], vz[n], vu[n], vv[n], vc[n])
                 continue
             }
-            val inside = BooleanArray(3) { va[it] > threshold }
             if (inside[0] && inside[1] && inside[2]) {
                 for (n in 0..2) emit(vx[n], vz[n], vu[n], vv[n], vc[n])
                 continue
@@ -437,7 +439,6 @@ internal class ChartMeshes(private val art: ChartArt, private val camera: PlayCa
         paint.blendMode = if (additive) BlendMode.PLUS else BlendMode.SRC_OVER
         bandColors.fill((alpha shl 24) or 0xffffff)
         val indexArray = when {
-            id in 7..9 -> airEdge
             air -> if (z2 > z) airForward else airReverse
             else -> quad
         }

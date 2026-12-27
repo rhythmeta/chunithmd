@@ -185,6 +185,24 @@ class ChartRasterTest {
         }
     }
 
+    @Test fun airSlideCenterLineBlendsOnceInEitherDirection() {
+        val art = ChartArt.load { File("src/main/assets", it).inputStream() }
+        val meshes = ChartMeshes(art, PlayCamera(960f, 540f))
+        val frame = Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(frame)
+        val pixels = IntArray(frame.width * frame.height)
+        for (band in 7..9) for (reverse in listOf(false, true)) {
+            frame.eraseColor(0)
+            val start = if (reverse) -250f else -65f
+            val end = if (reverse) -65f else -250f
+            // A half-opacity opaque core on transparent black reaches 128 once, 192 twice.
+            meshes.band(canvas, band, -1.96f, 1.96f, start, 15.574f,
+                -1.96f, 1.96f, end, 15.574f, alpha = 128)
+            frame.getPixels(pixels, 0, frame.width, 0, 0, frame.width, frame.height)
+            assertEquals("band=$band reverse=$reverse", 128, pixels.maxOf { it ushr 24 })
+        }
+    }
+
     @Test fun airHoldBeltsKeepAuthoredMipsAndMaterialState() {
         val art = ChartArt.load { File("src/main/assets", it).inputStream() }
         assertEquals(2, art.chains.size)
