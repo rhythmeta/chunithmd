@@ -757,6 +757,9 @@ private fun CatalogApp(
     LaunchedEffect(searchExpanded) {
         if (searchExpanded) catalogSearchGridState.zoom = catalogGridState.zoom
     }
+    LaunchedEffect(searchExpanded, bundle) {
+        if (searchExpanded && bundle != null) CatalogQuery.prepareSearch(bundle)
+    }
     LaunchedEffect(searchExpanded, debouncedSearch) {
         if (searchExpanded) {
             catalogSearchListState.requestScrollToItem(0)

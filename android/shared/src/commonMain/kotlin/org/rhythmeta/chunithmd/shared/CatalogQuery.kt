@@ -1,5 +1,7 @@
 package org.rhythmeta.chunithmd.shared
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.rhythmeta.chunithmd.shared.localization.tr
 
 enum class CatalogSort(val wireValue: String) {
@@ -21,7 +23,51 @@ data class CatalogFilters(
     val favoritesOnly: Boolean = false,
 )
 
+private val whitespace = Regex("\\s+")
+private fun normalize(value: String): String {
+    val text = SearchTextNormalizer.normalize(value).trim()
+    // Most fields already have single spaces. Avoid a regex replacement for those.
+    return if (text.any { it != ' ' && it.isWhitespace() } || "  " in text) text.replace(whitespace, " ") else text
+}
+
+internal class CatalogIndex(bundle: CatalogBundle) {
+    class Row(val position: Int, val song: CatalogSong) {
+        val title by lazy { normalize(song.title) }
+    }
+
+    val rows = bundle.catalog.songs.mapIndexed(::Row)
+    val byTitle by lazy { rows.sortedWith(compareBy({ it.title }, { it.song.songId })) }
+    val songsByTitle by lazy { byTitle.map { it.song } }
+    val byId by lazy {
+        buildMap {
+            for (row in rows) if (row.song.songId !in this) put(row.song.songId, row.song)
+        }
+    }
+    val searchFields by lazy {
+        rows.map { row ->
+            val song = row.song
+            buildList {
+                add(row.title)
+                val display = CatalogSongFormatter.displayTitle(song)
+                if (display != song.title) add(normalize(display))
+                add(normalize(song.artist))
+                if (song.songId != song.title) add(normalize(song.songId))
+                for (alias in bundle.aliases[song.songId].orEmpty()) add(normalize(alias))
+            }
+        }
+    }
+}
+
 object CatalogQuery {
+    private val noFilters = CatalogFilters()
+
+    suspend fun prepareSearch(bundle: CatalogBundle) {
+        withContext(Dispatchers.Default) {
+            bundle.queryIndex.searchFields
+            Unit
+        }
+    }
+
     fun availableCategories(bundle: CatalogBundle): List<String> = bundle.catalog.songs
         .map { it.category }
         .filterNot(::isWorldsEndCategory)
@@ -40,19 +86,31 @@ object CatalogQuery {
         playableRegion: String = "jp",
         favoriteSongIds: Set<String> = emptySet(),
     ): List<CatalogSong> {
+        if (search.isEmpty() && filters == noFilters) {
+            if (sort == CatalogSort.Default) return bundle.catalog.songs.directed(ascending)
+            if (sort == CatalogSort.Title) return bundle.queryIndex.songsByTitle.directed(ascending)
+        }
+        return matchingRows(bundle, search, sort, ascending, filters, playableRegion, favoriteSongIds)
+            .map { it.song }
+    }
+
+    internal fun matchingRows(
+        bundle: CatalogBundle,
+        search: String,
+        sort: CatalogSort,
+        ascending: Boolean,
+        filters: CatalogFilters,
+        playableRegion: String,
+        favoriteSongIds: Set<String>,
+    ): List<CatalogIndex.Row> {
         val query = normalize(search)
-        val versionOrder = bundle.catalog.versions.mapIndexed { index, version -> version.version to index }.toMap()
+        val index = bundle.queryIndex
+        val fields = if (query.isEmpty()) null else index.searchFields
+        val rows = if (sort == CatalogSort.Title) index.byTitle else index.rows
         val selectedCategories = filters.categories.filterNot(::isWorldsEndCategory)
-        val filtered = bundle.catalog.songs.filter { song ->
-            val searchable = sequenceOf(
-                song.title,
-                CatalogSongFormatter.displayTitle(song),
-                song.artist,
-                song.songId,
-            )
-                .plus(bundle.aliases[song.songId].orEmpty().asSequence())
-            val matchesSearch = query.isEmpty() || searchable.any { normalize(it).contains(query) }
-            matchesSearch &&
+        val filtered = if (filters == noFilters && fields == null) rows else rows.filter { row ->
+            val song = row.song
+            (fields == null || fields[row.position].any { it.contains(query) }) &&
                 (selectedCategories.isEmpty() || song.category in selectedCategories) &&
                 (filters.versions.isEmpty() || song.version in filters.versions) &&
                 (filters.difficulties.isEmpty() || matchesDifficultyFilter(
@@ -67,26 +125,23 @@ object CatalogQuery {
                 (!filters.favoritesOnly || song.songId in favoriteSongIds)
         }
         return when (sort) {
-            CatalogSort.Default -> filtered.directed(ascending)
-            CatalogSort.Title -> filtered.sortedWith(
-                compareBy({ normalize(it.title) }, { it.songId }),
-            ).directed(ascending)
-            CatalogSort.VersionDate -> sortByVersionDate(filtered, versionOrder, ascending)
+            CatalogSort.Default, CatalogSort.Title -> filtered.directed(ascending)
+            CatalogSort.VersionDate -> sortByVersionDate(filtered,
+                bundle.catalog.versions.mapIndexed { i, version -> version.version to i }.toMap(), ascending)
             CatalogSort.Difficulty -> sortByDifficulty(filtered, ascending)
         }
     }
 
     private fun sortByVersionDate(
-        songs: List<CatalogSong>,
+        songs: List<CatalogIndex.Row>,
         versionOrder: Map<String, Int>,
         ascending: Boolean,
-    ): List<CatalogSong> {
-        val known = songs.filter { !it.isDeletedInJp() && versionOrder[it.version] != null }
-        val unknown = songs.filter { it.isDeletedInJp() || versionOrder[it.version] == null }
-        val comparator = compareBy<CatalogSong>(
-            { versionOrder[it.version] ?: 0 },
-            { it.releaseDate.orEmpty() },
-            { normalize(it.title) },
+    ): List<CatalogIndex.Row> {
+        val (known, unknown) = songs.partition { !it.song.isDeletedInJp() && versionOrder[it.song.version] != null }
+        val comparator = compareBy<CatalogIndex.Row>(
+            { versionOrder[it.song.version] ?: 0 },
+            { it.song.releaseDate.orEmpty() },
+            { it.title },
         )
         val orderedKnown = known.sortedWith(comparator).directed(ascending)
 
@@ -95,26 +150,13 @@ object CatalogQuery {
         return if (ascending) unknown + orderedKnown else orderedKnown + unknown
     }
 
-    private fun sortByDifficulty(songs: List<CatalogSong>, ascending: Boolean): List<CatalogSong> {
+    private fun sortByDifficulty(songs: List<CatalogIndex.Row>, ascending: Boolean): List<CatalogIndex.Row> {
         val result = songs.toMutableList()
-        val positionsByType = songs.indices
-            .filter { songs[it].difficultySortValue() != null }
-            .groupBy { songs[it].isWorldsEnd() }
-
-        positionsByType.forEach { (_, positions) ->
-            val ordered = positions
-                .map { index -> index to songs[index] }
-                .sortedWith { first, second ->
-                    val firstValue = first.second.difficultySortValue() ?: return@sortedWith 0
-                    val secondValue = second.second.difficultySortValue() ?: return@sortedWith 0
-                    val valueComparison = firstValue.compareTo(secondValue)
-                    if (valueComparison != 0) {
-                        if (ascending) valueComparison else -valueComparison
-                    } else {
-                        first.first.compareTo(second.first)
-                    }
-                }
-            positions.forEachIndexed { index, position -> result[position] = ordered[index].second }
+        val values = songs.map { it.song.difficultySortValue() }
+        val positionsByType = songs.indices.filter { values[it] != null }.groupBy { songs[it].song.isWorldsEnd() }
+        for (positions in positionsByType.values) {
+            val ordered = if (ascending) positions.sortedBy { values[it] } else positions.sortedByDescending { values[it] }
+            positions.forEachIndexed { index, position -> result[position] = songs[ordered[index]] }
         }
         return result
     }
@@ -211,9 +253,6 @@ object CatalogQuery {
         )
         return CatalogJson.codec.encodeToString(results)
     }
-
-    private fun normalize(value: String): String =
-        SearchTextNormalizer.normalize(value).trim().replace(Regex("\\s+"), " ")
 }
 
 fun isWorldsEndCategory(value: String): Boolean = when (value.trim().lowercase()) {

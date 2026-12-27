@@ -21,6 +21,31 @@ class CatalogQueryTest {
     )
 
     @Test
+    fun preparedSearchKeepsPositionsAndInvalidatesAliasesOnCopy() {
+        val prepared = NativeCatalogQuery.withAliases(bundle, """{"z":["外號  Ａ"]}""")
+        val request = """{"search":"外号 a"}"""
+        assertEquals("[0]", NativeCatalogQuery.searchPositions(prepared, request))
+        assertEquals("[]", NativeCatalogQuery.searchPositions(prepared.copy(aliases = emptyMap()), request))
+        assertEquals("[0]", NativeCatalogQuery.searchPositions(prepared, request))
+        assertEquals("[]", NativeCatalogQuery.searchPositions(prepared, """{"search":"zeta singer"}"""))
+    }
+
+    @Test
+    fun positionsMatchRegionalResultsForEveryOrder() {
+        val duplicate = bundle.catalog.songs.first().copy(title = "Alpha")
+        val source = bundle.copy(catalog = bundle.catalog.copy(songs = bundle.catalog.songs + duplicate))
+        val regional = CatalogJson.codec.decodeFromString<List<CatalogSong>>(NativeCatalogQuery.songs(source, "jp"))
+        for (sort in CatalogSort.entries) for (ascending in listOf(true, false)) {
+            val request = """{"sort":"${sort.wireValue}","ascending":$ascending,"playableOnly":true}"""
+            val positions = CatalogJson.codec.decodeFromString<List<Int>>(NativeCatalogQuery.searchPositions(source, request))
+            val expected = CatalogQuery.filterAndSort(source, sort = sort, ascending = ascending,
+                filters = CatalogFilters(playableOnly = true))
+            assertEquals(expected.map { it.title }, positions.map { regional[it].title })
+            assertEquals(setOf(0, 1, 3), positions.toSet())
+        }
+    }
+
+    @Test
     fun searchesTitleArtistAliasAndSongId() {
         assertEquals("a", CatalogQuery.filterAndSort(bundle, search = "alpha").single().songId)
         assertEquals(listOf("z", "a", "offline"), CatalogQuery.filterAndSort(bundle, search = "singer").map { it.songId })

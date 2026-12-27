@@ -41,7 +41,10 @@ data class CatalogBundle(
     val catalog: Catalog,
     val aliases: Map<String, List<String>> = emptyMap(),
     val dan: DanCatalog? = null,
-)
+) {
+    // Derived from this snapshot only. A copy with new aliases gets a fresh index.
+    internal val queryIndex by lazy { CatalogIndex(this) }
+}
 
 @Serializable
 data class Catalog(

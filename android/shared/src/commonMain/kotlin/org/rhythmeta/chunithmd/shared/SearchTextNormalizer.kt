@@ -103,6 +103,7 @@ object SearchTextNormalizer {
     )
 
     fun normalize(value: String): String {
+        if (value.all { it.code < 128 }) return value.lowercase()
         val folded = foldCompatibilityForms(value)
         return buildString(folded.length) {
             folded.forEach { append(characterMap[it] ?: variantMap[it] ?: it) }

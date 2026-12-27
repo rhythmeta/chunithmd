@@ -35,7 +35,15 @@ nonisolated struct CatalogProfileQuery: Equatable, Sendable {
         return (try? JSONDecoder().decode([CatalogSongViewData].self, from: Data(json.utf8))) ?? []
     }
 
-    func results(bundle: CatalogBundle, server: String, favorites: [String]) throws -> [CatalogSongViewData] {
+    private func aliasesJSON() throws -> String {
+        String(decoding: try JSONEncoder().encode(aliases), as: UTF8.self)
+    }
+
+    func preparedBundle(_ bundle: CatalogBundle) throws -> CatalogBundle {
+        try NativeCatalogQuery.shared.withAliases(bundle: bundle, aliasesJson: aliasesJSON())
+    }
+
+    private func requestJSON(server: String, favorites: [String]) throws -> String {
         let request: [String: Any] = [
             "search": search, "sort": sort, "ascending": ascending,
             "categories": filters.categories.sorted(), "versions": filters.versions.sorted(),
@@ -44,12 +52,23 @@ nonisolated struct CatalogProfileQuery: Equatable, Sendable {
             "favoritesOnly": filters.favoritesOnly, "favorites": favorites,
             "minLevel": filters.minLevel, "maxLevel": filters.maxLevel, "server": server,
         ]
-        let requestData = try JSONSerialization.data(withJSONObject: request)
-        let aliasesData = try JSONEncoder().encode(aliases)
+        return String(decoding: try JSONSerialization.data(withJSONObject: request), as: UTF8.self)
+    }
+
+    func results(prepared: CatalogBundle, allSongs: [CatalogSongViewData]) throws -> [CatalogSongViewData] {
+        let json = try NativeCatalogQuery.shared.searchPositions(
+            bundle: prepared, requestJson: requestJSON(server: server, favorites: favorites)
+        )
+        let positions = try JSONDecoder().decode([Int].self, from: Data(json.utf8))
+        return try positions.map { position in
+            guard allSongs.indices.contains(position) else { throw CocoaError(.coderReadCorrupt) }
+            return allSongs[position]
+        }
+    }
+
+    private func results(bundle: CatalogBundle, server: String, favorites: [String]) throws -> [CatalogSongViewData] {
         let json = try NativeCatalogQuery.shared.search(
-            bundle: bundle,
-            requestJson: String(decoding: requestData, as: UTF8.self),
-            aliasesJson: String(decoding: aliasesData, as: UTF8.self)
+            bundle: bundle, requestJson: requestJSON(server: server, favorites: favorites), aliasesJson: aliasesJSON()
         )
         return try JSONDecoder().decode([CatalogSongViewData].self, from: Data(json.utf8))
     }

@@ -46,6 +46,7 @@ final class CatalogStore {
     private let query = CatalogQuery.shared
     private(set) var bundleJson = ""
     private(set) var bundle: CatalogBundle?
+    @ObservationIgnored private var searchBundle: CatalogBundle?
     private(set) var allSongs: [CatalogSongViewData] = []
     private var started = false
     private(set) var hasLoadedLocal = false
@@ -59,7 +60,12 @@ final class CatalogStore {
     var search = "" { didSet {
         searchTask?.cancel()
         searchTask = Task { [weak self] in
-            do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
+            let deadline = ContinuousClock.now.advanced(by: .milliseconds(50))
+            if let self, !self.search.isEmpty, let prepared = self.searchBundle {
+                try? await self.query.prepareSearch(bundle: prepared)
+            }
+            do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
+            guard !Task.isCancelled else { return }
             self?.updateResults()
         }
     } }
@@ -84,7 +90,13 @@ final class CatalogStore {
             }
         }
     }
-    var aliases: [String: [String]] = [:] { didSet { updateResults() } }
+    var aliases: [String: [String]] = [:] {
+        didSet {
+            guard aliases != oldValue else { return }
+            searchBundle = nil
+            updateResults()
+        }
+    }
     var favorites: [String] = [] {
         didSet { if !applyingProfileContext, oldValue != favorites { updateResults() } }
     }
@@ -255,6 +267,7 @@ final class CatalogStore {
             manifest = try? JSONDecoder().decode(StaticManifestViewData.self, from: Data(metadataJson.utf8))
         }
         let bundle = CatalogJson.shared.decodeBundle(source: json)
+        searchBundle = nil
         self.bundle = bundle
         updateAllSongs()
         categories = query.availableCategories(bundle: bundle)
@@ -287,7 +300,10 @@ final class CatalogStore {
     private func updateResults() {
         guard let bundle else { songs = []; return }
         do {
-            songs = try profileQuery.results(bundle: bundle, server: server, favorites: favorites)
+            let query = profileQuery
+            let prepared = try searchBundle ?? query.preparedBundle(bundle)
+            searchBundle = prepared
+            songs = try query.results(prepared: prepared, allSongs: allSongs)
         } catch {
             errorMessage = error.localizedDescription
         }

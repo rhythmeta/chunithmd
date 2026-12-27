@@ -28,21 +28,36 @@ object NativeCatalogQuery {
     }
 
     fun progressSheetIds(bundle: CatalogBundle, songId: String, server: String): List<String> =
-        bundle.catalog.songs.firstOrNull { it.songId == songId }?.progressSheets(server)
+        bundle.queryIndex.byId[songId]?.progressSheets(server)
             ?.map { "${it.type}:${it.difficulty}" }.orEmpty()
 
     @Throws(Exception::class)
     fun search(bundle: CatalogBundle, requestJson: String, aliasesJson: String): String {
         val request = CatalogJson.codec.decodeFromString<NativeCatalogRequest>(requestJson)
+        return encodeRegional(matches(withAliases(bundle, aliasesJson), request).map { it.song }, request.server)
+    }
+
+    @Throws(Exception::class)
+    fun withAliases(bundle: CatalogBundle, aliasesJson: String): CatalogBundle {
         val aliases = CatalogJson.codec.decodeFromString<Map<String, List<String>>>(aliasesJson)
-        val results = CatalogQuery.filterAndSort(bundle.copy(aliases = mergeCommunityAliases(bundle.aliases, aliases)),
+        return bundle.copy(aliases = mergeCommunityAliases(bundle.aliases, aliases))
+    }
+
+    // Swift already holds the regional songs in catalog order, including any duplicate IDs.
+    @Throws(Exception::class)
+    fun searchPositions(bundle: CatalogBundle, requestJson: String): String {
+        val request = CatalogJson.codec.decodeFromString<NativeCatalogRequest>(requestJson)
+        return CatalogJson.codec.encodeToString(matches(bundle, request).map { it.position })
+    }
+
+    private fun matches(bundle: CatalogBundle, request: NativeCatalogRequest) =
+        CatalogQuery.matchingRows(bundle,
             request.search, CatalogSort.entries.firstOrNull { it.wireValue == request.sort } ?: CatalogSort.Default,
             request.ascending, CatalogFilters(categories = request.categories.toSet(), versions = request.versions.toSet(),
                 difficulties = request.difficulties.toSet(), types = request.types.toSet(), playableOnly = request.playableOnly,
                 hideDeleted = request.hideDeleted, favoritesOnly = request.favoritesOnly, minLevel = request.minLevel, maxLevel = request.maxLevel),
             request.server, request.favorites.toSet())
-        return encodeRegional(results, request.server)
-    }
+
     fun songs(bundle: CatalogBundle, server: String): String = encodeRegional(bundle.catalog.songs, server)
     fun availableRegions(song: CatalogSong): List<String> = listOf("jp", "intl", "cn").filter(song::isPlayableIn)
     private fun encodeRegional(songs: List<CatalogSong>, server: String): String = CatalogJson.codec.encodeToString(songs.map { song ->
