@@ -1,67 +1,13 @@
-# Gradle files
-.gradle/
-build/
-
-# Local configuration file (sdk path, etc)
-local.properties
-
-# Log/OS Files
-*.log
-
-# Android Studio generated files and folders
-captures/
-.externalNativeBuild/
-.cxx/
-*.aab
-*.apk
-output-metadata.json
-
-# IntelliJ
-*.iml
-.idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
-
-# Keystore files
-*.jks
-*.keystore
-
-# Google Services (e.g. APIs or Firebase)
-google-services.json
-
-# Android Profiling
-*.hprof
-node_modules/
-artifacts/
-static-worker/public/manifest.json
-static-worker/public/bundles/
-static-worker/public/jackets/
-
-# macOS junk
 .DS_Store
-
-miuix-doc
-static-worker/public/community-index.json
-static-worker/public/_headers
-static-worker/.wrangler/
-
-models-worker/public/
-models-worker/.wrangler/
-
-# Machine-local IDE and compiler state
-xcuserdata/
-*.xcuserstate
-.kotlin/
+*.log
+node_modules/
+.pnpm-store/
+.env
+.env.*
+.dev.vars*
 .wrangler/
-
-# iOS exports and Python generated files
-DerivedData/
-*.ipa
-*.xcarchive/
-*.xcresult/
 __pycache__/
 *.py[cod]
-
-.workbuddy-ai
-web-preview/
+artifacts/
+static-worker/public/*
+!static-worker/public/.gitkeep
