@@ -44,6 +44,7 @@ export type LxnsDifficulty = {
 	level_value: number;
 	note_designer?: string | null;
 	version?: number;
+	release_date?: string;
 	origin_id?: number;
 	kanji?: string;
 	star?: number;
@@ -61,6 +62,7 @@ export type LxnsSong = {
 	genre?: string;
 	bpm?: number;
 	version?: number;
+	release_date?: string;
 	difficulties: LxnsDifficulty[];
 };
 
@@ -74,12 +76,16 @@ export type LxnsAlias = { song_id: number; aliases: string[] };
 export type LxnsAliasList = { aliases: LxnsAlias[] };
 
 export type RegionOverrideChart = {
+	version?: string;
+	releaseDate?: string;
 	available: boolean;
 	level?: string;
 	levelValue?: number;
 };
 
 export type RegionOverride = {
+	version?: string;
+	releaseDate?: string;
 	available: boolean;
 	charts: Record<string, RegionOverrideChart>;
 };

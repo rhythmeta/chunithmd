@@ -128,6 +128,23 @@ export const mergeSources = (primary: PrimaryData, lxns: LxnsSongList, aliasData
 		}
 	}
 
+	// LXNS uses numeric release boundaries. Keep the catalog's canonical names for filters.
+	const releases = (lxns.versions ?? []).flatMap((row) => {
+		if (typeof row.version !== "number" || typeof row.title !== "string") return [];
+		const name = normalizeTitle(row.title);
+		const match = primary.versions.find(({ version }) => typeof version === "string" &&
+			(normalizeTitle(version) === name || normalizeTitle("CHUNITHM " + version) === name));
+		return typeof match?.version === "string" ? [{ start: row.version, name: match.version }] : [];
+	}).sort((a, b) => b.start - a.start);
+	const releaseFields = (entry?: { version?: number; release_date?: string }) => {
+		const code = entry?.version;
+		const release = code == null ? undefined : releases.find((item) => code >= item.start);
+		return {
+			...(release ? { version: release.name } : {}),
+			...(entry?.release_date ? { releaseDate: entry.release_date } : {}),
+		};
+	};
+
 	let cnChartMatchCount = 0;
 	let cnChartMissingCount = 0;
 	const songs: BundleSong[] = primary.songs.map((song) => {
@@ -152,6 +169,7 @@ export const mergeSources = (primary: PrimaryData, lxns: LxnsSongList, aliasData
 				cnChartMatchCount += 1;
 				charts[key] = {
 					available: true,
+					...releaseFields(lxnsDifficulty),
 					level: lxnsDifficulty.level,
 					levelValue: lxnsDifficulty.level_value,
 				};
@@ -161,7 +179,7 @@ export const mergeSources = (primary: PrimaryData, lxns: LxnsSongList, aliasData
 			}
 		}
 		const available = Object.values(charts).some((chart) => chart.available);
-		return { ...song, regionOverrides: { cn: { available, charts } } };
+		return { ...song, regionOverrides: { cn: { available, charts, ...releaseFields(matchedEntry) } } };
 	});
 
 	const aliases: Record<string, string[]> = {};
