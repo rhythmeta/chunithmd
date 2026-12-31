@@ -2,6 +2,7 @@ export type JsonObject = { [key: string]: JsonValue };
 export type JsonValue = null | boolean | number | string | JsonValue[] | JsonObject;
 
 export type PrimarySheet = {
+	multiverInternalLevelValue?: Record<string, number>;
 	danLevels?: Record<string, string>;
 	type: string;
 	difficulty: string;

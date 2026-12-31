@@ -1,3 +1,4 @@
+import { attachConstantHistory } from "./constant-history.js";
 import { attachDanHistory, loadDan, validateDan } from "./dan-catalog.js";
 import { fetchRequired } from "./fetch.js";
 import { execFile } from "node:child_process";
@@ -142,7 +143,11 @@ export const buildStaticBundle = async (options: BuildOptions) => {
 	const { payload: songsPayload, report: mapping } = mergeSources(enriched.primary, lxnsCatalogValue, lxnsAliasesValue);
 	const payload: StaticBundlePayload = { ...songsPayload, dan };
 	await attachDanHistory(payload.catalog);
-	const report = { ...mapping, otoge: enriched.report };
+	const constantHistory = await attachConstantHistory(payload.catalog, otoge.jp.songs).catch(error => {
+		console.warn("[static-bundle] Skipping optional constant history:", error);
+		return null;
+	});
+	const report = { ...mapping, otoge: enriched.report, constantHistory };
 	if (report.ambiguousSongCount > 0) throw new Error("Bundle contains ambiguous song matches.");
 
 	const bundleBytes = new TextEncoder().encode(canonicalJson(payload as unknown as JsonValue));

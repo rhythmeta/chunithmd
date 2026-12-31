@@ -1,7 +1,7 @@
 import { chartKey, normalizeTitle, normalizeWorldEndName } from "./normalize.js";
 import type { JsonObject, PrimaryData, PrimarySheet, PrimarySong } from "./types.js";
 
-type OtogeRow = Record<string, string | null | undefined> & { id: string; title: string; artist: string; we_kanji: string; we_star: string };
+export type OtogeRow = Record<string, string | null | undefined> & { id: string; title: string; artist: string; we_kanji: string; we_star: string };
 
 export function validateOtogeSongs(value: unknown): OtogeRow[] {
 	if (!Array.isArray(value) || !value.length) throw new Error("OTOGE music-ex must be a nonempty array.");
@@ -14,7 +14,7 @@ export function validateOtogeSongs(value: unknown): OtogeRow[] {
 	return value;
 }
 
-const standardPrefixes: Record<string, string> = { basic: "lev_bas", advanced: "lev_adv", expert: "lev_exp", master: "lev_mas", ultima: "lev_ult" };
+export const standardPrefixes: Record<string, string> = { basic: "lev_bas", advanced: "lev_adv", expert: "lev_exp", master: "lev_mas", ultima: "lev_ult" };
 const stars: Record<string, string> = { "1": "☆", "3": "☆☆", "5": "☆☆☆", "7": "☆☆☆☆", "9": "☆☆☆☆☆" };
 const versionNames: Record<string, string> = { "無印": "CHUNITHM", PLUS: "CHUNITHM PLUS", "PARADISE×": "PARADISE LOST" };
 
@@ -30,7 +30,7 @@ type OtogeReport = {
 	inconsistentNotes: Array<{ songId: string; otogeId: string; chart: string; counts: JsonObject }>;
 };
 
-function matchKey(song: { title: string; artist: string }, ...chart: string[]) {
+export function matchKey(song: { title: string; artist: string }, ...chart: string[]) {
 	return JSON.stringify([normalizeTitle(song.title), normalizeTitle(song.artist), ...chart]);
 }
 
@@ -46,7 +46,7 @@ function numeric(value: string | null | undefined): number | null {
 	return Number.isFinite(number) ? number : null;
 }
 
-function chartConstant(raw: string | null | undefined, level: string): number | null {
+export function chartConstant(raw: string | null | undefined, level: string): number | null {
 	if (!raw || !/^\d+(?:\.\d)?$/u.test(raw)) return null;
 	const value = Number(raw);
 	const displayed = `${Math.floor(value)}${value % 1 >= 0.5 ? "+" : ""}`;
