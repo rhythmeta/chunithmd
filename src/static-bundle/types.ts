@@ -99,6 +99,7 @@ export type StaticBundlePayload = {
 	dan?: JsonObject;
 	schemaVersion: 1;
 	catalog: {
+		collectibles?: JsonObject[];
 	danVersions?: string[];
 	danArchive?: Array<{ title: string; difficulty: string; danLevels: Record<string, string> }>;
 	regions: string[];

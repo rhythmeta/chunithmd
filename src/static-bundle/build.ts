@@ -142,6 +142,9 @@ export const buildStaticBundle = async (options: BuildOptions) => {
 	const enriched = enrichFromOtoge(primaryValue, otoge.jp.songs, otoge.intl.songs, otoge.deleted.songs);
 	const { payload: songsPayload, report: mapping } = mergeSources(enriched.primary, lxnsCatalogValue, lxnsAliasesValue);
 	const payload: StaticBundlePayload = { ...songsPayload, dan };
+	const collectibles: unknown = JSON.parse(await readFile(new URL("../../data/collectibles.json", import.meta.url), "utf8"));
+	if (!Array.isArray(collectibles) || !collectibles.length) throw new Error("Missing CHUNITHM collectibles");
+	payload.catalog.collectibles = collectibles;
 	await attachDanHistory(payload.catalog);
 	const constantHistory = await attachConstantHistory(payload.catalog, otoge.jp.songs).catch(error => {
 		console.warn("[static-bundle] Skipping optional constant history:", error);

@@ -1,0 +1,2444 @@
+{
+  "avatarAccessory.zh-Hans": {
+    "しゃま&みるくのおしゃま牛乳": [
+      "莎玛&米尔克的奥莎玛牛奶",
+      "夏玛&咪璐库的奥夏玛牛奶"
+    ],
+    "しゃまの服(おしゃま牛乳制服)": [
+      "莎玛的服装(奥莎玛牛奶制服)",
+      "夏玛的服装(奥夏玛牛奶制服)"
+    ],
+    "しゃまの頭(おしゃま牛乳制服)": [
+      "莎玛的头(奥莎玛牛奶制服)",
+      "夏玛的头(奥夏玛牛奶制服)"
+    ],
+    "みるくの服(おしゃま牛乳制服)": [
+      "米尔克的服装(奥莎玛牛奶制服)",
+      "咪璐库的服装(奥夏玛牛奶制服)"
+    ],
+    "みるくの頭(おしゃま牛乳制服)": [
+      "米尔克的头(奥莎玛牛奶制服)",
+      "咪璐库的头(奥夏玛牛奶制服)"
+    ],
+    "シフォンのプリンセスケーキ": [
+      "希风的公主蛋糕",
+      "戚风的公主蛋糕"
+    ],
+    "シフォンの服": [
+      "希风的服装",
+      "戚风的服装"
+    ],
+    "シフォンの頭": [
+      "希风的头",
+      "戚风的头"
+    ],
+    "ソルトのおやつ用パン籠": [
+      "索尔特的点心面包篮",
+      "纱露朵的点心面包篮"
+    ],
+    "ソルトの服": [
+      "索尔特的服装",
+      "纱露朵的服装"
+    ],
+    "ソルトの頭": [
+      "索尔特的头",
+      "纱露朵的头"
+    ],
+    "東雲 つむぎのマーチングドラム": [
+      "东云 䌷的行进鼓",
+      "东云纺的行进鼓"
+    ],
+    "東雲 つむぎの服(シュータードレス)": [
+      "东云 䌷的服装(射手礼服)",
+      "东云纺的服装(射手礼服)"
+    ],
+    "東雲 つむぎの頭(シュータードレス)": [
+      "东云 䌷的头(射手礼服)",
+      "东云纺的头(射手礼服)"
+    ]
+  },
+  "trophy.zh-Hans": {
+    "しゃま": [
+      "莎玛",
+      "夏玛"
+    ],
+    "しゃま／UNiVERSE": [
+      "莎玛／UNiVERSE",
+      "夏玛／UNiVERSE"
+    ],
+    "ちびみるく": [
+      "小牛奶",
+      "小咪璐库"
+    ],
+    "でらっくま": [
+      "德拉熊",
+      "迪拉熊"
+    ],
+    "みるく／PRiSM": [
+      "米尔克／PRiSM",
+      "咪璐库／PRiSM"
+    ],
+    "みるく／UNiVERSE": [
+      "米尔克／UNiVERSE",
+      "咪璐库／UNiVERSE"
+    ],
+    "キャラクター『しゃま』/キャラクターランク 150/プレイ": [
+      "角色『莎玛』/角色等级 150/游玩",
+      "角色『夏玛』/角色等级 150/游玩"
+    ],
+    "キャラクター『しゃま』/キャラクターランク 200/プレイ": [
+      "角色『莎玛』/角色等级 200/游玩",
+      "角色『夏玛』/角色等级 200/游玩"
+    ],
+    "キャラクター『しゃま／UNiVERSE』/キャラクターランク 150/プレイ": [
+      "角色『莎玛／UNiVERSE』/角色等级 150/游玩",
+      "角色『夏玛／UNiVERSE』/角色等级 150/游玩"
+    ],
+    "キャラクター『しゃま／UNiVERSE』/キャラクターランク 200/プレイ": [
+      "角色『莎玛／UNiVERSE』/角色等级 200/游玩",
+      "角色『夏玛／UNiVERSE』/角色等级 200/游玩"
+    ],
+    "キャラクター『ちびみるく』/キャラクターランク 150/プレイ": [
+      "角色『小牛奶』/角色等级 150/游玩",
+      "角色『小咪璐库』/角色等级 150/游玩"
+    ],
+    "キャラクター『ちびみるく』/キャラクターランク 200/プレイ": [
+      "角色『小牛奶』/角色等级 200/游玩",
+      "角色『小咪璐库』/角色等级 200/游玩"
+    ],
+    "キャラクター『でらっくま』/キャラクターランク 150/プレイ": [
+      "角色『德拉熊』/角色等级 150/游玩",
+      "角色『迪拉熊』/角色等级 150/游玩"
+    ],
+    "キャラクター『でらっくま』/キャラクターランク 200/プレイ": [
+      "角色『德拉熊』/角色等级 200/游玩",
+      "角色『迪拉熊』/角色等级 200/游玩"
+    ],
+    "キャラクター『みるく／PRiSM』/キャラクターランク 150/プレイ": [
+      "角色『米尔克／PRiSM』/角色等级 150/游玩",
+      "角色『咪璐库／PRiSM』/角色等级 150/游玩"
+    ],
+    "キャラクター『みるく／PRiSM』/キャラクターランク 200/プレイ": [
+      "角色『米尔克／PRiSM』/角色等级 200/游玩",
+      "角色『咪璐库／PRiSM』/角色等级 200/游玩"
+    ],
+    "キャラクター『みるく／UNiVERSE』/キャラクターランク 150/プレイ": [
+      "角色『米尔克／UNiVERSE』/角色等级 150/游玩",
+      "角色『咪璐库／UNiVERSE』/角色等级 150/游玩"
+    ],
+    "キャラクター『みるく／UNiVERSE』/キャラクターランク 200/プレイ": [
+      "角色『米尔克／UNiVERSE』/角色等级 200/游玩",
+      "角色『咪璐库／UNiVERSE』/角色等级 200/游玩"
+    ],
+    "キャラクター『シフォン』/キャラクターランク 150/プレイ": [
+      "角色『雪纺』/角色等级 150/游玩",
+      "角色『戚风』/角色等级 150/游玩"
+    ],
+    "キャラクター『シフォン』/キャラクターランク 200/プレイ": [
+      "角色『雪纺』/角色等级 200/游玩",
+      "角色『戚风』/角色等级 200/游玩"
+    ],
+    "キャラクター『ソルト』/キャラクターランク 150/プレイ": [
+      "角色『索尔特』/角色等级 150/游玩",
+      "角色『纱露朵』/角色等级 150/游玩"
+    ],
+    "キャラクター『ソルト』/キャラクターランク 200/プレイ": [
+      "角色『索尔特』/角色等级 200/游玩",
+      "角色『纱露朵』/角色等级 200/游玩"
+    ],
+    "キャラクター『ソルト／PRiSM』/キャラクターランク 150/プレイ": [
+      "角色『索尔特／PRiSM』/角色等级 150/游玩",
+      "角色『纱露朵／PRiSM』/角色等级 150/游玩"
+    ],
+    "キャラクター『ソルト／PRiSM』/キャラクターランク 200/プレイ": [
+      "角色『索尔特／PRiSM』/角色等级 200/游玩",
+      "角色『纱露朵／PRiSM』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉』/角色等级 150/游玩",
+      "角色『星咲明里』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉』/角色等级 200/游玩",
+      "角色『星咲明里』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり＆式宮 舞菜／オン×ステージ！』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉＆式宫 舞菜／音×舞台！』/角色等级 150/游玩",
+      "角色『星咲明里＆式宫 舞菜／音×舞台！』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり＆式宮 舞菜／オン×ステージ！』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉＆式宫 舞菜／音×舞台！』/角色等级 200/游玩",
+      "角色『星咲明里＆式宫 舞菜／音×舞台！』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／Glitter-Glitter』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／Glitter-Glitter』/角色等级 150/游玩",
+      "角色『星咲明里／Glitter-Glitter』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／Glitter-Glitter』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／Glitter-Glitter』/角色等级 200/游玩",
+      "角色『星咲明里／Glitter-Glitter』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／Make UP Future！』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／Make UP Future！』/角色等级 150/游玩",
+      "角色『星咲明里／Make UP Future！』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／Make UP Future！』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／Make UP Future！』/角色等级 200/游玩",
+      "角色『星咲明里／Make UP Future！』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／Perfect Shining!!』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／Perfect Shining!!』/角色等级 150/游玩",
+      "角色『星咲明里／Perfect Shining!!』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／Perfect Shining!!』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／Perfect Shining!!』/角色等级 200/游玩",
+      "角色『星咲明里／Perfect Shining!!』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／STARRED HEART』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／STARRED HEART』/角色等级 150/游玩",
+      "角色『星咲明里／STARRED HEART』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／STARRED HEART』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／STARRED HEART』/角色等级 200/游玩",
+      "角色『星咲明里／STARRED HEART』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／「これから」も奏でていこうよ！！』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／“今后”也一起奏响吧！！』/角色等级 150/游玩",
+      "角色『星咲明里／“今后”也一起奏响吧！！』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／「これから」も奏でていこうよ！！』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／“今后”也一起奏响吧！！』/角色等级 200/游玩",
+      "角色『星咲明里／“今后”也一起奏响吧！！』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／デイドリーム・エンジェルズ』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／白日梦·天使们』/角色等级 150/游玩",
+      "角色『星咲明里／白日梦·天使们』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／デイドリーム・エンジェルズ』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／白日梦·天使们』/角色等级 200/游玩",
+      "角色『星咲明里／白日梦·天使们』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／デイドリーム・フェアリーズ』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／白日梦·妖精们』/角色等级 150/游玩",
+      "角色『星咲明里／白日梦·妖精们』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／デイドリーム・フェアリーズ』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／白日梦·妖精们』/角色等级 200/游玩",
+      "角色『星咲明里／白日梦·妖精们』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／マーメイド・ランデブー』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／人鱼约会』/角色等级 150/游玩",
+      "角色『星咲明里／人鱼约会』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／マーメイド・ランデブー』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／人鱼约会』/角色等级 200/游玩",
+      "角色『星咲明里／人鱼约会』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／届けて！ミルキーウェイ』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／送达吧！银河』/角色等级 150/游玩",
+      "角色『星咲明里／送达吧！银河』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／届けて！ミルキーウェイ』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／送达吧！银河』/角色等级 200/游玩",
+      "角色『星咲明里／送达吧！银河』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／無敵のツーマンセル』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／无敌二人组』/角色等级 150/游玩",
+      "角色『星咲明里／无敌二人组』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／無敵のツーマンセル』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／无敌二人组』/角色等级 200/游玩",
+      "角色『星咲明里／无敌二人组』/角色等级 200/游玩"
+    ],
+    "キャラクター『星咲 あかり／私たちは、負けない！』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／我们绝不会输！』/角色等级 150/游玩",
+      "角色『星咲明里／我们绝不会输！』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／私たちは、負けない！』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／我们绝不会输！』/角色等级 200/游玩",
+      "角色『星咲明里／我们绝不会输！』/角色等级 200/游玩"
+    ],
+    "キャラクター『東雲 つむぎ』/キャラクターランク 150/プレイ": [
+      "角色『东云 䌷』/角色等级 150/游玩",
+      "角色『东云纺』/角色等级 150/游玩"
+    ],
+    "キャラクター『東雲 つむぎ』/キャラクターランク 200/プレイ": [
+      "角色『东云 䌷』/角色等级 200/游玩",
+      "角色『东云纺』/角色等级 200/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／Make UP Future！』/キャラクターランク 150/プレイ": [
+      "角色『东云 䌷／Make UP Future！』/角色等级 150/游玩",
+      "角色『东云纺／Make UP Future！』/角色等级 150/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／Make UP Future！』/キャラクターランク 200/プレイ": [
+      "角色『东云 䌷／Make UP Future！』/角色等级 200/游玩",
+      "角色『东云纺／Make UP Future！』/角色等级 200/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／STARRED HEART』/キャラクターランク 150/プレイ": [
+      "角色『东云 䌷／STARRED HEART』/角色等级 150/游玩",
+      "角色『东云纺／STARRED HEART』/角色等级 150/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／STARRED HEART』/キャラクターランク 200/プレイ": [
+      "角色『东云 䌷／STARRED HEART』/角色等级 200/游玩",
+      "角色『东云纺／STARRED HEART』/角色等级 200/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／Summer☆Splash』/キャラクターランク 150/プレイ": [
+      "角色『东云 䌷／Summer☆Splash』/角色等级 150/游玩",
+      "角色『东云纺／Summer☆Splash』/角色等级 150/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／Summer☆Splash』/キャラクターランク 200/プレイ": [
+      "角色『东云 䌷／Summer☆Splash』/角色等级 200/游玩",
+      "角色『东云纺／Summer☆Splash』/角色等级 200/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／デイドリーム・エンジェルズ』/キャラクターランク 150/プレイ": [
+      "角色『东云 䌷／白日梦·天使们』/角色等级 150/游玩",
+      "角色『东云纺／白日梦·天使们』/角色等级 150/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／デイドリーム・エンジェルズ』/キャラクターランク 200/プレイ": [
+      "角色『东云 䌷／白日梦·天使们』/角色等级 200/游玩",
+      "角色『东云纺／白日梦·天使们』/角色等级 200/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／デイドリーム・フェアリーズ』/キャラクターランク 150/プレイ": [
+      "角色『东云 䌷／白日梦·妖精们』/角色等级 150/游玩",
+      "角色『东云纺／白日梦·妖精们』/角色等级 150/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／デイドリーム・フェアリーズ』/キャラクターランク 200/プレイ": [
+      "角色『东云 䌷／白日梦·妖精们』/角色等级 200/游玩",
+      "角色『东云纺／白日梦·妖精们』/角色等级 200/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／水着』/キャラクターランク 150/プレイ": [
+      "角色『东云 䌷／泳装』/角色等级 150/游玩",
+      "角色『东云纺／泳装』/角色等级 150/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／水着』/キャラクターランク 200/プレイ": [
+      "角色『东云 䌷／泳装』/角色等级 200/游玩",
+      "角色『东云纺／泳装』/角色等级 200/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／雨降りエモーショナル』/キャラクターランク 150/プレイ": [
+      "角色『东云 䌷／雨天情绪』/角色等级 150/游玩",
+      "角色『东云纺／雨天情绪』/角色等级 150/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／雨降りエモーショナル』/キャラクターランク 200/プレイ": [
+      "角色『东云 䌷／雨天情绪』/角色等级 200/游玩",
+      "角色『东云纺／雨天情绪』/角色等级 200/游玩"
+    ],
+    "キャラクター『柏木 咲姫』/キャラクターランク 150/プレイ": [
+      "角色『柏木 咲姫』/角色等级 150/游玩",
+      "角色『柏木咲姬』/角色等级 150/游玩"
+    ],
+    "キャラクター『柏木 咲姫』/キャラクターランク 200/プレイ": [
+      "角色『柏木 咲姫』/角色等级 200/游玩",
+      "角色『柏木咲姬』/角色等级 200/游玩"
+    ],
+    "キャラクター『柏木 咲姫／Make UP Future！』/キャラクターランク 150/プレイ": [
+      "角色『柏木 咲姫／Make UP Future！』/角色等级 150/游玩",
+      "角色『柏木咲姬／Make UP Future！』/角色等级 150/游玩"
+    ],
+    "キャラクター『柏木 咲姫／Make UP Future！』/キャラクターランク 200/プレイ": [
+      "角色『柏木 咲姫／Make UP Future！』/角色等级 200/游玩",
+      "角色『柏木咲姬／Make UP Future！』/角色等级 200/游玩"
+    ],
+    "キャラクター『柏木 咲姫／Yuki』/キャラクターランク 150/プレイ": [
+      "角色『柏木 咲姫／Yuki』/角色等级 150/游玩",
+      "角色『柏木咲姬／Yuki』/角色等级 150/游玩"
+    ],
+    "キャラクター『柏木 咲姫／Yuki』/キャラクターランク 200/プレイ": [
+      "角色『柏木 咲姫／Yuki』/角色等级 200/游玩",
+      "角色『柏木咲姬／Yuki』/角色等级 200/游玩"
+    ],
+    "キャラクター『柏木 咲姫／オンゲキーズ王決定戦』/キャラクターランク 150/プレイ": [
+      "角色『柏木 咲姫／音击王决定战』/角色等级 150/游玩",
+      "角色『柏木咲姬／音击王决定战』/角色等级 150/游玩"
+    ],
+    "キャラクター『柏木 咲姫／オンゲキーズ王決定戦』/キャラクターランク 200/プレイ": [
+      "角色『柏木 咲姫／音击王决定战』/角色等级 200/游玩",
+      "角色『柏木咲姬／音击王决定战』/角色等级 200/游玩"
+    ],
+    "キャラクター『柏木 咲姫／デイドリーム・エンジェルズ』/キャラクターランク 150/プレイ": [
+      "角色『柏木 咲姫／白日梦·天使们』/角色等级 150/游玩",
+      "角色『柏木咲姬／白日梦·天使们』/角色等级 150/游玩"
+    ],
+    "キャラクター『柏木 咲姫／デイドリーム・エンジェルズ』/キャラクターランク 200/プレイ": [
+      "角色『柏木 咲姫／白日梦·天使们』/角色等级 200/游玩",
+      "角色『柏木咲姬／白日梦·天使们』/角色等级 200/游玩"
+    ],
+    "キャラクター『柏木 咲姫／デイドリーム・フェアリーズ』/キャラクターランク 150/プレイ": [
+      "角色『柏木 咲姫／白日梦·妖精们』/角色等级 150/游玩",
+      "角色『柏木咲姬／白日梦·妖精们』/角色等级 150/游玩"
+    ],
+    "キャラクター『柏木 咲姫／デイドリーム・フェアリーズ』/キャラクターランク 200/プレイ": [
+      "角色『柏木 咲姫／白日梦·妖精们』/角色等级 200/游玩",
+      "角色『柏木咲姬／白日梦·妖精们』/角色等级 200/游玩"
+    ],
+    "キャラクター『柏木 咲姫／南国ホリデー』/キャラクターランク 150/プレイ": [
+      "角色『柏木 咲姫／南国假日』/角色等级 150/游玩",
+      "角色『柏木咲姬／南国假日』/角色等级 150/游玩"
+    ],
+    "キャラクター『柏木 咲姫／南国ホリデー』/キャラクターランク 200/プレイ": [
+      "角色『柏木 咲姫／南国假日』/角色等级 200/游玩",
+      "角色『柏木咲姬／南国假日』/角色等级 200/游玩"
+    ],
+    "キャラクター『柏木 咲姫／祝福のマリアージュ』/キャラクターランク 150/プレイ": [
+      "角色『柏木 咲姫／祝福的婚配』/角色等级 150/游玩",
+      "角色『柏木咲姬／祝福的婚配』/角色等级 150/游玩"
+    ],
+    "キャラクター『柏木 咲姫／祝福のマリアージュ』/キャラクターランク 200/プレイ": [
+      "角色『柏木 咲姫／祝福的婚配』/角色等级 200/游玩",
+      "角色『柏木咲姬／祝福的婚配』/角色等级 200/游玩"
+    ],
+    "キャラクター『金のでらっくま像』/キャラクターランク 150/プレイ": [
+      "角色『黄金的松弛熊像』/角色等级 150/游玩",
+      "角色『黄金的迪拉熊像』/角色等级 150/游玩"
+    ],
+    "キャラクター『金のでらっくま像』/キャラクターランク 200/プレイ": [
+      "角色『黄金的松弛熊像』/角色等级 200/游玩",
+      "角色『黄金的迪拉熊像』/角色等级 200/游玩"
+    ],
+    "キャラクター『金の星咲あかり像』/キャラクターランク 150/プレイ": [
+      "角色『黄金星咲朱莉像』/角色等级 150/游玩",
+      "角色『黄金星咲明里像』/角色等级 150/游玩"
+    ],
+    "キャラクター『金の星咲あかり像』/キャラクターランク 200/プレイ": [
+      "角色『黄金星咲朱莉像』/角色等级 200/游玩",
+      "角色『黄金星咲明里像』/角色等级 200/游玩"
+    ],
+    "シフォン": [
+      "雪纺",
+      "戚风"
+    ],
+    "ソルト": [
+      "索尔特",
+      "纱露朵"
+    ],
+    "ソルト／PRiSM": [
+      "索尔特／PRiSM",
+      "纱露朵／PRiSM"
+    ],
+    "星咲 あかり": [
+      "星咲 朱莉",
+      "星咲明里"
+    ],
+    "星咲 あかり＆式宮 舞菜／オン×ステージ！": [
+      "星咲 朱莉＆式宫 舞菜／音×舞台！",
+      "星咲明里＆式宫 舞菜／音×舞台！"
+    ],
+    "星咲 あかり／Glitter-Glitter": [
+      "星咲 朱莉／Glitter-Glitter",
+      "星咲明里／Glitter-Glitter"
+    ],
+    "星咲 あかり／Make UP Future！": [
+      "星咲 朱莉／Make UP Future！",
+      "星咲明里／Make UP Future！"
+    ],
+    "星咲 あかり／Perfect Shining!!": [
+      "星咲 朱莉／Perfect Shining!!",
+      "星咲明里／Perfect Shining!!"
+    ],
+    "星咲 あかり／STARRED HEART": [
+      "星咲 朱莉／STARRED HEART",
+      "星咲明里／STARRED HEART"
+    ],
+    "星咲 あかり／「これから」も奏でていこうよ！！": [
+      "星咲 朱莉／“今后”也一起奏响吧！！",
+      "星咲明里／“今后”也一起奏响吧！！"
+    ],
+    "星咲 あかり／デイドリーム・エンジェルズ": [
+      "星咲 朱莉／白日梦·天使们",
+      "星咲明里／白日梦·天使们"
+    ],
+    "星咲 あかり／デイドリーム・フェアリーズ": [
+      "星咲 朱莉／白日梦·妖精们",
+      "星咲明里／白日梦·妖精们"
+    ],
+    "星咲 あかり／マーメイド・ランデブー": [
+      "星咲 朱莉／人鱼约会",
+      "星咲明里／人鱼约会"
+    ],
+    "星咲 あかり／届けて！ミルキーウェイ": [
+      "星咲 朱莉／送达吧！银河",
+      "星咲明里／送达吧！银河"
+    ],
+    "星咲 あかり／無敵のツーマンセル": [
+      "星咲 朱莉／无敌二人组",
+      "星咲明里／无敌二人组"
+    ],
+    "星咲 あかり／私たちは、負けない！": [
+      "星咲 朱莉／我们绝不会输！",
+      "星咲明里／我们绝不会输！"
+    ],
+    "東雲 つむぎ": [
+      "东云 䌷",
+      "东云纺"
+    ],
+    "東雲 つむぎ／Make UP Future！": [
+      "东云 䌷／Make UP Future！",
+      "东云纺／Make UP Future！"
+    ],
+    "東雲 つむぎ／STARRED HEART": [
+      "东云 䌷／STARRED HEART",
+      "东云纺／STARRED HEART"
+    ],
+    "東雲 つむぎ／Summer☆Splash": [
+      "东云 䌷／Summer☆Splash",
+      "东云纺／Summer☆Splash"
+    ],
+    "東雲 つむぎ／デイドリーム・エンジェルズ": [
+      "东云 䌷／白日梦·天使们",
+      "东云纺／白日梦·天使们"
+    ],
+    "東雲 つむぎ／デイドリーム・フェアリーズ": [
+      "东云 䌷／白日梦·妖精们",
+      "东云纺／白日梦·妖精们"
+    ],
+    "東雲 つむぎ／水着": [
+      "东云 䌷／泳装",
+      "东云纺／泳装"
+    ],
+    "東雲 つむぎ／雨降りエモーショナル": [
+      "东云 䌷／雨天情绪",
+      "东云纺／雨天情绪"
+    ],
+    "柏木 咲姫": [
+      "柏木 咲姫",
+      "柏木咲姬"
+    ],
+    "柏木 咲姫／Make UP Future！": [
+      "柏木 咲姫／Make UP Future！",
+      "柏木咲姬／Make UP Future！"
+    ],
+    "柏木 咲姫／Yuki": [
+      "柏木 咲姫／Yuki",
+      "柏木咲姬／Yuki"
+    ],
+    "柏木 咲姫／オンゲキーズ王決定戦": [
+      "柏木 咲姫／音击王决定战",
+      "柏木咲姬／音击王决定战"
+    ],
+    "柏木 咲姫／デイドリーム・エンジェルズ": [
+      "柏木 咲姫／白日梦·天使们",
+      "柏木咲姬／白日梦·天使们"
+    ],
+    "柏木 咲姫／デイドリーム・フェアリーズ": [
+      "柏木 咲姫／白日梦·妖精们",
+      "柏木咲姬／白日梦·妖精们"
+    ],
+    "柏木 咲姫／南国ホリデー": [
+      "柏木 咲姫／南国假日",
+      "柏木咲姬／南国假日"
+    ],
+    "柏木 咲姫／祝福のマリアージュ": [
+      "柏木 咲姫／祝福的婚配",
+      "柏木咲姬／祝福的婚配"
+    ],
+    "金のでらっくま像": [
+      "黄金的松弛熊像",
+      "黄金的迪拉熊像"
+    ],
+    "金の星咲あかり像": [
+      "黄金星咲朱莉像",
+      "黄金星咲明里像"
+    ],
+    "キャラクター『星咲 あかり／WakeUP MakeUP FEVER!』/キャラクターランク 150/プレイ": [
+      "角色『星咲 朱莉／WakeUP MakeUP FEVER!』/角色等级 150/游玩",
+      "角色『星咲明里／WakeUP MakeUP FEVER!』/角色等级 150/游玩"
+    ],
+    "キャラクター『星咲 あかり／WakeUP MakeUP FEVER!』/キャラクターランク 200/プレイ": [
+      "角色『星咲 朱莉／WakeUP MakeUP FEVER!』/角色等级 200/游玩",
+      "角色『星咲明里／WakeUP MakeUP FEVER!』/角色等级 200/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／WakeUP MakeUP FEVER!』/キャラクターランク 150/プレイ": [
+      "角色『东云 䌷／WakeUP MakeUP FEVER!』/角色等级 150/游玩",
+      "角色『东云纺／WakeUP MakeUP FEVER!』/角色等级 150/游玩"
+    ],
+    "キャラクター『東雲 つむぎ／WakeUP MakeUP FEVER!』/キャラクターランク 200/プレイ": [
+      "角色『东云 䌷／WakeUP MakeUP FEVER!』/角色等级 200/游玩",
+      "角色『东云纺／WakeUP MakeUP FEVER!』/角色等级 200/游玩"
+    ],
+    "星咲 あかり／WakeUP MakeUP FEVER!": [
+      "星咲 朱莉／WakeUP MakeUP FEVER!",
+      "星咲明里／WakeUP MakeUP FEVER!"
+    ],
+    "東雲 つむぎ／WakeUP MakeUP FEVER!": [
+      "东云 䌷／WakeUP MakeUP FEVER!",
+      "东云纺／WakeUP MakeUP FEVER!"
+    ]
+  },
+  "characters.zh-Hans": {
+    "しゃま": [
+      "莎玛",
+      "夏玛"
+    ],
+    "しゃま／UNiVERSE": [
+      "莎玛／UNiVERSE",
+      "夏玛／UNiVERSE"
+    ],
+    "ずんだもん": [
+      "毛豆泥",
+      "俊达萌"
+    ],
+    "ずんだもん／ずんだシェイキング": [
+      "毛豆泥／毛豆摇摆",
+      "俊达萌／毛豆摇摆"
+    ],
+    "ちびみるく": [
+      "小牛奶",
+      "小咪璐库"
+    ],
+    "でらっくま": [
+      "德拉熊",
+      "迪拉熊"
+    ],
+    "みるく／PRiSM": [
+      "米尔克／PRiSM",
+      "咪璐库／PRiSM"
+    ],
+    "みるく／UNiVERSE": [
+      "米尔克／UNiVERSE",
+      "咪璐库／UNiVERSE"
+    ],
+    "シフォン": [
+      "雪纺",
+      "戚风"
+    ],
+    "ソルト": [
+      "索尔特",
+      "纱露朵"
+    ],
+    "ソルト／PRiSM": [
+      "索尔特／PRiSM",
+      "纱露朵／PRiSM"
+    ],
+    "星咲 あかり": [
+      "星咲 朱莉",
+      "星咲明里"
+    ],
+    "星咲 あかり＆式宮 舞菜／オン×ステージ！": [
+      "星咲 朱莉＆式宫 舞菜／音×舞台！",
+      "星咲明里＆式宫 舞菜／音×舞台！"
+    ],
+    "星咲 あかり／Glitter-Glitter": [
+      "星咲 朱莉／Glitter-Glitter",
+      "星咲明里／Glitter-Glitter"
+    ],
+    "星咲 あかり／Make UP Future！": [
+      "星咲 朱莉／Make UP Future！",
+      "星咲明里／Make UP Future！"
+    ],
+    "星咲 あかり／Perfect Shining!!": [
+      "星咲 朱莉／Perfect Shining!!",
+      "星咲明里／Perfect Shining!!"
+    ],
+    "星咲 あかり／STARRED HEART": [
+      "星咲 朱莉／STARRED HEART",
+      "星咲明里／STARRED HEART"
+    ],
+    "星咲 あかり／「これから」も奏でていこうよ！！": [
+      "星咲 朱莉／“今后”也一起奏响吧！！",
+      "星咲明里／“今后”也一起奏响吧！！"
+    ],
+    "星咲 あかり／デイドリーム・エンジェルズ": [
+      "星咲 朱莉／白日梦·天使们",
+      "星咲明里／白日梦·天使们"
+    ],
+    "星咲 あかり／デイドリーム・フェアリーズ": [
+      "星咲 朱莉／白日梦·妖精们",
+      "星咲明里／白日梦·妖精们"
+    ],
+    "星咲 あかり／マーメイド・ランデブー": [
+      "星咲 朱莉／人鱼约会",
+      "星咲明里／人鱼约会"
+    ],
+    "星咲 あかり／届けて！ミルキーウェイ": [
+      "星咲 朱莉／送达吧！银河",
+      "星咲明里／送达吧！银河"
+    ],
+    "星咲 あかり／無敵のツーマンセル": [
+      "星咲 朱莉／无敌二人组",
+      "星咲明里／无敌二人组"
+    ],
+    "星咲 あかり／私たちは、負けない！": [
+      "星咲 朱莉／我们绝不会输！",
+      "星咲明里／我们绝不会输！"
+    ],
+    "東北ずん子": [
+      "东北毛豆泥",
+      "东北俊子"
+    ],
+    "東雲 つむぎ": [
+      "东云 䌷",
+      "东云纺"
+    ],
+    "東雲 つむぎ／Make UP Future！": [
+      "东云 䌷／Make UP Future！",
+      "东云纺／Make UP Future！"
+    ],
+    "東雲 つむぎ／STARRED HEART": [
+      "东云 䌷／STARRED HEART",
+      "东云纺／STARRED HEART"
+    ],
+    "東雲 つむぎ／Summer☆Splash": [
+      "东云 䌷／Summer☆Splash",
+      "东云纺／Summer☆Splash"
+    ],
+    "東雲 つむぎ／デイドリーム・エンジェルズ": [
+      "东云 䌷／白日梦·天使们",
+      "东云纺／白日梦·天使们"
+    ],
+    "東雲 つむぎ／デイドリーム・フェアリーズ": [
+      "东云 䌷／白日梦·妖精们",
+      "东云纺／白日梦·妖精们"
+    ],
+    "東雲 つむぎ／水着": [
+      "东云 䌷／泳装",
+      "东云纺／泳装"
+    ],
+    "東雲 つむぎ／雨降りエモーショナル": [
+      "东云 䌷／雨天情绪",
+      "东云纺／雨天情绪"
+    ],
+    "柏木 咲姫": [
+      "柏木 咲姫",
+      "柏木咲姬"
+    ],
+    "柏木 咲姫／Make UP Future！": [
+      "柏木 咲姫／Make UP Future！",
+      "柏木咲姬／Make UP Future！"
+    ],
+    "柏木 咲姫／Yuki": [
+      "柏木 咲姫／Yuki",
+      "柏木咲姬／Yuki"
+    ],
+    "柏木 咲姫／オンゲキーズ王決定戦": [
+      "柏木 咲姫／音击王决定战",
+      "柏木咲姬／音击王决定战"
+    ],
+    "柏木 咲姫／デイドリーム・エンジェルズ": [
+      "柏木 咲姫／白日梦·天使们",
+      "柏木咲姬／白日梦·天使们"
+    ],
+    "柏木 咲姫／デイドリーム・フェアリーズ": [
+      "柏木 咲姫／白日梦·妖精们",
+      "柏木咲姬／白日梦·妖精们"
+    ],
+    "柏木 咲姫／南国ホリデー": [
+      "柏木 咲姫／南国假日",
+      "柏木咲姬／南国假日"
+    ],
+    "柏木 咲姫／祝福のマリアージュ": [
+      "柏木 咲姫／祝福的婚配",
+      "柏木咲姬／祝福的婚配"
+    ],
+    "花里 みのり": [
+      "花里 实乃里",
+      "花里实乃理"
+    ],
+    "花里 みのり／Brand New Style": [
+      "花里 实乃里／Brand New Style",
+      "花里实乃理／Brand New Style"
+    ],
+    "花里 みのり／劇場版プロジェクトセカイ　壊れたセカイと歌えないミク": [
+      "花里 实乃里／剧场版Project SEKAI　崩坏的世界与无法歌唱的初音",
+      "花里实乃理／剧场版Project SEKAI　崩坏的世界与无法歌唱的初音"
+    ],
+    "金のでらっくま像": [
+      "黄金的德拉克熊像",
+      "黄金的迪拉熊像"
+    ],
+    "金の星咲あかり像": [
+      "黄金星咲朱莉像",
+      "黄金星咲明里像"
+    ],
+    "星咲 あかり／WakeUP MakeUP FEVER!": [
+      "星咲 朱莉／WakeUP MakeUP FEVER!",
+      "星咲明里／WakeUP MakeUP FEVER!"
+    ],
+    "東雲 つむぎ／WakeUP MakeUP FEVER!": [
+      "东云 䌷／WakeUP MakeUP FEVER!",
+      "东云纺／WakeUP MakeUP FEVER!"
+    ]
+  },
+  "namePlate.zh-Hans": {
+    "♥♥♥星咲 あかり♥♥♥": [
+      "♥♥♥星咲 灯♥♥♥",
+      "♥♥♥星咲明里♥♥♥"
+    ],
+    "♥♥♥東雲 つむぎ♥♥♥": [
+      "♥♥♥东云 䌷♥♥♥",
+      "♥♥♥东云纺♥♥♥"
+    ]
+  },
+  "trophy.zh-Hant": {
+    "ちびみるく": [
+      "迷你牛奶",
+      "迷你咪璐庫"
+    ],
+    "でらっくま": [
+      "豪華熊",
+      "迪拉熊"
+    ],
+    "みるく／PRiSM": [
+      "牛奶／PRiSM",
+      "咪璐庫／PRiSM"
+    ],
+    "みるく／UNiVERSE": [
+      "牛奶／UNiVERSE",
+      "咪璐庫／UNiVERSE"
+    ],
+    "キャラクター『ちびみるく』/キャラクターランク 150/プレイ": [
+      "角色『迷你牛奶』/角色等級 150/遊玩",
+      "角色『迷你咪璐庫』/角色等級 150/遊玩"
+    ],
+    "キャラクター『ちびみるく』/キャラクターランク 200/プレイ": [
+      "角色『迷你牛奶』/角色等級 200/遊玩",
+      "角色『迷你咪璐庫』/角色等級 200/遊玩"
+    ],
+    "キャラクター『でらっくま』/キャラクターランク 150/プレイ": [
+      "角色『豪華熊』/角色等級 150/遊玩",
+      "角色『迪拉熊』/角色等級 150/遊玩"
+    ],
+    "キャラクター『でらっくま』/キャラクターランク 200/プレイ": [
+      "角色『豪華熊』/角色等級 200/遊玩",
+      "角色『迪拉熊』/角色等級 200/遊玩"
+    ],
+    "キャラクター『みるく／PRiSM』/キャラクターランク 150/プレイ": [
+      "角色『牛奶／PRiSM』/角色等級 150/遊玩",
+      "角色『咪璐庫／PRiSM』/角色等級 150/遊玩"
+    ],
+    "キャラクター『みるく／PRiSM』/キャラクターランク 200/プレイ": [
+      "角色『牛奶／PRiSM』/角色等級 200/遊玩",
+      "角色『咪璐庫／PRiSM』/角色等級 200/遊玩"
+    ],
+    "キャラクター『みるく／UNiVERSE』/キャラクターランク 150/プレイ": [
+      "角色『牛奶／UNiVERSE』/角色等級 150/遊玩",
+      "角色『咪璐庫／UNiVERSE』/角色等級 150/遊玩"
+    ],
+    "キャラクター『みるく／UNiVERSE』/キャラクターランク 200/プレイ": [
+      "角色『牛奶／UNiVERSE』/角色等級 200/遊玩",
+      "角色『咪璐庫／UNiVERSE』/角色等級 200/遊玩"
+    ],
+    "キャラクター『ソルト』/キャラクターランク 150/プレイ": [
+      "角色『索爾特』/角色等級 150/遊玩",
+      "角色『紗露朵』/角色等級 150/遊玩"
+    ],
+    "キャラクター『ソルト』/キャラクターランク 200/プレイ": [
+      "角色『索爾特』/角色等級 200/遊玩",
+      "角色『紗露朵』/角色等級 200/遊玩"
+    ],
+    "キャラクター『ソルト／PRiSM』/キャラクターランク 150/プレイ": [
+      "角色『索爾特／PRiSM』/角色等級 150/遊玩",
+      "角色『紗露朵／PRiSM』/角色等級 150/遊玩"
+    ],
+    "キャラクター『ソルト／PRiSM』/キャラクターランク 200/プレイ": [
+      "角色『索爾特／PRiSM』/角色等級 200/遊玩",
+      "角色『紗露朵／PRiSM』/角色等級 200/遊玩"
+    ],
+    "キャラクター『金のでらっくま像』/キャラクターランク 150/プレイ": [
+      "角色『黃金德拉熊像』/角色等級 150/遊玩",
+      "角色『黃金迪拉熊像』/角色等級 150/遊玩"
+    ],
+    "キャラクター『金のでらっくま像』/キャラクターランク 200/プレイ": [
+      "角色『黃金德拉熊像』/角色等級 200/遊玩",
+      "角色『黃金迪拉熊像』/角色等級 200/遊玩"
+    ],
+    "ソルト": [
+      "索爾特",
+      "紗露朵"
+    ],
+    "ソルト／PRiSM": [
+      "索爾特／PRiSM",
+      "紗露朵／PRiSM"
+    ],
+    "博麗 霊夢＆東風谷 早苗": [
+      "博麗 霊夢＆東風谷 早苗",
+      "博麗靈夢＆東風谷 早苗"
+    ],
+    "博麗 霊夢＆霧雨 魔理沙": [
+      "博麗 霊夢＆霧雨 魔理沙",
+      "博麗靈夢＆霧雨 魔理沙"
+    ],
+    "金のでらっくま像": [
+      "黃金德拉熊像",
+      "黃金迪拉熊像"
+    ]
+  },
+  "avatarAccessory.zh-Hant": {
+    "しゃま&みるくのおしゃま牛乳": [
+      "夏瑪&牛奶的夏瑪牛乳",
+      "夏瑪&咪璐庫的夏瑪牛乳"
+    ],
+    "みるくの服(おしゃま牛乳制服)": [
+      "牛奶的服裝(夏瑪牛乳制服)",
+      "咪璐庫的服裝(夏瑪牛乳制服)"
+    ],
+    "みるくの頭(おしゃま牛乳制服)": [
+      "牛奶的頭(夏瑪牛乳制服)",
+      "咪璐庫的頭(夏瑪牛乳制服)"
+    ],
+    "ソルトのおやつ用パン籠": [
+      "索爾特的點心麵包籃",
+      "紗露朵的點心麵包籃"
+    ],
+    "ソルトの服": [
+      "索爾特的服裝",
+      "紗露朵的服裝"
+    ],
+    "ソルトの頭": [
+      "索爾特的頭",
+      "紗露朵的頭"
+    ],
+    "東雲 つむぎのマーチングドラム": [
+      "東雲紬的行進鼓",
+      "東雲紡的行進鼓"
+    ],
+    "東雲 つむぎの服(シュータードレス)": [
+      "東雲紬的服裝(射手禮服)",
+      "東雲紡的服裝(射手禮服)"
+    ],
+    "東雲 つむぎの頭(シュータードレス)": [
+      "東雲紬的頭部(射手禮服)",
+      "東雲紡的頭部(射手禮服)"
+    ]
+  },
+  "namePlate.zh-Hant": {
+    "♥♥♥星咲 あかり♥♥♥": [
+      "♥♥♥星咲朱莉♥♥♥",
+      "♥♥♥星咲明里♥♥♥"
+    ],
+    "♥♥♥東雲 つむぎ♥♥♥": [
+      "♥♥♥东云䌷♥♥♥",
+      "♥♥♥東雲紡♥♥♥"
+    ],
+    "♥♥♥皇城 セツナ♥♥♥": [
+      "♥♥♥皇城刹那♥♥♥",
+      "♥♥♥皇城剎那♥♥♥"
+    ],
+    "ゆっくり霊夢・魔理沙 【01】": [
+      "油库里灵梦·魔理沙 【01】",
+      "油庫里靈夢·魔理沙 【01】"
+    ],
+    "ゆっくり霊夢・魔理沙 【02】": [
+      "油库里灵梦·魔理沙 【02】",
+      "油庫里靈夢·魔理沙 【02】"
+    ]
+  },
+  "characters.zh-Hant": {
+    "ずんだもん": [
+      "豆打萌",
+      "俊達萌"
+    ],
+    "ずんだもん／ずんだシェイキング": [
+      "豆打萌／毛豆搖搖",
+      "俊達萌／毛豆搖搖"
+    ],
+    "ちびみるく": [
+      "迷你牛奶",
+      "迷你咪璐庫"
+    ],
+    "でらっくま": [
+      "豪華熊",
+      "迪拉熊"
+    ],
+    "みるく／PRiSM": [
+      "牛奶／PRiSM",
+      "咪璐庫／PRiSM"
+    ],
+    "みるく／UNiVERSE": [
+      "牛奶／UNiVERSE",
+      "咪璐庫／UNiVERSE"
+    ],
+    "ソルト": [
+      "索爾特",
+      "紗露朵"
+    ],
+    "ソルト／PRiSM": [
+      "索爾特／PRiSM",
+      "紗露朵／PRiSM"
+    ],
+    "金のでらっくま像": [
+      "黃金德拉熊像",
+      "黃金迪拉熊像"
+    ]
+  },
+  "namePlate.en": {
+    "♥♥♥九條 楓♥♥♥": [
+      "♥♥♥Kujou Kaede♥♥♥",
+      "♥♥♥Kujo Kaede♥♥♥"
+    ],
+    "♥♥♥皇城 セツナ♥♥♥": [
+      "♥♥♥Kjo Setsuna♥♥♥",
+      "♥♥♥Sumeragi Setsuna♥♥♥"
+    ],
+    "♥♥♥逢坂 茜♥♥♥": [
+      "♥♥♥Aisaka Akane♥♥♥",
+      "♥♥♥Ousaka Akane♥♥♥"
+    ],
+    "御形 アリシアナ": [
+      "Mikata Aliciana",
+      "Ogata Aliciana"
+    ],
+    "月鈴 白奈": [
+      "Tsukisuzu Shiro",
+      "Tsukisuzu Shirona"
+    ]
+  },
+  "trophy.en": {
+    "やっぱり御形は可愛いよ": [
+      "Mikata Is Cute after All",
+      "Ogata Is Cute after All"
+    ],
+    "アイデンティティ（104期NEW Ver.）/キャラクター『藤島 慈』/RANK S達成": [
+      "Identity (104-ki NEW Ver.)/Character 『Fujishima Itsuki』/RANK S achieved",
+      "Identity (104-ki NEW Ver.)/Character 『Fujishima Megumi』/RANK S achieved"
+    ],
+    "キャラクター『九條 楓』/キャラクターランク 150/プレイ": [
+      "Character 『Kujou Kaede』/Character Rank 150/Play",
+      "Character 『Kujo Kaede』/Character Rank 150/Play"
+    ],
+    "キャラクター『九條 楓』/キャラクターランク 200/プレイ": [
+      "Character 『Kujou Kaede』/Character Rank 200/Play",
+      "Character 『Kujo Kaede』/Character Rank 200/Play"
+    ],
+    "キャラクター『九條 楓／Make UP Future！』/キャラクターランク 150/プレイ": [
+      "Character 『Kujou Kaede / Make UP Future!』/Character Rank 150/Play",
+      "Character 『Kujo Kaede / Make UP Future!』/Character Rank 150/Play"
+    ],
+    "キャラクター『九條 楓／Make UP Future！』/キャラクターランク 200/プレイ": [
+      "Character 『Kujou Kaede / Make UP Future!』/Character Rank 200/Play",
+      "Character 『Kujo Kaede / Make UP Future!』/Character Rank 200/Play"
+    ],
+    "キャラクター『九條 楓／STARRED HEART』/キャラクターランク 150/プレイ": [
+      "Character 『Kujou Kaede / STARRED HEART』/Character Rank 150/Play",
+      "Character 『Kujo Kaede / STARRED HEART』/Character Rank 150/Play"
+    ],
+    "キャラクター『九條 楓／STARRED HEART』/キャラクターランク 200/プレイ": [
+      "Character 『Kujou Kaede / STARRED HEART』/Character Rank 200/Play",
+      "Character 『Kujo Kaede / STARRED HEART』/Character Rank 200/Play"
+    ],
+    "キャラクター『九條 楓／キメてゴージャス』/キャラクターランク 150/プレイ": [
+      "Character 『Kujou Kaede / Kime te Gorgeous』/Character Rank 150/Play",
+      "Character 『Kujo Kaede / Kime te Gorgeous』/Character Rank 150/Play"
+    ],
+    "キャラクター『九條 楓／キメてゴージャス』/キャラクターランク 200/プレイ": [
+      "Character 『Kujou Kaede / Kime te Gorgeous』/Character Rank 200/Play",
+      "Character 『Kujo Kaede / Kime te Gorgeous』/Character Rank 200/Play"
+    ],
+    "キャラクター『九條 楓／デイドリーム・エンジェルズ』/キャラクターランク 150/プレイ": [
+      "Character 『Kujou Kaede / Daydream Angels』/Character Rank 150/Play",
+      "Character 『Kujo Kaede / Daydream Angels』/Character Rank 150/Play"
+    ],
+    "キャラクター『九條 楓／デイドリーム・エンジェルズ』/キャラクターランク 200/プレイ": [
+      "Character 『Kujou Kaede / Daydream Angels』/Character Rank 200/Play",
+      "Character 『Kujo Kaede / Daydream Angels』/Character Rank 200/Play"
+    ],
+    "キャラクター『九條 楓／デイドリーム・フェアリーズ』/キャラクターランク 150/プレイ": [
+      "Character 『Kujou Kaede / Daydream Fairies』/Character Rank 150/Play",
+      "Character 『Kujo Kaede / Daydream Fairies』/Character Rank 150/Play"
+    ],
+    "キャラクター『九條 楓／デイドリーム・フェアリーズ』/キャラクターランク 200/プレイ": [
+      "Character 『Kujou Kaede / Daydream Fairies』/Character Rank 200/Play",
+      "Character 『Kujo Kaede / Daydream Fairies』/Character Rank 200/Play"
+    ],
+    "キャラクター『九條 楓／涙隠しておんな道』/キャラクターランク 150/プレイ": [
+      "Character 『Kujou Kaede / Hiding Tears on the Woman's Path』/Character Rank 150/Play",
+      "Character 『Kujo Kaede / Hiding Tears on the Woman's Path』/Character Rank 150/Play"
+    ],
+    "キャラクター『九條 楓／涙隠しておんな道』/キャラクターランク 200/プレイ": [
+      "Character 『Kujou Kaede / Hiding Tears on the Woman's Path』/Character Rank 200/Play",
+      "Character 『Kujo Kaede / Hiding Tears on the Woman's Path』/Character Rank 200/Play"
+    ],
+    "キャラクター『九條 楓／風流韻事』/キャラクターランク 150/プレイ": [
+      "Character 『Kujou Kaede / Elegant Affairs』/Character Rank 150/Play",
+      "Character 『Kujo Kaede / Elegant Affairs』/Character Rank 150/Play"
+    ],
+    "キャラクター『九條 楓／風流韻事』/キャラクターランク 200/プレイ": [
+      "Character 『Kujou Kaede / Elegant Affairs』/Character Rank 200/Play",
+      "Character 『Kujo Kaede / Elegant Affairs』/Character Rank 200/Play"
+    ],
+    "キャラクター『九條 楓／魅惑のプールサイド』/キャラクターランク 150/プレイ": [
+      "Character 『Kujou Kaede / Enchanting Poolside』/Character Rank 150/Play",
+      "Character 『Kujo Kaede / Enchanting Poolside』/Character Rank 150/Play"
+    ],
+    "キャラクター『九條 楓／魅惑のプールサイド』/キャラクターランク 200/プレイ": [
+      "Character 『Kujou Kaede / Enchanting Poolside』/Character Rank 200/Play",
+      "Character 『Kujo Kaede / Enchanting Poolside』/Character Rank 200/Play"
+    ],
+    "キャラクター『井之原 小星』/キャラクターランク 150/プレイ": [
+      "Character 『Inohara Koyuki』/Character Rank 150/Play",
+      "Character 『Inohara Koboshi』/Character Rank 150/Play"
+    ],
+    "キャラクター『井之原 小星』/キャラクターランク 200/プレイ": [
+      "Character 『Inohara Koyuki』/Character Rank 200/Play",
+      "Character 『Inohara Koboshi』/Character Rank 200/Play"
+    ],
+    "キャラクター『井之原 小星／Make UP Future！』/キャラクターランク 150/プレイ": [
+      "Character 『Inohara Koyuki / Make UP Future!』/Character Rank 150/Play",
+      "Character 『Inohara Koboshi / Make UP Future!』/Character Rank 150/Play"
+    ],
+    "キャラクター『井之原 小星／Make UP Future！』/キャラクターランク 200/プレイ": [
+      "Character 『Inohara Koyuki / Make UP Future!』/Character Rank 200/Play",
+      "Character 『Inohara Koboshi / Make UP Future!』/Character Rank 200/Play"
+    ],
+    "キャラクター『井之原 小星／お任せオートプレイ』/キャラクターランク 150/プレイ": [
+      "Character 『Inohara Koyuki / Leave It to Me Auto Play』/Character Rank 150/Play",
+      "Character 『Inohara Koboshi / Leave It to Me Auto Play』/Character Rank 150/Play"
+    ],
+    "キャラクター『井之原 小星／お任せオートプレイ』/キャラクターランク 200/プレイ": [
+      "Character 『Inohara Koyuki / Leave It to Me Auto Play』/Character Rank 200/Play",
+      "Character 『Inohara Koboshi / Leave It to Me Auto Play』/Character Rank 200/Play"
+    ],
+    "キャラクター『井之原 小星／ぷかぷかコンティニュー』/キャラクターランク 150/プレイ": [
+      "Character 『Inohara Koyuki / Floaty Continue』/Character Rank 150/Play",
+      "Character 『Inohara Koboshi / Floaty Continue』/Character Rank 150/Play"
+    ],
+    "キャラクター『井之原 小星／ぷかぷかコンティニュー』/キャラクターランク 200/プレイ": [
+      "Character 『Inohara Koyuki / Floaty Continue』/Character Rank 200/Play",
+      "Character 『Inohara Koboshi / Floaty Continue』/Character Rank 200/Play"
+    ],
+    "キャラクター『井之原 小星／オンゲキーズ王決定戦』/キャラクターランク 150/プレイ": [
+      "Character 『Inohara Koyuki / ONGEKI's King Decisive Battle』/Character Rank 150/Play",
+      "Character 『Inohara Koboshi / ONGEKI's King Decisive Battle』/Character Rank 150/Play"
+    ],
+    "キャラクター『井之原 小星／オンゲキーズ王決定戦』/キャラクターランク 200/プレイ": [
+      "Character 『Inohara Koyuki / ONGEKI's King Decisive Battle』/Character Rank 200/Play",
+      "Character 『Inohara Koboshi / ONGEKI's King Decisive Battle』/Character Rank 200/Play"
+    ],
+    "キャラクター『井之原 小星／デイドリーム・エンジェルズ』/キャラクターランク 150/プレイ": [
+      "Character 『Inohara Koyuki / Daydream Angels』/Character Rank 150/Play",
+      "Character 『Inohara Koboshi / Daydream Angels』/Character Rank 150/Play"
+    ],
+    "キャラクター『井之原 小星／デイドリーム・エンジェルズ』/キャラクターランク 200/プレイ": [
+      "Character 『Inohara Koyuki / Daydream Angels』/Character Rank 200/Play",
+      "Character 『Inohara Koboshi / Daydream Angels』/Character Rank 200/Play"
+    ],
+    "キャラクター『井之原 小星／デイドリーム・フェアリーズ』/キャラクターランク 150/プレイ": [
+      "Character 『Inohara Koyuki / Daydream Fairies』/Character Rank 150/Play",
+      "Character 『Inohara Koboshi / Daydream Fairies』/Character Rank 150/Play"
+    ],
+    "キャラクター『井之原 小星／デイドリーム・フェアリーズ』/キャラクターランク 200/プレイ": [
+      "Character 『Inohara Koyuki / Daydream Fairies』/Character Rank 200/Play",
+      "Character 『Inohara Koboshi / Daydream Fairies』/Character Rank 200/Play"
+    ],
+    "キャラクター『井之原 小星／パンダ親分はサボりたい』/キャラクターランク 150/プレイ": [
+      "Character 『Inohara Koyuki / Panda Boss Wants to Slack Off』/Character Rank 150/Play",
+      "Character 『Inohara Koboshi / Panda Boss Wants to Slack Off』/Character Rank 150/Play"
+    ],
+    "キャラクター『井之原 小星／パンダ親分はサボりたい』/キャラクターランク 200/プレイ": [
+      "Character 『Inohara Koyuki / Panda Boss Wants to Slack Off』/Character Rank 200/Play",
+      "Character 『Inohara Koboshi / Panda Boss Wants to Slack Off』/Character Rank 200/Play"
+    ],
+    "キャラクター『井之原 小星／リトルスターの大冒険』/キャラクターランク 150/プレイ": [
+      "Character 『Inohara Koyuki / The Little Star's Great Adventure』/Character Rank 150/Play",
+      "Character 『Inohara Koboshi / The Little Star's Great Adventure』/Character Rank 150/Play"
+    ],
+    "キャラクター『井之原 小星／リトルスターの大冒険』/キャラクターランク 200/プレイ": [
+      "Character 『Inohara Koyuki / The Little Star's Great Adventure』/Character Rank 200/Play",
+      "Character 『Inohara Koboshi / The Little Star's Great Adventure』/Character Rank 200/Play"
+    ],
+    "キャラクター『天王洲 なずな＆月鈴 白奈／温泉テーマパーク』/キャラクターランク 150/プレイ": [
+      "Character 『Tennozu Nazuna & Tsukisuzu Shiro』/Character Rank 150/Play",
+      "Character 『Tennozu Nazuna & Tsukisuzu Shirona』/Character Rank 150/Play"
+    ],
+    "キャラクター『天王洲 なずな＆月鈴 白奈／温泉テーマパーク』/キャラクターランク 200/プレイ": [
+      "Character 『Tennozu Nazuna & Tsukisuzu Shiro』/Character Rank 200/Play",
+      "Character 『Tennozu Nazuna & Tsukisuzu Shirona』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／Here the our MIRAI!』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Here the our MIRAI!』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Here the our MIRAI!』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／Here the our MIRAI!』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Here the our MIRAI!』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Here the our MIRAI!』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／No Limits Colors』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / No Limits Colors』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / No Limits Colors』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／No Limits Colors』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / No Limits Colors』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / No Limits Colors』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／Snow Colored Score』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Snow Colored Score』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Snow Colored Score』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／Snow Colored Score』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Snow Colored Score』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Snow Colored Score』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／僕らの学園フェス編』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Our School Festival Arc』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Our School Festival Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／僕らの学園フェス編』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Our School Festival Arc』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Our School Festival Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／勝負師』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Gambler』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Gambler』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／勝負師』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Gambler』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Gambler』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／卒業編』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Graduation Arc』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Graduation Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／卒業編』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Graduation Arc』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Graduation Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／学園MVP編』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / School MVP Arc』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / School MVP Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／学園MVP編』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / School MVP Arc』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / School MVP Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／決意の夏合宿編』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Summer Camp of Determination Arc』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Summer Camp of Determination Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／決意の夏合宿編』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Summer Camp of Determination Arc』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Summer Camp of Determination Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／波瀾の新入生編』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Turbulent New Student Arc』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Turbulent New Student Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／波瀾の新入生編』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Turbulent New Student Arc』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Turbulent New Student Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／襲来のシンセ研編』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / The Invading Synth Club Arc』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / The Invading Synth Club Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／襲来のシンセ研編』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / The Invading Synth Club Arc』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / The Invading Synth Club Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／試練の三送会編』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Trial of the Three-Celebration Arc』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Trial of the Three-Celebration Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／試練の三送会編』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Trial of the Three-Celebration Arc』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Trial of the Three-Celebration Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『小仏 凪／途惑いのクリスマス編』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Puzzled Christmas Arc』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Puzzled Christmas Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／途惑いのクリスマス編』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Puzzled Christmas Arc』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Puzzled Christmas Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／Here the our MIRAI!』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Here the our MIRAI!』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Here the our MIRAI!』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／Here the our MIRAI!』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Here the our MIRAI!』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Here the our MIRAI!』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／No Limits Colors』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / No Limits Colors』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / No Limits Colors』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／No Limits Colors』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / No Limits Colors』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / No Limits Colors』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／Snow Colored Score』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Snow Colored Score』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Snow Colored Score』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／Snow Colored Score』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Snow Colored Score』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Snow Colored Score』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／僕らの学園フェス編』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Our School Festival Arc』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Our School Festival Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／僕らの学園フェス編』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Our School Festival Arc』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Our School Festival Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／卒業編』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Graduation Arc』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Graduation Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／卒業編』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Graduation Arc』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Graduation Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／姫騎士』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Princess Knight』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Princess Knight』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／姫騎士』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Princess Knight』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Princess Knight』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／学園MVP編』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / School MVP Arc』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / School MVP Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／学園MVP編』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / School MVP Arc』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / School MVP Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／悲しき狼』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Sorrowful Wolf』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Sorrowful Wolf』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／悲しき狼』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Sorrowful Wolf』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Sorrowful Wolf』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／決意の夏合宿編』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Summer Camp of Determination Arc』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Summer Camp of Determination Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／決意の夏合宿編』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Summer Camp of Determination Arc』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Summer Camp of Determination Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／波瀾の新入生編』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Turbulent New Student Arc』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Turbulent New Student Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／波瀾の新入生編』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Turbulent New Student Arc』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Turbulent New Student Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／襲来のシンセ研編』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / The Invading Synth Club Arc』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / The Invading Synth Club Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／襲来のシンセ研編』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / The Invading Synth Club Arc』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / The Invading Synth Club Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／試練の三送会編』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Trial of the Three-Celebration Arc』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Trial of the Three-Celebration Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／試練の三送会編』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Trial of the Three-Celebration Arc』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Trial of the Three-Celebration Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『御形 アリシアナ／途惑いのクリスマス編』/キャラクターランク 150/プレイ": [
+      "Character 『Mikata Alicia / Puzzled Christmas Arc』/Character Rank 150/Play",
+      "Character 『Ogata Aliciana / Puzzled Christmas Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『御形 アリシアナ／途惑いのクリスマス編』/キャラクターランク 200/プレイ": [
+      "Character 『Mikata Alicia / Puzzled Christmas Arc』/Character Rank 200/Play",
+      "Character 『Ogata Aliciana / Puzzled Christmas Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『明坂 芹菜＆御形 アリシアナ／代々木デート』/キャラクターランク 150/プレイ": [
+      "Character 『Akesaka Serina & Mikata Alicia / Yoyogi Date』/Character Rank 150/Play",
+      "Character 『Akesaka Serina & Ogata Aliciana / Yoyogi Date』/Character Rank 150/Play"
+    ],
+    "キャラクター『明坂 芹菜＆御形 アリシアナ／代々木デート』/キャラクターランク 200/プレイ": [
+      "Character 『Akesaka Serina & Mikata Alicia / Yoyogi Date』/Character Rank 200/Play",
+      "Character 『Akesaka Serina & Ogata Aliciana / Yoyogi Date』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／Here the our MIRAI!』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / Here the our MIRAI!』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / Here the our MIRAI!』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／Here the our MIRAI!』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / Here the our MIRAI!』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / Here the our MIRAI!』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／No Limits Colors』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / No Limits Colors』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / No Limits Colors』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／No Limits Colors』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / No Limits Colors』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / No Limits Colors』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／Snow Colored Score』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / Snow Colored Score』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / Snow Colored Score』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／Snow Colored Score』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / Snow Colored Score』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / Snow Colored Score』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／僕らの学園フェス編』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / Our School Festival Arc』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / Our School Festival Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／僕らの学園フェス編』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / Our School Festival Arc』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / Our School Festival Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／卒業編』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / Graduation Arc』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / Graduation Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／卒業編』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / Graduation Arc』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / Graduation Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／暗黒DTMer』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / Dark DTMer』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / Dark DTMer』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／暗黒DTMer』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / Dark DTMer』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / Dark DTMer』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／決意の夏合宿編』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / Summer Camp of Determination Arc』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / Summer Camp of Determination Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／決意の夏合宿編』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / Summer Camp of Determination Arc』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / Summer Camp of Determination Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／波瀾の新入生編』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / Turbulent New Student Arc』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / Turbulent New Student Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／波瀾の新入生編』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / Turbulent New Student Arc』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / Turbulent New Student Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／襲来のシンセ研編』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / The Invading Synth Club Arc』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / The Invading Synth Club Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／襲来のシンセ研編』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / The Invading Synth Club Arc』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / The Invading Synth Club Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／試練の三送会編』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / Trial of the Three-Celebration Arc』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / Trial of the Three-Celebration Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／試練の三送会編』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / Trial of the Three-Celebration Arc』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / Trial of the Three-Celebration Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『月鈴 白奈／途惑いのクリスマス編』/キャラクターランク 150/プレイ": [
+      "Character 『Tsukisuzu Shiro / Puzzled Christmas Arc』/Character Rank 150/Play",
+      "Character 『Tsukisuzu Shirona / Puzzled Christmas Arc』/Character Rank 150/Play"
+    ],
+    "キャラクター『月鈴 白奈／途惑いのクリスマス編』/キャラクターランク 200/プレイ": [
+      "Character 『Tsukisuzu Shiro / Puzzled Christmas Arc』/Character Rank 200/Play",
+      "Character 『Tsukisuzu Shirona / Puzzled Christmas Arc』/Character Rank 200/Play"
+    ],
+    "キャラクター『珠洲島 有栖＆西館 ハク／アイシング・ドリーム』/キャラクターランク 150/プレイ": [
+      "Character 『Suzushima Arisu & Nishidate Bug / Icing Dream』/Character Rank 150/Play",
+      "Character 『Suzushima Arisu & Nishidate Haku / Icing Dream』/Character Rank 150/Play"
+    ],
+    "キャラクター『珠洲島 有栖＆西館 ハク／アイシング・ドリーム』/キャラクターランク 200/プレイ": [
+      "Character 『Suzushima Arisu & Nishidate Bug / Icing Dream』/Character Rank 200/Play",
+      "Character 『Suzushima Arisu & Nishidate Haku / Icing Dream』/Character Rank 200/Play"
+    ],
+    "キャラクター『皇城 セツナ』/キャラクターランク 150/プレイ": [
+      "Character 『Koujou Setsuna』/Character Rank 150/Play",
+      "Character 『Sumeragi Setsuna』/Character Rank 150/Play"
+    ],
+    "キャラクター『皇城 セツナ』/キャラクターランク 200/プレイ": [
+      "Character 『Koujou Setsuna』/Character Rank 200/Play",
+      "Character 『Sumeragi Setsuna』/Character Rank 200/Play"
+    ],
+    "キャラクター『皇城 セツナ＆式宮 碧音／Prominence』/キャラクターランク 150/プレイ": [
+      "Character 『Koujou Setsuna & Shikimiya Aone / Prominence』/Character Rank 150/Play",
+      "Character 『Sumeragi Setsuna & Shikimiya Aone / Prominence』/Character Rank 150/Play"
+    ],
+    "キャラクター『皇城 セツナ＆式宮 碧音／Prominence』/キャラクターランク 200/プレイ": [
+      "Character 『Koujou Setsuna & Shikimiya Aone / Prominence』/Character Rank 200/Play",
+      "Character 『Sumeragi Setsuna & Shikimiya Aone / Prominence』/Character Rank 200/Play"
+    ],
+    "キャラクター『皇城 セツナ／Make UP Future！』/キャラクターランク 150/プレイ": [
+      "Character 『Koujou Setsuna / Make UP Future！』/Character Rank 150/Play",
+      "Character 『Sumeragi Setsuna / Make UP Future！』/Character Rank 150/Play"
+    ],
+    "キャラクター『皇城 セツナ／Make UP Future！』/キャラクターランク 200/プレイ": [
+      "Character 『Koujou Setsuna / Make UP Future！』/Character Rank 200/Play",
+      "Character 『Sumeragi Setsuna / Make UP Future！』/Character Rank 200/Play"
+    ],
+    "キャラクター『皇城 セツナ／デイドリーム・エンジェルズ』/キャラクターランク 150/プレイ": [
+      "Character 『Koujou Setsuna / Daydream Angels』/Character Rank 150/Play",
+      "Character 『Sumeragi Setsuna / Daydream Angels』/Character Rank 150/Play"
+    ],
+    "キャラクター『皇城 セツナ／デイドリーム・エンジェルズ』/キャラクターランク 200/プレイ": [
+      "Character 『Koujou Setsuna / Daydream Angels』/Character Rank 200/Play",
+      "Character 『Sumeragi Setsuna / Daydream Angels』/Character Rank 200/Play"
+    ],
+    "キャラクター『皇城 セツナ／デイドリーム・フェアリーズ』/キャラクターランク 150/プレイ": [
+      "Character 『Koujou Setsuna / Daydream Fairies』/Character Rank 150/Play",
+      "Character 『Sumeragi Setsuna / Daydream Fairies』/Character Rank 150/Play"
+    ],
+    "キャラクター『皇城 セツナ／デイドリーム・フェアリーズ』/キャラクターランク 200/プレイ": [
+      "Character 『Koujou Setsuna / Daydream Fairies』/Character Rank 200/Play",
+      "Character 『Sumeragi Setsuna / Daydream Fairies』/Character Rank 200/Play"
+    ],
+    "キャラクター『皇城 セツナ／漆黒の執行者』/キャラクターランク 150/プレイ": [
+      "Character 『Koujou Setsuna / Jet-Black Executor』/Character Rank 150/Play",
+      "Character 『Sumeragi Setsuna / Jet-Black Executor』/Character Rank 150/Play"
+    ],
+    "キャラクター『皇城 セツナ／漆黒の執行者』/キャラクターランク 200/プレイ": [
+      "Character 『Koujou Setsuna / Jet-Black Executor』/Character Rank 200/Play",
+      "Character 『Sumeragi Setsuna / Jet-Black Executor』/Character Rank 200/Play"
+    ],
+    "キャラクター『皇城 セツナ／私たちは、負けない！』/キャラクターランク 150/プレイ": [
+      "Character 『Koujou Setsuna / We Won't Lose！』/Character Rank 150/Play",
+      "Character 『Sumeragi Setsuna / We Won't Lose！』/Character Rank 150/Play"
+    ],
+    "キャラクター『皇城 セツナ／私たちは、負けない！』/キャラクターランク 200/プレイ": [
+      "Character 『Koujou Setsuna / We Won't Lose！』/Character Rank 200/Play",
+      "Character 『Sumeragi Setsuna / We Won't Lose！』/Character Rank 200/Play"
+    ],
+    "キャラクター『皇城 セツナ／薄暮バイオリニスト』/キャラクターランク 150/プレイ": [
+      "Character 『Koujou Setsuna / Twilight Violinist』/Character Rank 150/Play",
+      "Character 『Sumeragi Setsuna / Twilight Violinist』/Character Rank 150/Play"
+    ],
+    "キャラクター『皇城 セツナ／薄暮バイオリニスト』/キャラクターランク 200/プレイ": [
+      "Character 『Koujou Setsuna / Twilight Violinist』/Character Rank 200/Play",
+      "Character 『Sumeragi Setsuna / Twilight Violinist』/Character Rank 200/Play"
+    ],
+    "キャラクター『箱部 なる＆小仏 凪／ある休日の小仏家』/キャラクターランク 150/プレイ": [
+      "Character 『Hakobe Naru & Kobutsu Nagi / One Holiday at the Kobutsu House』/Character Rank 150/Play",
+      "Character 『Hakobe Naru & Kobotoke Nagi / One Holiday at the Kobutsu House』/Character Rank 150/Play"
+    ],
+    "キャラクター『箱部 なる＆小仏 凪／ある休日の小仏家』/キャラクターランク 200/プレイ": [
+      "Character 『Hakobe Naru & Kobutsu Nagi / One Holiday at the Kobutsu House』/Character Rank 200/Play",
+      "Character 『Hakobe Naru & Kobotoke Nagi / One Holiday at the Kobutsu House』/Character Rank 200/Play"
+    ],
+    "キャラクター『逢坂 茜』/キャラクターランク 150/プレイ": [
+      "Character 『Aisaka Akane』/Character Rank 150/Play",
+      "Character 『Ousaka Akane』/Character Rank 150/Play"
+    ],
+    "キャラクター『逢坂 茜』/キャラクターランク 200/プレイ": [
+      "Character 『Aisaka Akane』/Character Rank 200/Play",
+      "Character 『Ousaka Akane』/Character Rank 200/Play"
+    ],
+    "キャラクター『逢坂 茜／Daybreak Angels』/キャラクターランク 150/プレイ": [
+      "Character 『Aisaka Akane / Daybreak Angels』/Character Rank 150/Play",
+      "Character 『Ousaka Akane / Daybreak Angels』/Character Rank 150/Play"
+    ],
+    "キャラクター『逢坂 茜／Daybreak Angels』/キャラクターランク 200/プレイ": [
+      "Character 『Aisaka Akane / Daybreak Angels』/Character Rank 200/Play",
+      "Character 『Ousaka Akane / Daybreak Angels』/Character Rank 200/Play"
+    ],
+    "キャラクター『逢坂 茜／Make UP Future！』/キャラクターランク 150/プレイ": [
+      "Character 『Aisaka Akane / Make UP Future！』/Character Rank 150/Play",
+      "Character 『Ousaka Akane / Make UP Future！』/Character Rank 150/Play"
+    ],
+    "キャラクター『逢坂 茜／Make UP Future！』/キャラクターランク 200/プレイ": [
+      "Character 『Aisaka Akane / Make UP Future！』/Character Rank 200/Play",
+      "Character 『Ousaka Akane / Make UP Future！』/Character Rank 200/Play"
+    ],
+    "キャラクター『逢坂 茜／Momiji』/キャラクターランク 150/プレイ": [
+      "Character 『Aisaka Akane / Momiji』/Character Rank 150/Play",
+      "Character 『Ousaka Akane / Momiji』/Character Rank 150/Play"
+    ],
+    "キャラクター『逢坂 茜／Momiji』/キャラクターランク 200/プレイ": [
+      "Character 『Aisaka Akane / Momiji』/Character Rank 200/Play",
+      "Character 『Ousaka Akane / Momiji』/Character Rank 200/Play"
+    ],
+    "キャラクター『逢坂 茜／UTOPIA CRASH』/キャラクターランク 150/プレイ": [
+      "Character 『Aisaka Akane / UTOPIA CRASH』/Character Rank 150/Play",
+      "Character 『Ousaka Akane / UTOPIA CRASH』/Character Rank 150/Play"
+    ],
+    "キャラクター『逢坂 茜／UTOPIA CRASH』/キャラクターランク 200/プレイ": [
+      "Character 『Aisaka Akane / UTOPIA CRASH』/Character Rank 200/Play",
+      "Character 『Ousaka Akane / UTOPIA CRASH』/Character Rank 200/Play"
+    ],
+    "キャラクター『逢坂 茜／いたずらスプラッシュ』/キャラクターランク 150/プレイ": [
+      "Character 『Aisaka Akane / Mischief Splash』/Character Rank 150/Play",
+      "Character 『Ousaka Akane / Mischief Splash』/Character Rank 150/Play"
+    ],
+    "キャラクター『逢坂 茜／いたずらスプラッシュ』/キャラクターランク 200/プレイ": [
+      "Character 『Aisaka Akane / Mischief Splash』/Character Rank 200/Play",
+      "Character 『Ousaka Akane / Mischief Splash』/Character Rank 200/Play"
+    ],
+    "キャラクター『逢坂 茜／デイドリーム・エンジェルズ』/キャラクターランク 150/プレイ": [
+      "Character 『Aisaka Akane / Daydream Angels』/Character Rank 150/Play",
+      "Character 『Ousaka Akane / Daydream Angels』/Character Rank 150/Play"
+    ],
+    "キャラクター『逢坂 茜／デイドリーム・エンジェルズ』/キャラクターランク 200/プレイ": [
+      "Character 『Aisaka Akane / Daydream Angels』/Character Rank 200/Play",
+      "Character 『Ousaka Akane / Daydream Angels』/Character Rank 200/Play"
+    ],
+    "キャラクター『逢坂 茜／デイドリーム・フェアリーズ』/キャラクターランク 150/プレイ": [
+      "Character 『Aisaka Akane / Daydream Fairies』/Character Rank 150/Play",
+      "Character 『Ousaka Akane / Daydream Fairies』/Character Rank 150/Play"
+    ],
+    "キャラクター『逢坂 茜／デイドリーム・フェアリーズ』/キャラクターランク 200/プレイ": [
+      "Character 『Aisaka Akane / Daydream Fairies』/Character Rank 200/Play",
+      "Character 『Ousaka Akane / Daydream Fairies』/Character Rank 200/Play"
+    ],
+    "キャラクター『逢坂 茜／湯けむり温泉旅情』/キャラクターランク 150/プレイ": [
+      "Character 『Aisaka Akane / Steamy Hot Spring Trip』/Character Rank 150/Play",
+      "Character 『Ousaka Akane / Steamy Hot Spring Trip』/Character Rank 150/Play"
+    ],
+    "キャラクター『逢坂 茜／湯けむり温泉旅情』/キャラクターランク 200/プレイ": [
+      "Character 『Aisaka Akane / Steamy Hot Spring Trip』/Character Rank 200/Play",
+      "Character 『Ousaka Akane / Steamy Hot Spring Trip』/Character Rank 200/Play"
+    ],
+    "九條 楓": [
+      "Kujou Kaede",
+      "Kujo Kaede"
+    ],
+    "九條 楓／Make UP Future！": [
+      "Kujou Kaede / Make UP Future!",
+      "Kujo Kaede / Make UP Future!"
+    ],
+    "九條 楓／STARRED HEART": [
+      "Kujou Kaede / STARRED HEART",
+      "Kujo Kaede / STARRED HEART"
+    ],
+    "九條 楓／キメてゴージャス": [
+      "Kujou Kaede / Kime te Gorgeous",
+      "Kujo Kaede / Kime te Gorgeous"
+    ],
+    "九條 楓／デイドリーム・エンジェルズ": [
+      "Kujou Kaede / Daydream Angels",
+      "Kujo Kaede / Daydream Angels"
+    ],
+    "九條 楓／デイドリーム・フェアリーズ": [
+      "Kujou Kaede / Daydream Fairies",
+      "Kujo Kaede / Daydream Fairies"
+    ],
+    "九條 楓／涙隠しておんな道": [
+      "Kujou Kaede / Hiding Tears on the Woman's Path",
+      "Kujo Kaede / Hiding Tears on the Woman's Path"
+    ],
+    "九條 楓／風流韻事": [
+      "Kujou Kaede / Elegant Affairs",
+      "Kujo Kaede / Elegant Affairs"
+    ],
+    "九條 楓／魅惑のプールサイド": [
+      "Kujou Kaede / Enchanting Poolside",
+      "Kujo Kaede / Enchanting Poolside"
+    ],
+    "井之原 小星": [
+      "Inohara Koyuki",
+      "Inohara Koboshi"
+    ],
+    "井之原 小星／Make UP Future！": [
+      "Inohara Koyuki / Make UP Future!",
+      "Inohara Koboshi / Make UP Future!"
+    ],
+    "井之原 小星／お任せオートプレイ": [
+      "Inohara Koyuki / Leave It to Me Auto Play",
+      "Inohara Koboshi / Leave It to Me Auto Play"
+    ],
+    "井之原 小星／ぷかぷかコンティニュー": [
+      "Inohara Koyuki / Floaty Continue",
+      "Inohara Koboshi / Floaty Continue"
+    ],
+    "井之原 小星／オンゲキーズ王決定戦": [
+      "Inohara Koyuki / ONGEKI's King Decisive Battle",
+      "Inohara Koboshi / ONGEKI's King Decisive Battle"
+    ],
+    "井之原 小星／デイドリーム・エンジェルズ": [
+      "Inohara Koyuki / Daydream Angels",
+      "Inohara Koboshi / Daydream Angels"
+    ],
+    "井之原 小星／デイドリーム・フェアリーズ": [
+      "Inohara Koyuki / Daydream Fairies",
+      "Inohara Koboshi / Daydream Fairies"
+    ],
+    "井之原 小星／パンダ親分はサボりたい": [
+      "Inohara Koyuki / Panda Boss Wants to Slack Off",
+      "Inohara Koboshi / Panda Boss Wants to Slack Off"
+    ],
+    "井之原 小星／リトルスターの大冒険": [
+      "Inohara Koyuki / The Little Star's Great Adventure",
+      "Inohara Koboshi / The Little Star's Great Adventure"
+    ],
+    "博麗 霊夢＆東風谷 早苗": [
+      "Bugrei Reimu & Kochiya Sanae",
+      "Hakurei Reimu & Kochiya Sanae"
+    ],
+    "博麗 霊夢＆霧雨 魔理沙": [
+      "Bugrei Reimu & Kirisame Marisa",
+      "Hakurei Reimu & Kirisame Marisa"
+    ],
+    "天王洲 なずな＆月鈴 白奈／温泉テーマパーク": [
+      "Tennozu Nazuna & Tsukisuzu Shiro / Onsen Theme Park",
+      "Tennozu Nazuna & Tsukisuzu Shirona / Onsen Theme Park"
+    ],
+    "小仏 凪": [
+      "Kobutsu Nagi",
+      "Kobotoke Nagi"
+    ],
+    "小仏 凪／Here the our MIRAI!": [
+      "Kobutsu Nagi / Here the our MIRAI!",
+      "Kobotoke Nagi / Here the our MIRAI!"
+    ],
+    "小仏 凪／No Limits Colors": [
+      "Kobutsu Nagi / No Limits Colors",
+      "Kobotoke Nagi / No Limits Colors"
+    ],
+    "小仏 凪／Snow Colored Score": [
+      "Kobutsu Nagi / Snow Colored Score",
+      "Kobotoke Nagi / Snow Colored Score"
+    ],
+    "小仏 凪／僕らの学園フェス編": [
+      "Kobutsu Nagi / Our School Festival Arc",
+      "Kobotoke Nagi / Our School Festival Arc"
+    ],
+    "小仏 凪／勝負師": [
+      "Kobutsu Nagi / Gambler",
+      "Kobotoke Nagi / Gambler"
+    ],
+    "小仏 凪／卒業編": [
+      "Kobutsu Nagi / Graduation Arc",
+      "Kobotoke Nagi / Graduation Arc"
+    ],
+    "小仏 凪／学園MVP編": [
+      "Kobutsu Nagi / School MVP Arc",
+      "Kobotoke Nagi / School MVP Arc"
+    ],
+    "小仏 凪／決意の夏合宿編": [
+      "Kobutsu Nagi / Summer Camp of Determination Arc",
+      "Kobotoke Nagi / Summer Camp of Determination Arc"
+    ],
+    "小仏 凪／波瀾の新入生編": [
+      "Kobutsu Nagi / Turbulent New Student Arc",
+      "Kobotoke Nagi / Turbulent New Student Arc"
+    ],
+    "小仏 凪／襲来のシンセ研編": [
+      "Kobutsu Nagi / The Invading Synth Club Arc",
+      "Kobotoke Nagi / The Invading Synth Club Arc"
+    ],
+    "小仏 凪／試練の三送会編": [
+      "Kobutsu Nagi / Trial of the Three-Celebration Arc",
+      "Kobotoke Nagi / Trial of the Three-Celebration Arc"
+    ],
+    "小仏 凪／途惑いのクリスマス編": [
+      "Kobutsu Nagi / Puzzled Christmas Arc",
+      "Kobotoke Nagi / Puzzled Christmas Arc"
+    ],
+    "御形 アリシアナ": [
+      "Mikata Alicia",
+      "Ogata Aliciana"
+    ],
+    "御形 アリシアナ／Here the our MIRAI!": [
+      "Mikata Alicia / Here the our MIRAI!",
+      "Ogata Aliciana / Here the our MIRAI!"
+    ],
+    "御形 アリシアナ／No Limits Colors": [
+      "Mikata Alicia / No Limits Colors",
+      "Ogata Aliciana / No Limits Colors"
+    ],
+    "御形 アリシアナ／Snow Colored Score": [
+      "Mikata Alicia / Snow Colored Score",
+      "Ogata Aliciana / Snow Colored Score"
+    ],
+    "御形 アリシアナ／僕らの学園フェス編": [
+      "Mikata Alicia / Our School Festival Arc",
+      "Ogata Aliciana / Our School Festival Arc"
+    ],
+    "御形 アリシアナ／卒業編": [
+      "Mikata Alicia / Graduation Arc",
+      "Ogata Aliciana / Graduation Arc"
+    ],
+    "御形 アリシアナ／姫騎士": [
+      "Mikata Alicia / Princess Knight",
+      "Ogata Aliciana / Princess Knight"
+    ],
+    "御形 アリシアナ／学園MVP編": [
+      "Mikata Alicia / School MVP Arc",
+      "Ogata Aliciana / School MVP Arc"
+    ],
+    "御形 アリシアナ／悲しき狼": [
+      "Mikata Alicia / Sorrowful Wolf",
+      "Ogata Aliciana / Sorrowful Wolf"
+    ],
+    "御形 アリシアナ／決意の夏合宿編": [
+      "Mikata Alicia / Summer Camp of Determination Arc",
+      "Ogata Aliciana / Summer Camp of Determination Arc"
+    ],
+    "御形 アリシアナ／波瀾の新入生編": [
+      "Mikata Alicia / Turbulent New Student Arc",
+      "Ogata Aliciana / Turbulent New Student Arc"
+    ],
+    "御形 アリシアナ／襲来のシンセ研編": [
+      "Mikata Alicia / The Invading Synth Club Arc",
+      "Ogata Aliciana / The Invading Synth Club Arc"
+    ],
+    "御形 アリシアナ／試練の三送会編": [
+      "Mikata Alicia / Trial of the Three-Celebration Arc",
+      "Ogata Aliciana / Trial of the Three-Celebration Arc"
+    ],
+    "御形 アリシアナ／途惑いのクリスマス編": [
+      "Mikata Alicia / Puzzled Christmas Arc",
+      "Ogata Aliciana / Puzzled Christmas Arc"
+    ],
+    "明坂 芹菜＆御形 アリシアナ／代々木デート": [
+      "Akesaka Serina & Mikata Alicia / Yoyogi Date",
+      "Akesaka Serina & Ogata Aliciana / Yoyogi Date"
+    ],
+    "月鈴 白奈": [
+      "Tsukisuzu Shiro",
+      "Tsukisuzu Shirona"
+    ],
+    "月鈴 白奈／Here the our MIRAI!": [
+      "Tsukisuzu Shiro / Here the our MIRAI!",
+      "Tsukisuzu Shirona / Here the our MIRAI!"
+    ],
+    "月鈴 白奈／No Limits Colors": [
+      "Tsukisuzu Shiro / No Limits Colors",
+      "Tsukisuzu Shirona / No Limits Colors"
+    ],
+    "月鈴 白奈／Snow Colored Score": [
+      "Tsukisuzu Shiro / Snow Colored Score",
+      "Tsukisuzu Shirona / Snow Colored Score"
+    ],
+    "月鈴 白奈／僕らの学園フェス編": [
+      "Tsukisuzu Shiro / Our School Festival Arc",
+      "Tsukisuzu Shirona / Our School Festival Arc"
+    ],
+    "月鈴 白奈／卒業編": [
+      "Tsukisuzu Shiro / Graduation Arc",
+      "Tsukisuzu Shirona / Graduation Arc"
+    ],
+    "月鈴 白奈／暗黒DTMer": [
+      "Tsukisuzu Shiro / Dark DTMer",
+      "Tsukisuzu Shirona / Dark DTMer"
+    ],
+    "月鈴 白奈／決意の夏合宿編": [
+      "Tsukisuzu Shiro / Summer Camp of Determination Arc",
+      "Tsukisuzu Shirona / Summer Camp of Determination Arc"
+    ],
+    "月鈴 白奈／波瀾の新入生編": [
+      "Tsukisuzu Shiro / Turbulent New Student Arc",
+      "Tsukisuzu Shirona / Turbulent New Student Arc"
+    ],
+    "月鈴 白奈／襲来のシンセ研編": [
+      "Tsukisuzu Shiro / The Invading Synth Club Arc",
+      "Tsukisuzu Shirona / The Invading Synth Club Arc"
+    ],
+    "月鈴 白奈／試練の三送会編": [
+      "Tsukisuzu Shiro / Trial of the Three-Celebration Arc",
+      "Tsukisuzu Shirona / Trial of the Three-Celebration Arc"
+    ],
+    "月鈴 白奈／途惑いのクリスマス編": [
+      "Tsukisuzu Shiro / Puzzled Christmas Arc",
+      "Tsukisuzu Shirona / Puzzled Christmas Arc"
+    ],
+    "珠洲島 有栖＆西館 ハク／アイシング・ドリーム": [
+      "Suzushima Arisu & Nishidate Bug / Icing Dream",
+      "Suzushima Arisu & Nishidate Haku / Icing Dream"
+    ],
+    "皇城 セツナ": [
+      "Koujou Setsuna",
+      "Sumeragi Setsuna"
+    ],
+    "皇城 セツナ＆式宮 碧音／Prominence": [
+      "Koujou Setsuna & Shikimiya Aone / Prominence",
+      "Sumeragi Setsuna & Shikimiya Aone / Prominence"
+    ],
+    "皇城 セツナ／Make UP Future！": [
+      "Koujou Setsuna / Make UP Future！",
+      "Sumeragi Setsuna / Make UP Future！"
+    ],
+    "皇城 セツナ／デイドリーム・エンジェルズ": [
+      "Koujou Setsuna / Daydream Angels",
+      "Sumeragi Setsuna / Daydream Angels"
+    ],
+    "皇城 セツナ／デイドリーム・フェアリーズ": [
+      "Koujou Setsuna / Daydream Fairies",
+      "Sumeragi Setsuna / Daydream Fairies"
+    ],
+    "皇城 セツナ／漆黒の執行者": [
+      "Koujou Setsuna / Jet-Black Executor",
+      "Sumeragi Setsuna / Jet-Black Executor"
+    ],
+    "皇城 セツナ／私たちは、負けない！": [
+      "Koujou Setsuna / We Won't Lose！",
+      "Sumeragi Setsuna / We Won't Lose！"
+    ],
+    "皇城 セツナ／薄暮バイオリニスト": [
+      "Koujou Setsuna / Twilight Violinist",
+      "Sumeragi Setsuna / Twilight Violinist"
+    ],
+    "箱部 なる＆小仏 凪／ある休日の小仏家": [
+      "Hakobe Naru & Kobutsu Nagi / One Holiday at the Kobutsu House",
+      "Hakobe Naru & Kobotoke Nagi / One Holiday at the Kobutsu House"
+    ],
+    "キャラクター『小仏 凪／からめる』/キャラクターランク 150/プレイ": [
+      "Character 『Kobutsu Nagi / Karameru』/Character Rank 150/Play",
+      "Character 『Kobotoke Nagi / Karameru』/Character Rank 150/Play"
+    ],
+    "キャラクター『小仏 凪／からめる』/キャラクターランク 200/プレイ": [
+      "Character 『Kobutsu Nagi / Karameru』/Character Rank 200/Play",
+      "Character 『Kobotoke Nagi / Karameru』/Character Rank 200/Play"
+    ],
+    "小仏 凪／からめる": [
+      "Kobutsu Nagi / Karameru",
+      "Kobotoke Nagi / Karameru"
+    ],
+    "キャラクター『百合咲ミカ』/キャラクターランク 150/プレイ": [
+      "Character 『Yurizaki Mika』/Character Rank 150/Play",
+      "Character 『Yurisaki Mika』/Character Rank 150/Play"
+    ],
+    "キャラクター『百合咲ミカ』/キャラクターランク 200/プレイ": [
+      "Character 『Yurizaki Mika』/Character Rank 200/Play",
+      "Character 『Yurisaki Mika』/Character Rank 200/Play"
+    ],
+    "百合咲ミカ": [
+      "Yurizaki Mika",
+      "Yurisaki Mika"
+    ]
+  },
+  "characters.en": {
+    "【SSR】博麗 霊夢[霊符「夢想封印」]": [
+      "[SSR] Reimu Bugrei [Yin-Yang Sign \"Dream Seal\"]",
+      "[SSR] Reimu Hakurei [Yin-Yang Sign \"Dream Seal\"]"
+    ],
+    "九條 楓": [
+      "Kujou Kaede",
+      "Kujo Kaede"
+    ],
+    "九條 楓／Make UP Future！": [
+      "Kujou Kaede / Make UP Future!",
+      "Kujo Kaede / Make UP Future!"
+    ],
+    "九條 楓／STARRED HEART": [
+      "Kujou Kaede / STARRED HEART",
+      "Kujo Kaede / STARRED HEART"
+    ],
+    "九條 楓／キメてゴージャス": [
+      "Kujou Kaede / Kime te Gorgeous",
+      "Kujo Kaede / Kime te Gorgeous"
+    ],
+    "九條 楓／デイドリーム・エンジェルズ": [
+      "Kujou Kaede / Daydream Angels",
+      "Kujo Kaede / Daydream Angels"
+    ],
+    "九條 楓／デイドリーム・フェアリーズ": [
+      "Kujou Kaede / Daydream Fairies",
+      "Kujo Kaede / Daydream Fairies"
+    ],
+    "九條 楓／涙隠しておんな道": [
+      "Kujou Kaede / Hiding Tears on the Woman's Path",
+      "Kujo Kaede / Hiding Tears on the Woman's Path"
+    ],
+    "九條 楓／風流韻事": [
+      "Kujou Kaede / Elegant Affairs",
+      "Kujo Kaede / Elegant Affairs"
+    ],
+    "九條 楓／魅惑のプールサイド": [
+      "Kujou Kaede / Enchanting Poolside",
+      "Kujo Kaede / Enchanting Poolside"
+    ],
+    "井之原 小星": [
+      "Inohara Koyuki",
+      "Inohara Koboshi"
+    ],
+    "井之原 小星／Make UP Future！": [
+      "Inohara Koyuki / Make UP Future!",
+      "Inohara Koboshi / Make UP Future!"
+    ],
+    "井之原 小星／お任せオートプレイ": [
+      "Inohara Koyuki / Leave It to Me Auto Play",
+      "Inohara Koboshi / Leave It to Me Auto Play"
+    ],
+    "井之原 小星／ぷかぷかコンティニュー": [
+      "Inohara Koyuki / Floaty Continue",
+      "Inohara Koboshi / Floaty Continue"
+    ],
+    "井之原 小星／オンゲキーズ王決定戦": [
+      "Inohara Koyuki / ONGEKI's King Decisive Battle",
+      "Inohara Koboshi / ONGEKI's King Decisive Battle"
+    ],
+    "井之原 小星／デイドリーム・エンジェルズ": [
+      "Inohara Koyuki / Daydream Angels",
+      "Inohara Koboshi / Daydream Angels"
+    ],
+    "井之原 小星／デイドリーム・フェアリーズ": [
+      "Inohara Koyuki / Daydream Fairies",
+      "Inohara Koboshi / Daydream Fairies"
+    ],
+    "井之原 小星／パンダ親分はサボりたい": [
+      "Inohara Koyuki / Panda Boss Wants to Slack Off",
+      "Inohara Koboshi / Panda Boss Wants to Slack Off"
+    ],
+    "井之原 小星／リトルスターの大冒険": [
+      "Inohara Koyuki / The Little Star's Great Adventure",
+      "Inohara Koboshi / The Little Star's Great Adventure"
+    ],
+    "博麗 霊夢": [
+      "Bugrei Reimu",
+      "Hakurei Reimu"
+    ],
+    "博麗 霊夢／ゴスロリ": [
+      "Bugrei Reimu / Goth Loli",
+      "Hakurei Reimu / Goth Loli"
+    ],
+    "博麗 霊夢／東方LostWord": [
+      "Bugrei Reimu / Touhou LostWord",
+      "Hakurei Reimu / Touhou LostWord"
+    ],
+    "博麗 霊夢／楽園の素敵な巫女": [
+      "Bugrei Reimu / Wonderful Shrine Maiden of Paradise",
+      "Hakurei Reimu / Wonderful Shrine Maiden of Paradise"
+    ],
+    "天王洲 なずな＆月鈴 白奈／温泉テーマパーク": [
+      "Tennozu Nazuna & Tsukisuzu Shiro",
+      "Tennozu Nazuna & Tsukisuzu Shirona"
+    ],
+    "宵崎 奏": [
+      "Yoizaki Kanade",
+      "Yoisaki Kanade"
+    ],
+    "宵崎 奏／Brand New Style": [
+      "Yoizaki Kanade / Brand New Style",
+      "Yoisaki Kanade / Brand New Style"
+    ],
+    "宵崎 奏／劇場版プロジェクトセカイ　壊れたセカイと歌えないミク": [
+      "Yoizaki Kanade / Project SEKAI the Movie: A Broken Sekai and a Miku Who Can't Sing",
+      "Yoisaki Kanade / Project SEKAI the Movie: A Broken Sekai and a Miku Who Can't Sing"
+    ],
+    "小仏 凪": [
+      "Kobutsu Nagi",
+      "Kobotoke Nagi"
+    ],
+    "小仏 凪／Here the our MIRAI!": [
+      "Kobutsu Nagi / Here the our MIRAI!",
+      "Kobotoke Nagi / Here the our MIRAI!"
+    ],
+    "小仏 凪／No Limits Colors": [
+      "Kobutsu Nagi / No Limits Colors",
+      "Kobotoke Nagi / No Limits Colors"
+    ],
+    "小仏 凪／Snow Colored Score": [
+      "Kobutsu Nagi / Snow Colored Score",
+      "Kobotoke Nagi / Snow Colored Score"
+    ],
+    "小仏 凪／僕らの学園フェス編": [
+      "Kobutsu Nagi / Our School Festival Arc",
+      "Kobotoke Nagi / Our School Festival Arc"
+    ],
+    "小仏 凪／勝負師": [
+      "Kobutsu Nagi / Gambler",
+      "Kobotoke Nagi / Gambler"
+    ],
+    "小仏 凪／卒業編": [
+      "Kobutsu Nagi / Graduation Arc",
+      "Kobotoke Nagi / Graduation Arc"
+    ],
+    "小仏 凪／学園MVP編": [
+      "Kobutsu Nagi / School MVP Arc",
+      "Kobotoke Nagi / School MVP Arc"
+    ],
+    "小仏 凪／決意の夏合宿編": [
+      "Kobutsu Nagi / Summer Camp of Determination Arc",
+      "Kobotoke Nagi / Summer Camp of Determination Arc"
+    ],
+    "小仏 凪／波瀾の新入生編": [
+      "Kobutsu Nagi / Turbulent New Student Arc",
+      "Kobotoke Nagi / Turbulent New Student Arc"
+    ],
+    "小仏 凪／襲来のシンセ研編": [
+      "Kobutsu Nagi / The Invading Synth Club Arc",
+      "Kobotoke Nagi / The Invading Synth Club Arc"
+    ],
+    "小仏 凪／試練の三送会編": [
+      "Kobutsu Nagi / Trial of the Three-Celebration Arc",
+      "Kobotoke Nagi / Trial of the Three-Celebration Arc"
+    ],
+    "小仏 凪／途惑いのクリスマス編": [
+      "Kobutsu Nagi / Puzzled Christmas Arc",
+      "Kobotoke Nagi / Puzzled Christmas Arc"
+    ],
+    "御形 アリシアナ": [
+      "Mikata Alicia",
+      "Ogata Aliciana"
+    ],
+    "御形 アリシアナ／Here the our MIRAI!": [
+      "Mikata Alicia / Here the our MIRAI!",
+      "Ogata Aliciana / Here the our MIRAI!"
+    ],
+    "御形 アリシアナ／No Limits Colors": [
+      "Mikata Alicia / No Limits Colors",
+      "Ogata Aliciana / No Limits Colors"
+    ],
+    "御形 アリシアナ／Snow Colored Score": [
+      "Mikata Alicia / Snow Colored Score",
+      "Ogata Aliciana / Snow Colored Score"
+    ],
+    "御形 アリシアナ／僕らの学園フェス編": [
+      "Mikata Alicia / Our School Festival Arc",
+      "Ogata Aliciana / Our School Festival Arc"
+    ],
+    "御形 アリシアナ／卒業編": [
+      "Mikata Alicia / Graduation Arc",
+      "Ogata Aliciana / Graduation Arc"
+    ],
+    "御形 アリシアナ／姫騎士": [
+      "Mikata Alicia / Princess Knight",
+      "Ogata Aliciana / Princess Knight"
+    ],
+    "御形 アリシアナ／学園MVP編": [
+      "Mikata Alicia / School MVP Arc",
+      "Ogata Aliciana / School MVP Arc"
+    ],
+    "御形 アリシアナ／悲しき狼": [
+      "Mikata Alicia / Sorrowful Wolf",
+      "Ogata Aliciana / Sorrowful Wolf"
+    ],
+    "御形 アリシアナ／決意の夏合宿編": [
+      "Mikata Alicia / Summer Camp of Determination Arc",
+      "Ogata Aliciana / Summer Camp of Determination Arc"
+    ],
+    "御形 アリシアナ／波瀾の新入生編": [
+      "Mikata Alicia / Turbulent New Student Arc",
+      "Ogata Aliciana / Turbulent New Student Arc"
+    ],
+    "御形 アリシアナ／襲来のシンセ研編": [
+      "Mikata Alicia / The Invading Synth Club Arc",
+      "Ogata Aliciana / The Invading Synth Club Arc"
+    ],
+    "御形 アリシアナ／試練の三送会編": [
+      "Mikata Alicia / Trial of the Three-Celebration Arc",
+      "Ogata Aliciana / Trial of the Three-Celebration Arc"
+    ],
+    "御形 アリシアナ／途惑いのクリスマス編": [
+      "Mikata Alicia / Puzzled Christmas Arc",
+      "Ogata Aliciana / Puzzled Christmas Arc"
+    ],
+    "日野森 志歩": [
+      "Hinozumi Shiho",
+      "Hinomori Shiho"
+    ],
+    "日野森 志歩／Brand New Style": [
+      "Hinozumi Shiho / Brand New Style",
+      "Hinomori Shiho / Brand New Style"
+    ],
+    "日野森 志歩／劇場版プロジェクトセカイ　壊れたセカイと歌えないミク": [
+      "Hinozumi Shiho / Project SEKAI the Movie: A Broken Sekai and a Miku Who Can't Sing",
+      "Hinomori Shiho / Project SEKAI the Movie: A Broken Sekai and a Miku Who Can't Sing"
+    ],
+    "日野森 雫": [
+      "Hinozumi Shizuku",
+      "Hinomori Shizuku"
+    ],
+    "日野森 雫／Brand New Style": [
+      "Hinozumi Shizuku / Brand New Style",
+      "Hinomori Shizuku / Brand New Style"
+    ],
+    "日野森 雫／劇場版プロジェクトセカイ　壊れたセカイと歌えないミク": [
+      "Hinozumi Shizuku / Project SEKAI the Movie: A Broken Sekai and a Miku Who Can't Sing",
+      "Hinomori Shizuku / Project SEKAI the Movie: A Broken Sekai and a Miku Who Can't Sing"
+    ],
+    "明坂 芹菜＆御形 アリシアナ／代々木デート": [
+      "Akesaka Serina & Mikata Alicia / Yoyogi Date",
+      "Akesaka Serina & Ogata Aliciana / Yoyogi Date"
+    ],
+    "月鈴 白奈": [
+      "Tsukisuzu Shiro",
+      "Tsukisuzu Shirona"
+    ],
+    "月鈴 白奈／Here the our MIRAI!": [
+      "Tsukisuzu Shiro / Here the our MIRAI!",
+      "Tsukisuzu Shirona / Here the our MIRAI!"
+    ],
+    "月鈴 白奈／No Limits Colors": [
+      "Tsukisuzu Shiro / No Limits Colors",
+      "Tsukisuzu Shirona / No Limits Colors"
+    ],
+    "月鈴 白奈／Snow Colored Score": [
+      "Tsukisuzu Shiro / Snow Colored Score",
+      "Tsukisuzu Shirona / Snow Colored Score"
+    ],
+    "月鈴 白奈／僕らの学園フェス編": [
+      "Tsukisuzu Shiro / Our School Festival Arc",
+      "Tsukisuzu Shirona / Our School Festival Arc"
+    ],
+    "月鈴 白奈／卒業編": [
+      "Tsukisuzu Shiro / Graduation Arc",
+      "Tsukisuzu Shirona / Graduation Arc"
+    ],
+    "月鈴 白奈／暗黒DTMer": [
+      "Tsukisuzu Shiro / Dark DTMer",
+      "Tsukisuzu Shirona / Dark DTMer"
+    ],
+    "月鈴 白奈／決意の夏合宿編": [
+      "Tsukisuzu Shiro / Summer Camp of Determination Arc",
+      "Tsukisuzu Shirona / Summer Camp of Determination Arc"
+    ],
+    "月鈴 白奈／波瀾の新入生編": [
+      "Tsukisuzu Shiro / Turbulent New Student Arc",
+      "Tsukisuzu Shirona / Turbulent New Student Arc"
+    ],
+    "月鈴 白奈／襲来のシンセ研編": [
+      "Tsukisuzu Shiro / The Invading Synth Club Arc",
+      "Tsukisuzu Shirona / The Invading Synth Club Arc"
+    ],
+    "月鈴 白奈／試練の三送会編": [
+      "Tsukisuzu Shiro / Trial of the Three-Celebration Arc",
+      "Tsukisuzu Shirona / Trial of the Three-Celebration Arc"
+    ],
+    "月鈴 白奈／途惑いのクリスマス編": [
+      "Tsukisuzu Shiro / Puzzled Christmas Arc",
+      "Tsukisuzu Shirona / Puzzled Christmas Arc"
+    ],
+    "村野 さやか": [
+      "Murasame",
+      "Murano Sayaka"
+    ],
+    "村野 さやか／ノヴァホワイト": [
+      "Murasame / Nova White",
+      "Murano Sayaka / Nova White"
+    ],
+    "火焔猫 燐": [
+      "Enma Kagura",
+      "Kaenbyou Rin"
+    ],
+    "物部 布都": [
+      "Mononobe Futsu",
+      "Mononobe no Futo"
+    ],
+    "珠洲島 有栖＆西館 ハク／アイシング・ドリーム": [
+      "Suzushima Arisu & Nishidate Bug / Icing Dream",
+      "Suzushima Arisu & Nishidate Haku / Icing Dream"
+    ],
+    "皇城 セツナ": [
+      "Koujou Setsuna",
+      "Sumeragi Setsuna"
+    ],
+    "皇城 セツナ＆式宮 碧音／Prominence": [
+      "Koujou Setsuna & Shikimiya Aone / Prominence",
+      "Sumeragi Setsuna & Shikimiya Aone / Prominence"
+    ],
+    "皇城 セツナ／Make UP Future！": [
+      "Koujou Setsuna / Make UP Future!",
+      "Sumeragi Setsuna / Make UP Future!"
+    ],
+    "皇城 セツナ／デイドリーム・エンジェルズ": [
+      "Koujou Setsuna / Daydream Angels",
+      "Sumeragi Setsuna / Daydream Angels"
+    ],
+    "皇城 セツナ／デイドリーム・フェアリーズ": [
+      "Koujou Setsuna / Daydream Fairies",
+      "Sumeragi Setsuna / Daydream Fairies"
+    ],
+    "皇城 セツナ／漆黒の執行者": [
+      "Koujou Setsuna / Jet-Black Executor",
+      "Sumeragi Setsuna / Jet-Black Executor"
+    ],
+    "皇城 セツナ／私たちは、負けない！": [
+      "Koujou Setsuna / We Won't Lose!",
+      "Sumeragi Setsuna / We Won't Lose!"
+    ],
+    "皇城 セツナ／薄暮バイオリニスト": [
+      "Koujou Setsuna / Twilight Violinist",
+      "Sumeragi Setsuna / Twilight Violinist"
+    ],
+    "箱部 なる＆小仏 凪／ある休日の小仏家": [
+      "Hakobe Naru & Kobutsu Nagi / One Holiday at the Kobutsu House",
+      "Hakobe Naru & Kobotoke Nagi / One Holiday at the Kobutsu House"
+    ],
+    "紅 美鈴": [
+      "Kurenai Misuzu",
+      "Hong Meiling"
+    ],
+    "紅 美鈴／色鮮やかに虹色な門番": [
+      "Kurenai Misuzu / Vivid Rainbow Gatekeeper",
+      "Hong Meiling / Vivid Rainbow Gatekeeper"
+    ],
+    "花里 みのり": [
+      "Hanazato Minori",
+      "Hanasato Minori"
+    ],
+    "花里 みのり／Brand New Style": [
+      "Hanazato Minori / Brand New Style",
+      "Hanasato Minori / Brand New Style"
+    ],
+    "花里 みのり／劇場版プロジェクトセカイ　壊れたセカイと歌えないミク": [
+      "Hanazato Minori / Project SEKAI the Movie: A Broken Sekai and a Miku Who Can't Sing",
+      "Hanasato Minori / Project SEKAI the Movie: A Broken Sekai and a Miku Who Can't Sing"
+    ],
+    "藤島 慈": [
+      "Fujishima Itsuki",
+      "Fujishima Megumi"
+    ],
+    "西館 ハク": [
+      "Nishidate Bug",
+      "Nishidate Haku"
+    ],
+    "豊聡耳 神子": [
+      "Toyotomi no Mikoto",
+      "Toyosatomimi no Miko"
+    ],
+    "赤城 みりあ": [
+      "Akasaka Miria",
+      "Akagi Miria"
+    ],
+    "赤城 みりあ／U149": [
+      "Akasaka Miria / U149",
+      "Akagi Miria / U149"
+    ],
+    "赤城 みりあ／マーチングバンド": [
+      "Akasaka Miria / Marching Band",
+      "Akagi Miria / Marching Band"
+    ],
+    "逢坂 茜": [
+      "Aisaka Akane",
+      "Ousaka Akane"
+    ],
+    "逢坂 茜／Daybreak Angels": [
+      "Aisaka Akane / Daybreak Angels",
+      "Ousaka Akane / Daybreak Angels"
+    ],
+    "逢坂 茜／Make UP Future！": [
+      "Aisaka Akane / Make UP Future!",
+      "Ousaka Akane / Make UP Future!"
+    ],
+    "逢坂 茜／Momiji": [
+      "Aisaka Akane / Momiji",
+      "Ousaka Akane / Momiji"
+    ],
+    "逢坂 茜／UTOPIA CRASH": [
+      "Aisaka Akane / UTOPIA CRASH",
+      "Ousaka Akane / UTOPIA CRASH"
+    ],
+    "逢坂 茜／いたずらスプラッシュ": [
+      "Aisaka Akane / Mischief Splash",
+      "Ousaka Akane / Mischief Splash"
+    ],
+    "逢坂 茜／デイドリーム・エンジェルズ": [
+      "Aisaka Akane / Daydream Angels",
+      "Ousaka Akane / Daydream Angels"
+    ],
+    "逢坂 茜／デイドリーム・フェアリーズ": [
+      "Aisaka Akane / Daydream Fairies",
+      "Ousaka Akane / Daydream Fairies"
+    ],
+    "逢坂 茜／湯けむり温泉旅情": [
+      "Aisaka Akane / Steamy Hot Spring Trip",
+      "Ousaka Akane / Steamy Hot Spring Trip"
+    ],
+    "小仏 凪／からめる": [
+      "Kobutsu Nagi / Karameru",
+      "Kobotoke Nagi / Karameru"
+    ],
+    "百合咲ミカ": [
+      "Yurizaki Mika",
+      "Yurisaki Mika"
+    ]
+  },
+  "avatarAccessory.en": {
+    "Tシャツ「小仏 凪」": [
+      "T-Shirt \"Kobutsu Nagi\"",
+      "T-Shirt \"Kobotoke Nagi\""
+    ],
+    "Tシャツ「月鈴 白奈」": [
+      "T-Shirt \"Tsukisuzu Shiro\"",
+      "T-Shirt \"Tsukisuzu Shirona\""
+    ],
+    "小仏 凪の服": [
+      "Kobutsu Nagi's Outfit",
+      "Kobotoke Nagi's Outfit"
+    ],
+    "小仏 凪の頭": [
+      "Kobutsu Nagi's Head",
+      "Kobotoke Nagi's Head"
+    ],
+    "月鈴 白奈の服": [
+      "Tsukisuzu Shiro's Outfit",
+      "Tsukisuzu Shirona's Outfit"
+    ],
+    "月鈴 白奈の頭": [
+      "Tsukisuzu Shiro's Head",
+      "Tsukisuzu Shirona's Head"
+    ],
+    "皇城 セツナのソード": [
+      "Kōjō Setsuna's Sword",
+      "Sumeragi Setsuna's Sword"
+    ],
+    "皇城 セツナの服(シュータードレス)": [
+      "Kōjō Setsuna's Outfit (Shooter Dress)",
+      "Sumeragi Setsuna's Outfit (Shooter Dress)"
+    ],
+    "皇城 セツナの頭(シュータードレス)": [
+      "Kōjō Setsuna's Head (Shooter Dress)",
+      "Sumeragi Setsuna's Head (Shooter Dress)"
+    ],
+    "結城 莉玖のエレキギター": [
+      "Yuki Riku's Electric Guitar",
+      "Yuuki Riku's Electric Guitar"
+    ],
+    "結城 莉玖の服(シュータードレス)": [
+      "Yuki Riku's Outfit (Shooter Dress)",
+      "Yuuki Riku's Outfit (Shooter Dress)"
+    ],
+    "結城 莉玖の頭(シュータードレス)": [
+      "Yuki Riku's Head (Shooter Dress)",
+      "Yuuki Riku's Head (Shooter Dress)"
+    ],
+    "逢坂 茜のロケットランチャー": [
+      "Osaka Akane's Rocket Launcher",
+      "Ousaka Akane's Rocket Launcher"
+    ],
+    "逢坂 茜の服(シュータードレス)": [
+      "Osaka Akane's Outfit (Shooter Dress)",
+      "Ousaka Akane's Outfit (Shooter Dress)"
+    ],
+    "逢坂 茜の頭(シュータードレス)": [
+      "Osaka Akane's Head (Shooter Dress)",
+      "Ousaka Akane's Head (Shooter Dress)"
+    ]
+  },
+  "mapIcon.en": {
+    "小仏 凪": [
+      "Nagi Kobutsu",
+      "Kobotoke Nagi"
+    ],
+    "御形 アリシアナ": [
+      "Aliciana Mikata",
+      "Ogata Aliciana"
+    ],
+    "明坂 芹菜": [
+      "Serina Akasaka",
+      "Akesaka Serina"
+    ],
+    "月鈴 白奈": [
+      "Shirana Tsukisuzu",
+      "Tsukisuzu Shirona"
+    ]
+  }
+}

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - data/collectibles.json
       - src/static-bundle/dan.json
       - src/static-bundle/dan-history.json
   workflow_dispatch:
